@@ -1,0 +1,15 @@
+# Python / Node
+__pycache__/
+*.pyc
+node_modules/
+
+# Text3D Studio bundle: built locally from your own copy of the software (tools/text3d/build.mjs)
+tools/text3d/dist/
+
+# Heavy or third-party material: keep it on your disk, never in this public repo
+/clips/
+/clips_raw/
+/work/
+/renders/
+*.mov
+assets/emoji/

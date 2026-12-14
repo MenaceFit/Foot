@@ -1,0 +1,101 @@
+{
+ "base": {
+  "font": "Fredoka-Bold",
+  "weight": 700,
+  "size": 200,
+  "height": 440,
+  "duration": 0.7,
+  "fps": 30,
+  "animations": [
+   "pop"
+  ],
+  "letterSpacing": 6
+ },
+ "palettes": {
+  "bleu": {
+   "preset": "3d-blue",
+   "overrides": {
+    "style.fill.kind": "linear",
+    "style.fill.angle": 90,
+    "style.gloss.intensity": 0.35,
+    "style.gloss.opacity": 0.5,
+    "style.stroke.width": 3,
+    "style.extrusion.depth": 8,
+    "style.extrusion.dirX": 0,
+    "style.extrusion.dirY": 5,
+    "style.glow.blur": 60,
+    "style.glow.intensity": 1.4,
+    "style.shadow.opacity": 0.2,
+    "style.fill.color": "#E9F6FF",
+    "style.fill.color2": "#3E9BFF",
+    "style.glow.color": "#1E3BFF",
+    "style.glow.opacity": 0.9
+   }
+  },
+  "vert": {
+   "preset": "3d-green",
+   "overrides": {
+    "style.fill.kind": "linear",
+    "style.fill.angle": 90,
+    "style.gloss.intensity": 0.35,
+    "style.gloss.opacity": 0.5,
+    "style.stroke.width": 3,
+    "style.extrusion.depth": 8,
+    "style.extrusion.dirX": 0,
+    "style.extrusion.dirY": 5,
+    "style.glow.blur": 60,
+    "style.glow.intensity": 1.4,
+    "style.shadow.opacity": 0.2,
+    "style.fill.color": "#F4FFC4",
+    "style.fill.color2": "#58E43A",
+    "style.stroke.color": "#EFFFD0",
+    "style.glow.color": "#3CFF3C",
+    "style.glow.opacity": 0.75
+   }
+  },
+  "orange": {
+   "preset": "3d-yellow",
+   "overrides": {
+    "style.fill.kind": "linear",
+    "style.fill.angle": 90,
+    "style.gloss.intensity": 0.35,
+    "style.gloss.opacity": 0.5,
+    "style.stroke.width": 3,
+    "style.extrusion.depth": 8,
+    "style.extrusion.dirX": 0,
+    "style.extrusion.dirY": 5,
+    "style.glow.blur": 60,
+    "style.glow.intensity": 1.4,
+    "style.shadow.opacity": 0.2,
+    "style.fill.color": "#FFF3B0",
+    "style.fill.color2": "#FF9A1F",
+    "style.stroke.color": "#FFF6CC",
+    "style.extrusion.color": "#D9530B",
+    "style.extrusion.color2": "#7A2500",
+    "style.glow.color": "#FF3B10",
+    "style.glow.opacity": 0.8
+   }
+  },
+  "violet": {
+   "preset": "3d-purple",
+   "overrides": {
+    "style.fill.kind": "linear",
+    "style.fill.angle": 90,
+    "style.gloss.intensity": 0.35,
+    "style.gloss.opacity": 0.5,
+    "style.stroke.width": 3,
+    "style.extrusion.depth": 8,
+    "style.extrusion.dirX": 0,
+    "style.extrusion.dirY": 5,
+    "style.glow.blur": 60,
+    "style.glow.intensity": 1.4,
+    "style.shadow.opacity": 0.2,
+    "style.fill.color": "#FFFFFF",
+    "style.fill.color2": "#E58CFF",
+    "style.stroke.color": "#FFE9FF",
+    "style.glow.color": "#D23CFF",
+    "style.glow.opacity": 0.8
+   }
+  }
+ }
+}

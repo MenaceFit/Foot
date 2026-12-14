@@ -1,0 +1,22 @@
+# Football clip bank — one line per source: player | url, local file, or ytsearchN:query
+# "4K clips for edits" / "scenepack" channels publish footage meant for editors: prefer them.
+# Mix several sources per player (YouTube scene packs, TikTok, your own files).
+Kylian Mbappé | ytsearch2:Kylian Mbappé 4K clips for edits scenepack
+Lamine Yamal | ytsearch2:Lamine Yamal 4K clips for edits scenepack
+Ousmane Dembélé | ytsearch2:Ousmane Dembélé 4K clips for edits scenepack
+Michael Olise | ytsearch2:Michael Olise 4K clips for edits scenepack
+Désiré Doué | ytsearch2:Désiré Doué 4K clips for edits scenepack
+Vitinha | ytsearch1:Vitinha 4K clips for edits scenepack
+Khvicha Kvaratskhelia | ytsearch1:Kvaratskhelia 4K clips for edits scenepack
+Erling Haaland | ytsearch2:Erling Haaland 4K clips for edits scenepack
+Vinícius Júnior | ytsearch2:Vinicius Jr 4K clips for edits scenepack
+Jude Bellingham | ytsearch1:Jude Bellingham 4K clips for edits scenepack
+Mohamed Salah | ytsearch1:Mohamed Salah 4K clips for edits scenepack
+Harry Kane | ytsearch1:Harry Kane 4K clips for edits scenepack
+Raphinha | ytsearch1:Raphinha 4K clips for edits scenepack
+Pedri | ytsearch1:Pedri 4K clips for edits scenepack
+Cristiano Ronaldo | ytsearch2:Cristiano Ronaldo 4K clips for edits scenepack
+Lionel Messi | ytsearch2:Lionel Messi 4K clips for edits scenepack
+# TikTok / Instagram / local files work the same way:
+# Kylian Mbappé | https://www.tiktok.com/@account/video/1234567890
+# Kylian Mbappé | ~/Videos/mbappe_real_madrid.mp4
