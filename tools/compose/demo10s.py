@@ -73,11 +73,11 @@ overlays = [
     Seq(J("kw", "kw_pourquoi", "f_*.png"), T["pourquoi"], t_parce, W / 2, H * 0.47, scale=0.62),
     Seq(J("kw", "kw_officiel", "f_*.png"), T["officiel"], t_il, W / 2, H * 0.135, scale=0.6),
     Seq(J("kw", "kw_200m", "f_*.png"), T["200"], t_et, W / 2, H * 0.12, scale=0.66),
-    Seq(emo("argent"), T["millions"], t_et, W * 0.76, H * 0.76, scale=0.95, loop=True),
+    Seq(emo("argent"), T["200"] + 0.1, t_et, W * 0.76, H * 0.76, scale=0.95, skip=14, pop_in=True),
     Flash(T["normal"], "#5CFF5C", 0.32, 0.45),
-    Seq(emo("triste"), T["laissé"] + 0.05, t_desole, W / 2, H * 0.76, scale=0.9, loop=True),
+    Seq(emo("triste"), T["laissé"] + 0.05, t_desole, W * 0.74, H * 0.74, scale=0.9, loop=True, pop_in=True),
     ZoomBlur(T["avoir"]),
-    Seq(emo("explose"), T["avoir"] - 0.05, END, W / 2, H * 0.76, scale=1.05),
+    Seq(emo("explose"), T["avoir"] - 0.05, END, W / 2, H * 0.76, scale=1.05, pop_in=True),
     Subtitles(words),
 ]
 

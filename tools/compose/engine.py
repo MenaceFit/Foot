@@ -257,14 +257,18 @@ class Seq:
     scale: float = 1.0
     loop: bool = False
     out: str = "pop_out"  # 'pop_out' | 'cut'
+    skip: int = 0  # first frame to show (jump straight to the expressive part of an emoji)
+    pop_in: bool = False  # scale 0.3 -> 1 with overshoot in 0.18 s (emoji / sticker entrance)
 
     def draw(self, canvas, t):
         if not (self.start <= t < self.end):
             return
-        files = load_seq(self.pattern)
+        files = load_seq(self.pattern)[self.skip:]
         i = int((t - self.start) * FPS)
         i = i % len(files) if self.loop else min(i, len(files) - 1)
         s = self.scale
+        if self.pop_in and t - self.start < 0.18:
+            s *= 0.3 + 0.7 * ease_out_back((t - self.start) / 0.18)
         if self.out == "pop_out" and self.end - t < 0.1:
             s *= ease_out_cubic((self.end - t) / 0.1)
         paste(canvas, load_rgba(files[i]), self.x, self.y, s)
@@ -301,8 +305,8 @@ class Subtitles:
     """One word at a time, lowercase as spoken, Montserrat ExtraBold, white with a soft black halo,
     centred at 57.8 % of the height, quick pop-in (scale 0.72 -> 1 in 0.1 s)."""
 
-    def __init__(self, words, size=84, y=0.578 * H, font=FONT_SUB):
-        self.words, self.size, self.y = words, size, y
+    def __init__(self, words, size=84, y=0.578 * H, font=FONT_SUB, lower=True):
+        self.words, self.size, self.y, self.lower = words, size, y, lower
         self.font = ImageFont.truetype(font, size)
         self.cache = {}
 
@@ -340,7 +344,8 @@ class Subtitles:
             return
         k = (t - cur["s"]) / 0.1
         s = 0.72 + 0.28 * ease_out_cubic(k)
-        paste(canvas, self.sprite(cur["w"]), W / 2, self.y, s, clamp01(k * 2.5))
+        text = cur["w"].lower() if self.lower else cur["w"]
+        paste(canvas, self.sprite(text), W / 2, self.y, s, clamp01(k * 2.5))
 
 
 @dataclass
