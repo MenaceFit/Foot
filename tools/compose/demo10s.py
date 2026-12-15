@@ -14,6 +14,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from engine import (W, H, Scene, Cutout, Seq, Subtitles, Flash, ZoomBlur, Tint, Burst, Clip, Video, mix, ROOT,
                     load_rgba)
+from intro_fx import ZigzagBG, Emblem, OrbitRing, Streaks, PixelCamo, FireBurst, Timed
 
 work, out = sys.argv[1], sys.argv[2]
 J = lambda *p: os.path.join(work, *p)
@@ -42,18 +43,42 @@ MASCOT = A("character", "mascot_bust.png")
 MASCOT_RED = A("character", "mascot_bust_glow_red.png")
 # the glow variant is padded for its halo: scale it by its own height so the body keeps the same size
 _h = lambda p: load_rgba(p).shape[0]
-mascot = lambda path=MASCOT, shadow=True: Cutout(path, x=W / 2, y=H * 0.525, height=H * 0.50 * _h(path) / _h(MASCOT),
-                                                 anim="grow", dur=0.25, shadow=shadow, float_amp=5)
+mascot = lambda path=MASCOT, shadow=True, t_in=0.0: Cutout(path, x=W / 2, y=H * 0.525,
+                                                           height=H * 0.50 * _h(path) / _h(MASCOT), anim="grow",
+                                                           t_in=t_in, dur=0.25, shadow=shadow, float_amp=5)
+# HOOK=red (default): red cold-open (pixel camo -> emblem + player renders -> fire burst into the mascot)
+# HOOK=broll: the previous hook on two real shots
+HOOK = os.environ.get("HOOK", "red")
 
 t_parce, t_il, t_et, t_par, t_l, t_desole, t_vous = (T["parce"], T["il"], T["et"], T["par"],
                                                     T["l'a"], T["désolé"], T["vous"])
 t_veulent = T["veulent"]
-scenes = [
-    # 1. hook: two real shots (dribble -> face), POURQUOI in 3D above the subtitle
-    Scene(0, t_veulent, clip("hook_dribble.mp4", z0=1.0, z1=1.06)),
-    Scene(t_veulent, t_parce, clip("hook_face.mp4", z0=1.0, z1=1.08), trans_in="zoom_in", trans_dur=0.2),
-    # 2. blue panel slides over the shot from the bottom, the mascot grows in with it
-    Scene(t_parce, t_il, "blue", [mascot()], trans_in="cover_up", trans_dur=0.55, seed=1),
+t_joueur = T["joueur"]
+render = lambda name, h: Cutout(J("render", name), x=W / 2, y=H + 30 - H * h / 2, height=H * h, anim="pop_rot",
+                                dur=0.26, shadow=True, float_amp=0, rot0=-8)
+if HOOK == "red":
+    hook = [
+        # 1. red cold-open: logo emblem + HD player render, swapped on "joueur", orange ring on "veulent"
+        Scene(0, t_parce, ZigzagBG(t_parce), [
+            Streaks(t0=0.45),
+            Emblem(A("character", "logo_circle.png"), y=H * 0.36, width=W * 0.66),
+            OrbitRing(t_veulent - 0.05, t_parce - 0.25, part="back"),
+            Timed(render("render_015.png", 0.62), 0.0, t_joueur),
+            Timed(Cutout(J("render", "render_020.png"), x=W / 2, y=H + 30 - H * 0.27, height=H * 0.54,
+                         anim="pop_rot", t_in=t_joueur, dur=0.22, shadow=True, float_amp=0, rot0=6),
+                  t_joueur, t_parce),
+            OrbitRing(t_veulent - 0.05, t_parce - 0.25, part="front"),
+        ]),
+        # 2. the fire burst covers the cut; the mascot is already there when it burns open
+        Scene(t_parce, t_il, "blue", [mascot(t_in=0.12)], seed=1),
+    ]
+else:
+    hook = [
+        Scene(0, t_veulent, clip("hook_dribble.mp4", z0=1.0, z1=1.06)),
+        Scene(t_veulent, t_parce, clip("hook_face.mp4", z0=1.0, z1=1.08), trans_in="zoom_in", trans_dur=0.2),
+        Scene(t_parce, t_il, "blue", [mascot()], trans_in="cover_up", trans_dur=0.55, seed=1),
+    ]
+scenes = hook + [
     # 3. green panel from the left, player cutout pops in turning, 200 M€ on top, money emoji
     Scene(t_il, t_et, "green", [Cutout(J("cut", "player.png"), x=W / 2, y=H - H * 0.74 / 2, height=H * 0.74,
                                         anim="pop_rot", dur=0.28, shadow=True, float_amp=0)],
@@ -72,8 +97,10 @@ scenes = [
 
 emo = lambda name: J("emoji", name, "f_*.png")
 kw = lambda name: J("kw", name, "f_*.png")
-overlays = [
-    Seq(kw("kw_pourquoi"), T["pourquoi"], t_parce, W / 2, H * 0.47, fit_w=W * 0.73),
+overlays = ([PixelCamo(start=0.0, dur=0.8),
+             Seq(kw("kw_pourquoi_or"), T["pourquoi"] + 0.25, t_parce, W / 2, H * 0.115, fit_w=W * 0.74),
+             FireBurst(t_parce - 0.3, dur=0.75)] if HOOK == "red" else
+            [Seq(kw("kw_pourquoi"), T["pourquoi"], t_parce, W / 2, H * 0.47, fit_w=W * 0.73)]) + [
     Seq(kw("kw_officiel"), T["officiel"], t_il, W / 2, H * 0.16, fit_w=W * 0.62),
     Seq(kw("kw_200m"), T["200"], t_et, W / 2, H * 0.15, fit_w=W * 0.60),
     Seq(emo("argent"), T["200"] + 0.1, t_et, W * 0.78, H * 0.70, scale=0.95, skip=14, pop_in=True),
@@ -90,9 +117,14 @@ video = Video(scenes, overlays, END)
 
 S = lambda n: A("sfx", n + ".wav")
 sfx = [
-    (S("sparkle"), T["pourquoi"], -10),
-    (S("whoosh"), t_veulent - 0.05, -13),
+] + ([
+    (S("glitch"), 0.0, -13), (S("pop"), 0.12, -9), (S("sparkle"), T["pourquoi"] + 0.25, -11),
+    (S("whoosh"), t_veulent - 0.08, -11), (S("pop"), t_joueur, -9),
+    (S("whoosh"), t_parce - 0.32, -9), (S("impact"), t_parce - 0.1, -8), (S("pop"), t_parce + 0.15, -10),
+] if HOOK == "red" else [
+    (S("sparkle"), T["pourquoi"], -10), (S("whoosh"), t_veulent - 0.05, -13),
     (S("whoosh"), t_parce - 0.05, -10), (S("pop"), t_parce + 0.05, -9),
+]) + [
     (S("sparkle"), T["officiel"], -11),
     (S("whoosh"), t_il - 0.05, -10), (S("pop"), t_il + 0.05, -8),
     (S("impact"), T["200"], -9), (S("cash"), T["millions"] + 0.05, -8),

@@ -292,3 +292,34 @@ fabrique nos propres éléments.
 
 **Ce qui ne change pas** : le bonhomme et le mot 3D restent la marque ; la couleur sert seulement
 à lire le ton d'un mot, pas à remplacer la charte bleu / vert / orange / violet des mots 3D.
+
+## 16. Intro rouge (cold-open 0 → ~1,9 s)
+
+Tout est dessiné en code (`tools/compose/intro_fx.py`), aucun asset tiers.
+
+| t | Élément | Classe |
+|---|---|---|
+| 0 → 0,8 s | Mosaïque de pixels blanc/gris qui se dissout par plaques (quelques pixels traînent sur les bords) | `PixelCamo` |
+| tout le long | Fond bordeaux #7A0D18, lignes en zigzag sombres qui défilent, centre plus clair, vignette | `ZigzagBG` |
+| 0,08 s | Emblème (logo gant) qui pop à 0,36 H, 66 % de la largeur, ombre portée | `Emblem` |
+| 0 s | Render HD du joueur en buste, devant l'emblème, ancré en bas | `Cutout` + `make_render.py` |
+| sur « joueur » | Changement de render (pop + rotation) | `Timed` |
+| « veulent » → | Anneau d'énergie orange qui orbite autour de l'emblème (moitié arrière derrière le joueur, moitié avant devant) | `OrbitRing` |
+| 0,45 s → | Traits de vitesse blancs radiaux | `Streaks` |
+| 0,25 s | Mot-clé 3D orange en haut (0,115 H) | Text3D Studio, palette `or` |
+| fin | Explosion cartoon plein écran qui couvre la coupe puis s'ouvre en brûlant sur la scène suivante | `FireBurst` |
+
+SFX : glitch (0 s), pop (emblème), sparkle (mot 3D), whoosh (anneau), pop (changement de render), whoosh + impact (explosion).
+
+Différences voulues avec la référence : emblème = notre logo (remplaçable par un écusson PNG dont on a les droits), anneau orange (couleur de la marque) au lieu de cyan, sous-titres mot par mot + mot-clé 3D Text3D, sortie sur le bonhomme cravate.
+
+### Render joueur HD
+
+`python tools/character/make_render.py VIDEO TEMPS X0,Y0,X1,Y1 OUT.png`
+
+1. image la plus nette à ±0,15 s ;
+2. super-résolution Real-ESRGAN x4 (`sr_rrdb.py`), mélangée à 30 % de Lanczos + grain léger pour éviter l'effet « peinture » ;
+3. détourage BiRefNet (rembg `birefnet-general`) ;
+4. nettoyage de l'alpha + décontamination des bords (pymatting).
+
+Choisir un plan où le joueur est **entier dans le cadre** (tête non coupée), buste ou plan taille, fond pas trop chargé. Les renders restent hors du dépôt (droits à l'image).
