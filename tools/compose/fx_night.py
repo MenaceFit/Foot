@@ -246,3 +246,40 @@ class Sunrise:
         g = np.clip((yy - (horizon - 0.6)) / 0.6, 0, 1) * k * self.strength
         col = hex2rgb("#FF8A2A") * (1 - yy) + hex2rgb("#FFD26A") * yy
         canvas[:] = np.clip(canvas * (1 - g * 0.5) + col * g, 0, 1)
+
+
+@dataclass
+class EmojiCrowd:
+    """Like Silhouettes, but each item is an animated emoji (PNG sequence), cycling through `patterns`."""
+    patterns: list
+    start: float
+    end: float
+    n: int = 12
+    stagger: float = 0.06
+    cx: float = W / 2
+    cy: float = H * 0.52
+    rx: float = W * 0.44
+    ry: float = H * 0.25
+    size: float = W * 0.17
+    a0: float = 200.0
+    a1: float = 340.0
+    fps: float = 30.0
+
+    def draw(self, canvas, t):
+        if not self.start <= t < self.end:
+            return
+        from engine import load_seq
+        seqs = [load_seq(p) for p in self.patterns]
+        out = clamp01((self.end - t) / 0.12)
+        for i in range(self.n):
+            tl = t - self.start - i * self.stagger
+            if tl <= 0:
+                continue
+            files = seqs[i % len(seqs)]
+            img = load_rgba(files[int((tl * self.fps) + i * 5) % len(files)])
+            ang = math.radians(self.a0 + (self.a1 - self.a0) * i / max(1, self.n - 1))
+            k = 1.0 if i % 2 == 0 else 0.8
+            x = self.cx + self.rx * k * math.cos(ang)
+            y = self.cy - self.ry * k * math.sin(ang)
+            s = self.size / img.shape[1] * (0.2 + 0.8 * ease_out_back(clamp01(tl / 0.22), 2.2))
+            paste(canvas, img, x, y, s * out, 1.0, 6 * math.sin(t * 3 + i))

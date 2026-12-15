@@ -1,10 +1,9 @@
 """Episode 'Palmer & Rogers, 12 femmes et la police' (~63 s), channel look with the blue-ball mascot.
 
-Hook (0-6 s): both renders in front of the Chelsea crest on a navy zigzag, '12 FEMMES' in 3D, twelve
-neon pictograms popping in at the bottom, a -18 badge, then police lights + 'POLICE' + a neon 05:00.
-Story: one clip per phrase, night-city cards drawn in code (MAYFAIR / HÔTEL neon, refused stamp, police
-strobe, sunrise), a debate card JEUNESSE vs PAS SÉRIEUX, a skill burst on the music, end card.
-No real photo of the night is shown: every 'night' visual is an illustration made here.
+Hook (0-6 s): both renders in front of the Chelsea crest on a navy zigzag, '12 FEMMES' in 3D from the first
+frame, twelve animated emojis popping in at the bottom, a -18 badge, then police lights + 'POLICE' + a neon 05:00.
+Story: one clip per phrase, hotel photos supplied by the user (kit/photo_*.jpg, Ken Burns) with neon titles,
+refused stamp, police strobe, sunrise, a debate card JEUNESSE vs PAS SÉRIEUX, a skill burst on the music, end card.
 
 Usage: python palmer_rogers.py WORK_DIR OUT.mp4     (STILLS=0.5,12 ... -> check frames)
 WORK_DIR (nothing of it is in the repository):
@@ -23,14 +22,15 @@ from dataclasses import dataclass
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from engine import (W, H, Scene, Cutout, Seq, Subtitles, ZoomBlur, Clip, Video, Flash, mix, clamp01)
+from engine import (W, H, Scene, Cutout, Seq, Subtitles, ZoomBlur, Clip, Still, Video, Flash, mix, clamp01)
 from intro_fx import ZigzagBG, Emblem
 from fx_footage import Shake, Pop
-from fx_night import NightBG, Strobe, Silhouettes, VersusCard, Sunrise
+from fx_night import NightBG, Strobe, EmojiCrowd, VersusCard, Sunrise
 
 work, out = sys.argv[1], sys.argv[2]
 J = lambda *p: os.path.join(work, *p)
 K = lambda n: J("kit", n + ".png")
+K2 = lambda n: J("kit", n + ".jpg")
 
 # ------------------------------------------------------------------ voice, stretched past one minute
 STRETCH = [(0.0, 0.5),                    # renders land before the first word
@@ -163,16 +163,20 @@ scenes = [
     Scene(t_morgan, t_selon, clip(R(5)), trans_in="push_left", trans_dur=0.2),
     Scene(t_selon, t_a_may, "red", [mascot()], trans_in="cover_up", trans_dur=0.45, seed=1),
     # ---- the night: illustrated cards
-    Scene(t_a_may, t_un, night(t_a_may, t_un, 4), trans_in="cover_left", trans_dur=0.35),
-    Scene(t_un, t_il, night(t_un, t_il, 5), trans_in="zoom_in", trans_dur=0.2),
+    Scene(t_a_may, t_un, Still(K2("photo_20"), z0=1.0, z1=1.22, fx=0.62, fy=0.42), bg_dim=0.12,
+          trans_in="cover_left", trans_dur=0.35),
+    Scene(t_un, t_il, Still(K2("photo_24"), z0=1.12, z1=1.0, fx=0.5, fy=0.5), bg_dim=0.2, trans_in="zoom_in",
+          trans_dur=0.2),
     Scene(t_il, t_palmer2, clip(R(20)), trans_in="zoom_in", trans_dur=0.2),
     Scene(t_palmer2, t_rogers3, clip(P("b_crop_015"))),
     Scene(t_rogers3, t_avec, clip(R(17))),
     Scene(t_avec, t_et_douze, clip(R(14)), trans_in="push_left", trans_dur=0.2),
-    Scene(t_et_douze, t_hotel, night(t_et_douze, t_hotel, 6), trans_in="cover_up", trans_dur=0.35),
-    Scene(t_hotel, t_le_ton, night(t_hotel, t_le_ton, 7), trans_in="zoom_in", trans_dur=0.2),
+    Scene(t_et_douze, t_hotel, Still(K2("photo_22"), z0=1.0, z1=1.1, fx=0.5, fy=0.6), bg_blur=9, bg_dim=0.45,
+          trans_in="cover_up", trans_dur=0.35),
+    Scene(t_hotel, t_le_ton, Still(K2("photo_23"), z0=1.0, z1=1.15, fx=0.55, fy=0.45), bg_dim=0.08,
+          trans_in="zoom_in", trans_dur=0.2),
     Scene(t_le_ton, t_police2, clip(R(10)), trans_in="zoom_in", trans_dur=0.18),
-    Scene(t_police2, t_imag, night(t_police2, t_imag, 8), trans_in="cut"),
+    Scene(t_police2, t_imag, Still(K2("photo_22"), z0=1.18, z1=1.02, fx=0.5, fy=0.65), bg_dim=0.4, trans_in="cut"),
     Scene(t_imag, t_meill, clip(P("a_002"), start=0.4, z0=1.12, z1=1.2), trans_in="zoom_in", trans_dur=0.2),
     Scene(t_meill, t_escorte, clip(P("b_crop_004"))),
     Scene(t_escorte, t_avant, clip(P("a_000"))),
@@ -205,6 +209,7 @@ scenes = [
 ]
 
 kw = lambda name: J("kw", name, "f_*.png")
+CROWD = [J("emoji", n, "f_*.png") for n in ("bisous", "chaud", "coeurs", "bisous_am", "rougir", "smirk")]
 neon = lambda name: J("neon", name, "f_*.png")
 EMO_R, EMO_L, EMO_Y = W * 0.80, W * 0.20, H * 0.72
 emo = lambda name, t0, t1, x=EMO_R, y=EMO_Y, s=0.85: Seq(J("emoji", name, "f_*.png"), t0, t1, x, y, scale=s,
@@ -214,10 +219,11 @@ t_5h = T("5h")
 vs_hl = [(t_pour, t_ils, 0), (t_pour2, t_en, 1), (t_jeun, T("ou", 1) + 0.1, 0), (T("ou", 1) + 0.1, t_dis, 1)]
 overlays = [
     # hook
-    Seq(kw("kw_12femmes"), t_douze - 0.05, t_pol1, W / 2, H * 0.075, fit_w=W * 0.84),
+    Seq(kw("kw_12femmes"), 0.05, t_pol1, W / 2, H * 0.075, fit_w=W * 0.84),
     Shake(t_douze, 0.25, amp=16, rgb=8),
-    Silhouettes(K("dancer"), t_douze, t_ces, n=12, stagger=0.06, cx=W / 2, cy=H * 1.02, rx=W * 0.47,
-                ry=H * 0.20, height=H * 0.11, a0=165, a1=15, alt=K("dancer_r")),
+    EmojiCrowd(CROWD, t_douze, t_ces, n=12, stagger=0.06, cx=W / 2, cy=H * 1.02, rx=W * 0.47,
+               ry=H * 0.20, size=W * 0.19, a0=165, a1=15),
+    emo("chaud", T("femmes"), t_pol1, x=W * 0.84, y=H * 0.44, s=0.7),
     Pop(K("badge18"), T("femmes") - 0.05, t_pol1, W * 0.84, H * 0.25, H * 0.10, mode="stamp", rot=-10),
     emo("surpris", t_douze + 0.1, t_pol1, x=W * 0.16, y=H * 0.25, s=0.75),
     Strobe(t_pol1, t_ces + 0.25),
@@ -230,26 +236,27 @@ overlays = [
     emo("sourcils", T("sun"), t_a_may, x=W * 0.80, y=H * 0.30, s=0.75),
     # Mayfair / palace
     Seq(neon("mayfair"), t_a_may + 0.05, t_un, W / 2, H * 0.33),
-    emo("lunettes", T("riche"), t_un, x=W / 2, y=H * 0.44, s=0.9),
+    emo("lunettes", T("riche"), t_un, x=W * 0.80, y=H * 0.72, s=0.85),
     Seq(neon("hotel"), t_un, t_il, W / 2, H * 0.30),
     Pop(K("stars5"), T("palace"), t_il, W / 2, H * 0.36, H * 0.045, wobble=0, shadow=False),
     Seq(kw("kw_15000"), t_15 - 0.05, t_il, W / 2, H * 0.12, fit_w=W * 0.78),
-    emo("argent", T("livres"), t_il, x=W / 2, y=H * 0.44, s=0.95),
+    emo("argent", T("livres"), t_il, x=W * 0.80, y=H * 0.72, s=0.9),
     ZoomBlur(t_15),
     # 5h, arrivals
     Seq(neon("clock"), T("5h", 2) - 0.05, t_palmer2, W / 2, H * 0.30, scale=0.95),
     Seq(kw("kw_5h"), T("5h", 2) - 0.05, t_palmer2, W / 2, H * 0.12, fit_w=W * 0.78),
     emo("smirk", T("amis"), t_et_douze, x=W * 0.80, y=H * 0.30, s=0.75),
     # "et douze femmes. Douze !"
-    Silhouettes(K("dancer"), T("douze", 2) - 0.1, t_hotel, n=12, stagger=0.05, cx=W / 2, cy=H * 0.42,
-                rx=W * 0.40, ry=H * 0.17, height=H * 0.10, a0=0, a1=330, alt=K("dancer_r")),
+    EmojiCrowd(CROWD, T("douze", 2) - 0.1, t_hotel, n=12, stagger=0.05, cx=W / 2, cy=H * 0.42,
+               rx=W * 0.40, ry=H * 0.17, size=W * 0.19, a0=0, a1=330),
     Seq(kw("kw_12femmes"), T("douze", 2) - 0.05, t_hotel, W / 2, H * 0.42, fit_w=W * 0.80),
     Pop(K("badge18"), t_douze3, t_hotel, W * 0.80, H * 0.72, H * 0.12, mode="stamp", rot=-10),
     Shake(t_douze3, 0.35, amp=24, rgb=14), Flash(t_douze3, "#FFFFFF", 0.25, 0.5),
     emo("explose", t_douze3 + 0.05, t_hotel, x=W * 0.20, y=H * 0.72, s=0.9),
     # refused
     Seq(kw("kw_refuse"), T("refuse") - 0.06, t_le_ton, W / 2, H * 0.14, fit_w=W * 0.74),
-    Pop(K("cross_red"), T("refuse"), t_le_ton, W / 2, H * 0.37, H * 0.20, mode="stamp"),
+    Pop(K("cross_red"), T("refuse"), t_le_ton, W * 0.78, H * 0.30, H * 0.14, mode="stamp", rot=-8),
+    emo("neutre", T("tous"), t_le_ton, x=W * 0.20, y=H * 0.72, s=0.85),
     Shake(T("refuse"), 0.2, amp=12, rgb=6),
     emo("enerve", T("monte"), t_police2, x=W * 0.80, y=H * 0.30, s=0.75),
     Shake(T("monte"), 0.25, amp=14, rgb=8),
