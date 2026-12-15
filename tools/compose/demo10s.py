@@ -15,10 +15,19 @@ sys.path.insert(0, os.path.dirname(__file__))
 from engine import (W, H, Scene, Cutout, Seq, Subtitles, Flash, ZoomBlur, Tint, Burst, Clip, Video, mix, ROOT,
                     load_rgba)
 from intro_fx import ZigzagBG, Emblem, OrbitRing, Streaks, PixelCamo, FireBurst, Timed
+from fx_footage import FlameBurst, Embers, Drift, SpinRays, Shake, Pop, Reveal
 
 work, out = sys.argv[1], sys.argv[2]
 J = lambda *p: os.path.join(work, *p)
 A = lambda *p: os.path.join(ROOT, "assets", *p)
+
+# optional extras in WORK_DIR (not in the repo, see docs/DA_REFERENCE.md section 17):
+#   vfx/flames_burst.mp4, vfx/sparks.mp4  flames / sparks on black (free-licence stock footage)
+#   kit/*.png                             icons you own (badge, check, cross, arrows, rays, smoke...)
+#   sfx/*.wav                             sound effects library (free licence); else the repo's own SFX
+HAS = lambda *p: os.path.exists(J(*p))
+K = lambda n: J("kit", n + ".png")
+KIT = HAS("kit")
 
 words = json.load(open(J("voice.words.json")))
 split = []  # one word at a time on screen: split multi-word tokens ("200 millions")
@@ -61,6 +70,7 @@ if HOOK == "red":
         # 1. red cold-open: logo emblem + HD player render, swapped on "joueur", orange ring on "veulent"
         Scene(0, t_parce, ZigzagBG(t_parce), [
             Streaks(t0=0.45),
+            *([SpinRays(K("sunburst_white"), y=H * 0.36, width=W * 1.35)] if KIT else []),
             Emblem(A("character", "logo_circle.png"), y=H * 0.36, width=W * 0.66),
             OrbitRing(t_veulent - 0.05, t_parce - 0.25, part="back"),
             Timed(render("render_015.png", 0.62), 0.0, t_joueur),
@@ -99,7 +109,14 @@ emo = lambda name: J("emoji", name, "f_*.png")
 kw = lambda name: J("kw", name, "f_*.png")
 overlays = ([PixelCamo(start=0.0, dur=0.8),
              Seq(kw("kw_pourquoi_or"), T["pourquoi"] + 0.25, t_parce, W / 2, H * 0.115, fit_w=W * 0.74),
-             FireBurst(t_parce - 0.3, dur=0.75)] if HOOK == "red" else
+             *([Embers(J("vfx", "sparks.mp4"), 0.5, t_parce, opacity=0.45),
+                FlameBurst(J("vfx", "flames_burst.mp4"), t_parce - 0.28, dur=0.85, cut=0.33),
+                Shake(t_parce - 0.04, 0.35, amp=30, rgb=14),
+                Embers(J("vfx", "sparks.mp4"), t_parce + 0.1, t_parce + 1.1, src_t0=4.0, opacity=0.9)]
+               if HAS("vfx", "flames_burst.mp4") else [FireBurst(t_parce - 0.3, dur=0.75)]),
+             *([Shake(0.1, 0.22, amp=14, rgb=8),
+                Pop(K("question_pixel"), 0.85, t_parce - 0.2, W * 0.87, H * 0.22, H * 0.12, rot=-10),
+                ] if KIT else [])] if HOOK == "red" else
             [Seq(kw("kw_pourquoi"), T["pourquoi"], t_parce, W / 2, H * 0.47, fit_w=W * 0.73)]) + [
     Seq(kw("kw_officiel"), T["officiel"], t_il, W / 2, H * 0.16, fit_w=W * 0.62),
     Seq(kw("kw_200m"), T["200"], t_et, W / 2, H * 0.15, fit_w=W * 0.60),
@@ -110,29 +127,46 @@ overlays = ([PixelCamo(start=0.0, dur=0.8),
     ZoomBlur(T["avoir"]),
     Burst(T["avoir"] - 0.05),
     Seq(emo("explose"), T["avoir"] - 0.05, END, W / 2, H * 0.76, scale=1.05, pop_in=True),
+    *([Pop(K("badge_verified"), T["officiel"] + 0.05, t_il, W * 0.80, H * 0.33, H * 0.10, rot=8),
+       Reveal(K("arrow_up_green"), T["vaut"], t_et, W * 0.5, H * 0.895, W * 0.9),
+       Pop(K("check_green"), T["normal"], t_par, W * 0.80, H * 0.24, H * 0.11, rot=6),
+       Pop(K("cross_red"), T["laissé"], t_desole, W / 2, H * 0.34, H * 0.27, mode="stamp", opacity=0.92,
+           wobble=0),
+       Shake(T["laissé"] + 0.1, 0.28, amp=22, rgb=12),
+       Reveal(K("arrow_down_red"), T["partir"], t_desole, W * 0.5, H * 0.13, W * 0.78),
+       Shake(T["avoir"], 0.35, amp=26, rgb=14)] if KIT else []),
     Subtitles(words, colors=SENTIMENT),
 ]
 
 video = Video(scenes, overlays, END)
 
 S = lambda n: A("sfx", n + ".wav")
+LIB = HAS("sfx", "whoosh_fast.wav")
+M = lambda n, own: J("sfx", n + ".wav") if LIB else S(own)  # library sound, else our own
 sfx = [
 ] + ([
-    (S("glitch"), 0.0, -13), (S("pop"), 0.12, -9), (S("sparkle"), T["pourquoi"] + 0.25, -11),
-    (S("whoosh"), t_veulent - 0.08, -11), (S("pop"), t_joueur, -9),
-    (S("whoosh"), t_parce - 0.32, -9), (S("impact"), t_parce - 0.1, -8), (S("pop"), t_parce + 0.15, -10),
+    (M("glitch_intro_text", "glitch"), 0.0, -14), (M("impact_logo_intro", "pop"), 0.1, -11),
+    (M("sparkle_poof_hit", "sparkle"), T["pourquoi"] + 0.25, -13), (M("pop_hard_click", "pop"), 0.85, -12),
+    (M("whoosh_cinematic_fast", "whoosh"), t_veulent - 0.08, -11),
+    (M("camera_shutter_hard", "pop"), t_joueur, -9), (M("punch_boxing_short", "pop"), t_joueur + 0.02, -13),
+    (M("fire_ignition_fast", "whoosh"), t_parce - 0.3, -10), (M("fire_fuel_explosion", "impact"), t_parce - 0.06, -6),
+    (M("punch_boxing_glove", "pop"), t_parce + 0.14, -10),
 ] if HOOK == "red" else [
     (S("sparkle"), T["pourquoi"], -10), (S("whoosh"), t_veulent - 0.05, -13),
     (S("whoosh"), t_parce - 0.05, -10), (S("pop"), t_parce + 0.05, -9),
 ]) + [
-    (S("sparkle"), T["officiel"], -11),
-    (S("whoosh"), t_il - 0.05, -10), (S("pop"), t_il + 0.05, -8),
-    (S("impact"), T["200"], -9), (S("cash"), T["millions"] + 0.05, -8),
-    (S("whoosh"), t_et - 0.05, -11), (S("ding"), T["normal"], -9),
-    (S("whoosh"), t_par - 0.05, -10), (S("pop"), t_par + 0.05, -9),
-    (S("whoosh"), t_l - 0.05, -11), (S("glitch"), T["laissé"], -15),
-    (S("whoosh"), t_desole - 0.05, -10), (S("pop"), t_desole + 0.05, -9),
-    (S("glitch"), t_vous - 0.1, -12), (S("impact"), T["avoir"], -7),
+    (S("sparkle"), T["officiel"], -11), (M("pop_electric", "pop"), T["officiel"] + 0.05, -13),
+    (M("whoosh_fast", "whoosh"), t_il - 0.05, -10), (S("pop"), t_il + 0.05, -8),
+    (M("whoosh_sweep_fast", "whoosh"), T["vaut"], -13),
+    (M("impact_quick_zoom", "impact"), T["200"], -9), (M("money_coins_clink", "cash"), T["millions"] + 0.05, -8),
+    (M("whoosh_quick_accent", "whoosh"), t_et - 0.05, -11), (S("ding"), T["normal"], -9),
+    (M("whoosh_transitions", "whoosh"), t_par - 0.05, -10), (S("pop"), t_par + 0.05, -9),
+    (M("whoosh_fast", "whoosh"), t_l - 0.05, -11),
+    (M("impact_fast_blow", "impact"), T["laissé"] + 0.1, -8), (M("ui_wrong_buzzer", "glitch"), T["laissé"] + 0.12, -16),
+    (M("whoosh_sweep_fast", "whoosh"), T["partir"], -14),
+    (M("whoosh_cinematic_fast", "whoosh"), t_desole - 0.05, -10), (S("pop"), t_desole + 0.05, -9),
+    (M("glitch_digital_break", "glitch"), t_vous - 0.1, -12), (S("impact"), T["avoir"], -7),
+    (M("explosion_short", "impact"), T["avoir"], -10),
 ]
 audio = os.path.splitext(out)[0] + "_mix.wav"
 mix(audio, END, voice=J("voice.wav"), music=A("music", "bed_125bpm.wav"), sfx=sfx, music_db=-17,

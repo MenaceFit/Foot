@@ -307,7 +307,7 @@ Tout est dessiné en code (`tools/compose/intro_fx.py`), aucun asset tiers.
 | « veulent » → | Anneau d'énergie orange qui orbite autour de l'emblème (moitié arrière derrière le joueur, moitié avant devant) | `OrbitRing` |
 | 0,45 s → | Traits de vitesse blancs radiaux | `Streaks` |
 | 0,25 s | Mot-clé 3D orange en haut (0,115 H) | Text3D Studio, palette `or` |
-| fin | Explosion cartoon plein écran qui couvre la coupe puis s'ouvre en brûlant sur la scène suivante | `FireBurst` |
+| fin | Vraies flammes (vidéo libre sur fond noir) qui montent du bas, flash chaud sur la coupe, puis repartent par le haut ; braises + tremblement RGB | `FlameBurst`, `Embers`, `Shake` (`fx_footage.py`) ; repli dessiné : `FireBurst` |
 
 SFX : glitch (0 s), pop (emblème), sparkle (mot 3D), whoosh (anneau), pop (changement de render), whoosh + impact (explosion).
 
@@ -323,3 +323,31 @@ Différences voulues avec la référence : emblème = notre logo (remplaçable p
 4. nettoyage de l'alpha + décontamination des bords (pymatting).
 
 Choisir un plan où le joueur est **entier dans le cadre** (tête non coupée), buste ou plan taille, fond pas trop chargé. Les renders restent hors du dépôt (droits à l'image).
+
+## 17. Ressources externes (hors dépôt) et icônes
+
+Le dépôt est public : vidéos d'effets, bruitages et icônes restent dans le dossier de travail (`WORK_DIR`).
+`demo10s.py` les utilise s'ils sont là, sinon il revient aux effets dessinés et aux SFX maison.
+
+| Dossier | Contenu | Licence à vérifier |
+|---|---|---|
+| `vfx/flames_burst.mp4` | flammes qui s'embrasent sur fond noir (Mixkit 52304) | Mixkit Stock Video **Free** License uniquement (les clips « Restricted » sont non commerciaux : exclus) |
+| `vfx/sparks.mp4` | étincelles verticales sur fond noir (Mixkit 3463) | idem |
+| `sfx/*.wav` | 50 bruitages Mixkit (whoosh, impacts, feu, glitch, pops, gant de boxe, pièces, buzzer…) | Mixkit Sound Effects Free License (usage commercial OK, pas de redistribution brute) |
+| `kit/*.png` | icônes : badge certifié, check vert, croix rouge, flèches haut/bas, « ? » pixel, rayons | images fournies par la chaîne ; **pas d'image avec filigrane** (pngtree, etc.) |
+
+Placement des icônes (sentiment) :
+
+| Mot | Icône | Effet |
+|---|---|---|
+| question d'accroche | « ? » pixel en haut à droite de l'emblème | `Pop` |
+| « officiel » | badge certifié à droite de la tête de la mascotte | `Pop` + pop électrique |
+| montant, hausse | flèche verte qui se dessine en bas | `Reveal` + whoosh |
+| « normal », validation | check vert en haut à droite | `Pop` + ding |
+| négatif (« laissé partir ») | grosse croix rouge tamponnée + tremblement, flèche rouge descendante en haut | `Pop(mode="stamp")`, `Shake`, `Reveal` |
+| chute / punchline | tremblement + RGB split | `Shake` |
+
+Rayons (`sunburst_white.png`) : tournent lentement derrière l'emblème, teintés orange, 35 % d'opacité.
+
+Renders joueurs : FootyRenders interdit l'extraction automatique et limite l'usage au non commercial ;
+on fabrique nos renders HD avec `tools/character/make_render.py` à partir des clips.
