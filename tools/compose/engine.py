@@ -130,6 +130,8 @@ PALETTES = {
     # sampled from the reference frames
     "blue": {"base": "#2360FB", "blobs": ["#3DE3F8", "#5A2CF9", "#47D1FA", "#1C46F8"]},
     "green": {"base": "#8CF520", "blobs": ["#52F873", "#F0DD64", "#90F103", "#69F26F"]},
+    # own red for the cold-open intro (not sampled from any reference)
+    "red": {"base": "#E8161E", "blobs": ["#FF5A4E", "#7A0010", "#FF8A3D", "#C4001A"]},
 }
 
 

@@ -152,6 +152,41 @@
     "style.shadow.x": 12,
     "style.shadow.y": 26
    }
+  },
+  "rouge": {
+   "preset": "3d-blue",
+   "overrides": {
+    "style.fill.kind": "linear",
+    "style.fill.angle": 90,
+    "style.gloss.intensity": 0.9,
+    "style.gloss.opacity": 0.75,
+    "style.stroke.width": 4,
+    "style.extrusion.depth": 26,
+    "style.extrusion.dirX": -0.8,
+    "style.extrusion.dirY": 5,
+    "style.glow.blur": 80,
+    "style.glow.intensity": 1.8,
+    "style.shadow.opacity": 0.55,
+    "style.fill.color": "#FFD9D2",
+    "style.fill.color2": "#FF3B3B",
+    "style.glow.color": "#FF2A2A",
+    "style.glow.opacity": 0.9,
+    "style.stroke.color": "#FFF0EC",
+    "style.extrusion.color": "#A3101A",
+    "style.extrusion.color2": "#4A0508",
+    "style.extrusion.opacity": 1,
+    "typography.verticalScale": 1.07,
+    "style.extrusion.steps": 28,
+    "style.extrusion.gradient": true,
+    "style.extrusion.blur": 0.6,
+    "style.gloss.enabled": true,
+    "style.gloss.position": 0.26,
+    "style.gloss.width": 0.22,
+    "style.stroke.gradient": true,
+    "style.stroke.angle": 90,
+    "style.shadow.x": 12,
+    "style.shadow.y": 26
+   }
   }
  },
  "motion_note": "Measured on the reference frame by frame (30 fps): grows from edge-on while turning (0.18 s, motion blur), stays ~12 % too big and tilted for 0.15 s, settles at 0.55 s, then keeps growing slowly (~8 %/s). 'D' = the job duration.",
