@@ -351,16 +351,19 @@ class Subtitles:
     """One word at a time, lowercase as spoken, Montserrat ExtraBold, white with a soft black halo,
     centred at 57.8 % of the height, quick pop-in (scale 0.72 -> 1 in 0.1 s)."""
 
-    def __init__(self, words, size=72, y=0.580 * H, font=FONT_SUB, lower=True):
+    def __init__(self, words, size=72, y=0.580 * H, font=FONT_SUB, lower=True, colors=None):
+        """colors: {word: hex} for the sentiment rule (red = negative, green = positive, white = neutral)."""
         self.words, self.size, self.y, self.lower = words, size, y, lower
+        self.colors = colors or {}
         self.font = ImageFont.truetype(font, size)
         self.cache = {}
 
-    def sprite(self, text):
+    def sprite(self, text, color="#FFFFFF"):
         """Measured on the reference at 1080 px: white letters, a crisp black outline (~5 px) and a
         tight dark aura (~12 px) that reads almost like a rounded box behind the word."""
-        if text in self.cache:
-            return self.cache[text]
+        key = (text, color)
+        if key in self.cache:
+            return self.cache[key]
         pad = 40
         bbox = self.font.getbbox(text)
         w, h = bbox[2] - bbox[0] + 2 * pad, bbox[3] - bbox[1] + 2 * pad
@@ -376,10 +379,10 @@ class Subtitles:
         sh.paste(black, (0, 3), stroke)
         out.alpha_composite(sh)
         out.alpha_composite(Image.composite(black, Image.new("RGBA", (w, h), (0, 0, 0, 0)), stroke))
-        white = Image.new("RGBA", (w, h), (255, 255, 255, 255))
-        out.paste(white, (0, 0), txt)
+        fill = Image.new("RGBA", (w, h), tuple(int(c * 255) for c in hex2rgb(color)) + (255,))
+        out.paste(fill, (0, 0), txt)
         arr = np.asarray(out).astype(np.float32) / 255.0
-        self.cache[text] = arr
+        self.cache[key] = arr
         return arr
 
     def draw(self, canvas, t):
@@ -394,7 +397,8 @@ class Subtitles:
         k = (t - cur["s"]) / 0.1
         s = 0.72 + 0.28 * ease_out_cubic(k)
         text = cur["w"].lower() if self.lower else cur["w"]
-        paste(canvas, self.sprite(text), W / 2, self.y, s, clamp01(k * 2.5))
+        color = self.colors.get(cur["w"].lower().strip(",.?!:"), "#FFFFFF")
+        paste(canvas, self.sprite(text, color), W / 2, self.y, s, clamp01(k * 2.5))
 
 
 @dataclass
@@ -427,6 +431,42 @@ class Tint:
         a = min(clamp01((t - self.start) / self.fade), clamp01((self.end - t) / self.fade))
         g = 1 + (np.array(self.mult, np.float32) - 1) * a
         canvas[:] = np.clip(canvas * g, 0, 1)
+
+
+@dataclass
+class Burst:
+    """Original explosion made in code: a flash core, expanding fire ring and seeded sparks, fading
+    over 0.5 s. Nothing is taken from any other creator's footage or animation."""
+    start: float
+    x: float = W / 2
+    y: float = H * 0.74
+    dur: float = 0.5
+    seed: int = 7
+
+    def draw(self, canvas, t):
+        k = (t - self.start) / self.dur
+        if not 0 <= k < 1:
+            return
+        rng = np.random.default_rng(self.seed)
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        dx, dy = xx - self.x, yy - self.y
+        r = np.sqrt(dx * dx + dy * dy)
+        ang = np.arctan2(dy, dx)
+        R = W * (0.12 + 0.5 * ease_out_cubic(k))
+        ring = np.exp(-((r - R) / (W * 0.03)) ** 2) * (1 - k)
+        core = np.exp(-(r / (W * 0.12 * (1 - k * 0.6) + 1)) ** 2) * (1 - k) ** 1.5
+        spikes = np.zeros_like(r)
+        for _ in range(28):
+            a0 = rng.uniform(-np.pi, np.pi); L = W * rng.uniform(0.25, 0.5) * ease_out_cubic(k)
+            d = np.abs(np.angle(np.exp(1j * (ang - a0))))
+            spikes += np.exp(-(d / 0.035) ** 2) * (r < L) * (1 - r / max(L, 1)) * (1 - k)
+        glow = np.clip(ring * 0.9 + core * 1.2 + spikes * 1.3, 0, 1)[..., None]
+        flash = max(0.0, 1 - k / 0.18) * 0.35           # brief white flash on the first frames
+        hot = np.array(hex2rgb("#FFF2A8"), np.float32)
+        fire = np.array(hex2rgb("#FF5A12"), np.float32)
+        col = fire * (1 - np.clip(core * 1.5, 0, 1)[..., None]) + hot * np.clip(core * 1.5, 0, 1)[..., None]
+        canvas[:] = canvas * (1 - glow * 0.9) + col * glow * 0.9
+        canvas[:] = canvas * (1 - flash) + flash
 
 
 @dataclass

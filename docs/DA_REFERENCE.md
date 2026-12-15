@@ -263,3 +263,32 @@ Mix final : voix à 0 dB, loudness **−14 LUFS**, pic −1,5 dBTP.
 
 Les scripts de ce dépôt font les étapes 2, 3, 6, 7 et un montage complet automatique
 (`tools/compose/`), voir `README.md`.
+
+## 15. DA mixte (iPhone + sport) : ce qu'on garde, ce qu'on ajoute
+
+Les deux références sont mélangées, **sans reprendre leurs assets** (plans, animations, sons,
+textes : tout ce qui vient d'un autre créateur reste à eux). On ne prend que les **règles** et on
+fabrique nos propres éléments.
+
+**Hiérarchie (ce qui prime à l'écran)**
+1. **Le bonhomme cravate** (ta photo de profil, bras croisés) et le **mot-clé 3D animé** : ce sont
+   les deux éléments de marque. Ils occupent le centre et reviennent à chaque avis.
+2. Les **sous-titres** : un mot à la fois, en minuscules, position fixe (§5).
+3. Les **images illustratives** (joueur détouré, B-roll, émojis, logos de clubs) : elles
+   illustrent le mot prononcé, toujours en second plan par rapport au bonhomme et à la 3D.
+
+**Règle de couleur des sous-titres (issue de la réf sport, appliquée à nos propres mots)**
+- **Rouge** `#FF3B3B` : mot négatif (« laissé », « partir », « désolé », « pire »).
+- **Vert** `#7CFF4F` : mot positif (« officiel », « vaut », « normal », « millions »).
+- **Blanc** : tous les autres mots.
+- Le contour noir reste identique dans les trois cas.
+
+**Transitions et effets**
+- Transitions iPhone (§10) : cover, zoom avant, pixelisation.
+- **Explosion originale** (`Burst` dans `tools/compose/engine.py`) : éclat blanc, anneau de feu,
+  étincelles dessinées par code, 0,5 s. Sur les mots forts (« avoir »). Pour une explosion plus
+  franche, combiner avec l'émoji « explose » de ton pack.
+- Teinte rouge sur les punchlines négatives (§9), comme avant.
+
+**Ce qui ne change pas** : le bonhomme et le mot 3D restent la marque ; la couleur sert seulement
+à lire le ton d'un mot, pas à remplacer la charte bleu / vert / orange / violet des mots 3D.

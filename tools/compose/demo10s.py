@@ -12,7 +12,7 @@ WORK_DIR must contain:
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from engine import (W, H, Scene, Cutout, Seq, Subtitles, Flash, ZoomBlur, Tint, Clip, Video, mix, ROOT,
+from engine import (W, H, Scene, Cutout, Seq, Subtitles, Flash, ZoomBlur, Tint, Burst, Clip, Video, mix, ROOT,
                     load_rgba)
 
 work, out = sys.argv[1], sys.argv[2]
@@ -31,6 +31,9 @@ T = {}
 for w in words:  # first time each word is said
     T.setdefault(w["w"].lower().strip(",.?!:"), w["s"])
 END = 10.0
+# sentiment colours for the subtitles (blend of both looks): red = negative, green = positive, else white
+SENTIMENT = {**{w: "#FF3B3B" for w in ("laissé", "partir", "désolé", "frérot", "pire")},
+             **{w: "#7CFF4F" for w in ("officiel", "vaut", "normal", "200", "millions")}}
 clip = lambda name, **kw: Clip(J("broll", name), **kw)
 
 # mascot as measured on the reference: bust ~49 % of the height, head centre at ~36 %, bottom at ~77 %,
@@ -78,8 +81,9 @@ overlays = [
     Tint(T["laissé"], t_desole),
     Seq(emo("triste"), T["laissé"] + 0.05, t_desole, W * 0.76, H * 0.72, scale=0.9, loop=True, pop_in=True),
     ZoomBlur(T["avoir"]),
+    Burst(T["avoir"] - 0.05),
     Seq(emo("explose"), T["avoir"] - 0.05, END, W / 2, H * 0.76, scale=1.05, pop_in=True),
-    Subtitles(words),
+    Subtitles(words, colors=SENTIMENT),
 ]
 
 video = Video(scenes, overlays, END)
