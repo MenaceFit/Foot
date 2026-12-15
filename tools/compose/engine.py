@@ -50,6 +50,34 @@ def load_rgba(path) -> np.ndarray:
     return np.asarray(im).astype(np.float32) / 255.0
 
 
+@lru_cache(maxsize=32)
+def with_shadow(path, dx=18, dy=14, blur=10, opacity=0.62, color=(0.02, 0.02, 0.08)) -> np.ndarray:
+    """Cutout + dark drop shadow (offset bottom-right) on a canvas padded to keep the centre."""
+    img = load_rgba(path)
+    h, w = img.shape[:2]
+    pad = int(max(dx, dy) + 3 * blur)
+    out = np.zeros((h + 2 * pad, w + 2 * pad, 4), np.float32)
+    a = np.zeros(out.shape[:2], np.float32)
+    a[pad + dy:pad + dy + h, pad + dx:pad + dx + w] = img[..., 3]
+    a = cv2.GaussianBlur(a, (0, 0), blur) * opacity
+    out[..., :3] = color
+    out[..., 3] = a
+    src = np.zeros_like(out)
+    src[pad:pad + h, pad:pad + w] = img
+    sa = src[..., 3:4]
+    out_a = sa + out[..., 3:4] * (1 - sa)
+    out[..., :3] = (src[..., :3] * sa + out[..., :3] * out[..., 3:4] * (1 - sa)) / np.maximum(out_a, 1e-6)
+    out[..., 3:4] = out_a
+    return out
+
+
+@lru_cache(maxsize=64)
+def opaque_width(path):
+    a = load_rgba(path)[..., 3]
+    xs = np.where(a.max(0) > 0.5)[0]
+    return float(xs[-1] - xs[0] + 1) if len(xs) else 1.0
+
+
 def load_seq(pattern):
     files = sorted(glob.glob(pattern))
     if not files:
@@ -168,10 +196,12 @@ class Clip:
 
 @dataclass
 class Cutout:
-    """PNG with alpha (product, player, mascot) and its entrance.
-    anim: 'pop' (scale 0.3 -> 1.08 -> 1, 0.22 s, the character/product entrance),
-          'rise' (pop anchored at the bottom: grows up from below, the mascot entrance),
-          'slide_l' / 'slide_r' (flies in from the side with motion blur), 'none'."""
+    """PNG with alpha (product, player, mascot) and its entrance. Entrances measured on the reference:
+    anim: 'grow' (mascot: scale 0.25 -> 1, ease-out, no overshoot, 0.25 s, rides in with the panel),
+          'pop_rot' (product/player: scale 0.5 -> 1.05 -> 1 while turning -10 deg -> 0, 0.28 s),
+          'pop' (scale 0.3 -> 1.08 -> 1), 'rise' (pop anchored at the bottom),
+          'slide_l' / 'slide_r' (flies in from the side with motion blur), 'none'.
+    shadow: dark drop shadow offset to the bottom-right, as under every cutout of the reference."""
     path: str
     x: float = W / 2
     y: float = H * 0.42
@@ -180,16 +210,25 @@ class Cutout:
     t_in: float = 0.0  # seconds after scene start
     dur: float = 0.22
     float_amp: float = 6.0  # idle floating (px)
+    shadow: bool = False
+    rot0: float = -10.0  # start angle of 'pop_rot'
 
     def draw(self, canvas, t_local):
-        img = load_rgba(self.path)
+        img = with_shadow(self.path) if self.shadow else load_rgba(self.path)
         k = (t_local - self.t_in) / self.dur
         if k < 0:
             return
-        base = self.height / img.shape[0]
-        x, y, s, op = self.x, self.y, base, 1.0
+        base = self.height / load_rgba(self.path).shape[0]
+        x, y, s, op, rot = self.x, self.y, base, 1.0, 0.0
         y += math.sin((t_local - self.t_in) * 2.2) * self.float_amp
-        if self.anim in ("pop", "rise"):
+        if self.anim == "grow":
+            s = base * (0.25 + 0.75 * ease_out_cubic(k))
+            op = clamp01(k * 5)
+        elif self.anim == "pop_rot":
+            s = base * (0.5 + 0.5 * ease_out_back(k, 1.4))
+            rot = self.rot0 * (1 - ease_out_cubic(k))
+            op = clamp01(k * 5)
+        elif self.anim in ("pop", "rise"):
             e = ease_out_back(k)
             s = base * (0.3 + 0.7 * e)
             op = clamp01(k * 4)
@@ -202,7 +241,7 @@ class Cutout:
             if k < 1:  # motion blur
                 blur = int(60 * (1 - e)) | 1
                 img = cv2.blur(img, (blur, 1))
-        paste(canvas, img, x, y, s, op)
+        paste(canvas, img, x, y, s, op, rot)
 
 
 @dataclass
@@ -214,7 +253,11 @@ class Scene:
     bg_pixel: int = 0  # mosaic block size on the B-roll (censor / tease look)
     bg_blur: int = 0  # gaussian blur on the B-roll (behind a product cutout)
     bg_dim: float = 0.0
-    trans_in: str = "cut"  # 'cut' | 'push_up' | 'push_left' | 'push_right' | 'pixel'
+    # 'cut' | 'cover_up' | 'cover_left' | 'cover_right' (new shot slides OVER the old one, which stays
+    # still: the reference's transition, ease-out ~0.55 s up / ~0.4 s sideways) | 'zoom_in' (new shot
+    # arrives zoomed, blurred and over-exposed, settles in 0.2 s: B-roll -> B-roll) | 'pixel' |
+    # 'push_up' | 'push_left' | 'push_right' (both shots move)
+    trans_in: str = "cut"
     trans_dur: float = 0.25
     pixel_reveal: tuple | None = None  # (t0, t1): mosaic 40 -> 1 on the whole frame
     seed: int = 0
@@ -259,6 +302,7 @@ class Seq:
     out: str = "pop_out"  # 'pop_out' | 'cut'
     skip: int = 0  # first frame to show (jump straight to the expressive part of an emoji)
     pop_in: bool = False  # scale 0.3 -> 1 with overshoot in 0.18 s (emoji / sticker entrance)
+    fit_w: float = 0  # if set: scale so the settled text is this wide (px); reference: ~0.57-0.73 W
 
     def draw(self, canvas, t):
         if not (self.start <= t < self.end):
@@ -267,6 +311,8 @@ class Seq:
         i = int((t - self.start) * FPS)
         i = i % len(files) if self.loop else min(i, len(files) - 1)
         s = self.scale
+        if self.fit_w:
+            s = self.fit_w / opaque_width(files[min(17, len(files) - 1)])
         if self.pop_in and t - self.start < 0.18:
             s *= 0.3 + 0.7 * ease_out_back((t - self.start) / 0.18)
         if self.out == "pop_out" and self.end - t < 0.1:
@@ -305,12 +351,14 @@ class Subtitles:
     """One word at a time, lowercase as spoken, Montserrat ExtraBold, white with a soft black halo,
     centred at 57.8 % of the height, quick pop-in (scale 0.72 -> 1 in 0.1 s)."""
 
-    def __init__(self, words, size=84, y=0.578 * H, font=FONT_SUB, lower=True):
+    def __init__(self, words, size=72, y=0.580 * H, font=FONT_SUB, lower=True):
         self.words, self.size, self.y, self.lower = words, size, y, lower
         self.font = ImageFont.truetype(font, size)
         self.cache = {}
 
     def sprite(self, text):
+        """Measured on the reference at 1080 px: white letters, a crisp black outline (~5 px) and a
+        tight dark aura (~12 px) that reads almost like a rounded box behind the word."""
         if text in self.cache:
             return self.cache[text]
         pad = 40
@@ -318,15 +366,16 @@ class Subtitles:
         w, h = bbox[2] - bbox[0] + 2 * pad, bbox[3] - bbox[1] + 2 * pad
         txt = Image.new("L", (w, h), 0)
         ImageDraw.Draw(txt).text((pad - bbox[0], pad - bbox[1]), text, font=self.font, fill=255)
-        halo = txt.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(7))
-        halo = halo.point(lambda v: min(255, int(v * 1.5)))
-        shadow = txt.filter(ImageFilter.GaussianBlur(3))
+        stroke = txt.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(1.2))
+        aura = txt.filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.GaussianBlur(9))
+        aura = aura.point(lambda v: min(255, int(v * 1.25)))
         out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         black = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-        out = Image.composite(black, out, halo.point(lambda v: int(v * 0.85)))
+        out = Image.composite(black, out, aura.point(lambda v: int(v * 0.8)))
         sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        sh.paste(black, (0, 4), shadow)
+        sh.paste(black, (0, 3), stroke)
         out.alpha_composite(sh)
+        out.alpha_composite(Image.composite(black, Image.new("RGBA", (w, h), (0, 0, 0, 0)), stroke))
         white = Image.new("RGBA", (w, h), (255, 255, 255, 255))
         out.paste(white, (0, 0), txt)
         arr = np.asarray(out).astype(np.float32) / 255.0
@@ -361,6 +410,23 @@ class Flash:
         if 0 <= k < 1:
             a = self.strength * (1 - ease_out_cubic(k))
             canvas[:] = canvas * (1 - a) + hex2rgb(self.color) * a
+
+
+@dataclass
+class Tint:
+    """Colour cast on the whole frame while a word is said (reference: red-brown on 'le pire',
+    greys turn warm, the gradient shifts to purple). mult = per-channel gain at full strength."""
+    start: float
+    end: float
+    mult: tuple = (1.25, 0.72, 0.85)
+    fade: float = 0.05
+
+    def draw(self, canvas, t):
+        if not (self.start <= t < self.end):
+            return
+        a = min(clamp01((t - self.start) / self.fade), clamp01((self.end - t) / self.fade))
+        g = 1 + (np.array(self.mult, np.float32) - 1) * a
+        canvas[:] = np.clip(canvas * g, 0, 1)
 
 
 @dataclass
@@ -400,7 +466,26 @@ class Video:
         if i > 0 and sc.trans_in != "cut" and tl < sc.trans_dur:
             prev = self.scenes[i - 1].render(t)
             k = ease_out_cubic(tl / sc.trans_dur)
-            if sc.trans_in == "push_up":
+            if sc.trans_in == "cover_up":
+                off = int(H * (1 - k))
+                out = prev.copy()
+                out[off:] = img[:H - off]
+                img = out
+            elif sc.trans_in in ("cover_left", "cover_right"):
+                off = int(W * (1 - k))
+                out = prev.copy()
+                if sc.trans_in == "cover_left":  # enters from the left edge
+                    out[:, :W - off] = img[:, off:]
+                else:
+                    out[:, off:] = img[:, :W - off]
+                img = out
+            elif sc.trans_in == "zoom_in":
+                e = 1 - k
+                z = 1 + 0.32 * e
+                img = cover(img, z)
+                img = cv2.GaussianBlur(img, (0, 0), 0.1 + 16 * e)
+                img = np.clip(img + 0.45 * e, 0, 1)
+            elif sc.trans_in == "push_up":
                 off = int(H * (1 - k))
                 out = np.empty_like(img)
                 out[:H - off] = prev[off:] if off else prev

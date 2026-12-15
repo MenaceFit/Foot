@@ -2,10 +2,14 @@
 
 Usage: python make_mascot.py body_cut.png logo_circle.png OUT_DIR
        [--head CX,CY,R]   head centre and radius in body_cut pixels (default fits body_200 @1024x1536)
+       [--bust Y]         also write the bust versions, cut straight at body_cut row Y
+Reference proportions: head diameter ~0.5 x shoulder width, the circle sitting on the shirt collar;
+bust cut ~0.3 x shoulder width under the folded arms.
 Writes:
   mascot.png          clean cutout (transparent)
   mascot_shadow.png   with the dark offset shadow used in the reference (ready to drop on a gradient)
   mascot_glow_red.png same + red/orange emphasis glow (the 'warning' variant of the reference)
+  mascot_bust*.png    the same three, cut under the arms (with --bust)
 """
 import sys, os, argparse
 import numpy as np
@@ -14,6 +18,7 @@ from PIL import Image, ImageFilter, ImageChops
 ap = argparse.ArgumentParser()
 ap.add_argument("body"); ap.add_argument("logo"); ap.add_argument("out")
 ap.add_argument("--head", default="536,196,226")
+ap.add_argument("--bust", type=float, default=None)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 cx, cy, r = map(float, a.head.split(","))
@@ -37,6 +42,8 @@ mask = Image.new("L", (W, H), 0)
 from PIL import ImageDraw
 d = ImageDraw.Draw(mask)
 d.ellipse([hx - r * 1.02, hy - r * 1.15, hx + r * 1.02, hy + r * 0.92], fill=255)
+# and everything above the circle's centre in the head column (hair taller than the circle)
+d.rectangle([hx - r * 1.05, 0, hx + r * 1.05, hy], fill=255)
 canvas_a = ImageChops.subtract(canvas.getchannel("A"), mask)
 canvas.putalpha(canvas_a)
 
@@ -50,9 +57,16 @@ sh.putalpha(sh_a)
 canvas.alpha_composite(sh)
 canvas.alpha_composite(logo, (int(hx - r), int(hy - r)))
 
+full = canvas
 bbox = canvas.getbbox()
 canvas = canvas.crop((max(0, bbox[0] - 40), max(0, bbox[1] - 40), min(W, bbox[2] + 50), min(H, bbox[3] + 50)))
 canvas.save(os.path.join(a.out, "mascot.png"))
+bust = None
+if a.bust:
+    cut = full.crop((0, 0, W, int(a.bust + top_pad)))
+    bb = cut.getbbox()
+    bust = cut.crop((max(0, bb[0] - 40), max(0, bb[1] - 40), min(W, bb[2] + 50), cut.height))
+    bust.save(os.path.join(a.out, "mascot_bust.png"))
 
 
 def with_shadow(img, dx=16, dy=20, blur=9, opacity=0.62, pad=60):
@@ -82,7 +96,10 @@ def with_glow(img, color=(255, 70, 20), blur=28, strength=1.6, pad=90):
     return out
 
 
-ws = with_shadow(canvas)
-ws.save(os.path.join(a.out, "mascot_shadow.png"))
-with_glow(ws).save(os.path.join(a.out, "mascot_glow_red.png"))
-print("mascot", canvas.size, "->", a.out)
+for name, img in (("mascot", canvas), ("mascot_bust", bust)):
+    if img is None:
+        continue
+    ws = with_shadow(img)
+    ws.save(os.path.join(a.out, name + "_shadow.png"))
+    with_glow(ws).save(os.path.join(a.out, name + "_glow_red.png"))
+print("mascot", canvas.size, "bust", bust.size if bust else None, "->", a.out)

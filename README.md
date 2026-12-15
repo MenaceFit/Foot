@@ -16,7 +16,7 @@ Banque de clips joueurs : [`docs/CLIPS.md`](docs/CLIPS.md).
 | `assets/backgrounds/` | `bg_bleu.mp4`, `bg_vert.mp4` : fonds dégradés animés, boucles 10 s 1080×1920 |
 | `assets/sfx/` | whoosh, pop, ding, cash, sparkle, impact, glitch, riser, click (WAV 48 kHz) |
 | `assets/music/` | `bed_125bpm.wav` : boucle de musique provisoire à 125 BPM |
-| `assets/fonts/` | Montserrat ExtraBold/Black (sous-titres), Fredoka Bold/SemiBold (mots-clés 3D) — licence OFL |
+| `assets/fonts/` | Montserrat ExtraBold/Black (sous-titres), Fredoka One (mots-clés 3D, mesurée sur la réf ; Fredoka Bold/SemiBold en secours) — licence OFL |
 | `tools/text3d/` | rendu des mots-clés 3D avec ton logiciel Text3D Studio, sans interface |
 | `tools/compose/` | moteur de montage Python (scènes, transitions, sous-titres, effets, mixage) + démo 10 s |
 | `tools/clips/` | banque de clips joueurs : téléchargement, découpe ≤ 2,5 s, recadrage 9:16, montages |
@@ -55,8 +55,10 @@ python tools/text3d/make_jobs.py work/kw.json "kw_pourquoi=POURQUOI:bleu" "kw_20
 node tools/text3d/render.mjs work/kw.json work/kw
 ```
 
-Palettes : `bleu`, `vert`, `orange`, `violet`. Chaque séquence dure 0,7 s (pop-in) ; la dernière
-image se garde à l'écran.
+Palettes : `bleu`, `vert`, `orange`, `violet`. Chaque séquence dure 2,5 s et contient déjà
+l'animation de la réf : le mot se redresse depuis la tranche en tournant (0,18 s, flou de
+mouvement), reste 13 % trop grand et penché, se pose à 0,55 s puis grossit lentement. Les clés sont
+dans le bloc `motion` de `tools/text3d/presets/keywords_iphone.json` (`"D"` = fin de la séquence).
 
 Émojis animés du pack (ProRes 4444 avec alpha) → PNG :
 

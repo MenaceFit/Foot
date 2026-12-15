@@ -7,6 +7,8 @@ Sources (one line per entry in the list file, '#' = comment):
     Kylian Mbappé | https://www.tiktok.com/@.../video/...
     Kylian Mbappé | ~/Downloads/mbappe_clips.mp4
 or search mode (YouTube, through yt-dlp):  player | ytsearch3:Kylian Mbappé 4K clips for edits
+Optional third field: seconds to skip at the start / end of the source (intro logo, end card):
+    PSG | ~/Videos/psg_clips.mp4 | head=9 tail=8
 
 Usage:
     python build_bank.py players.txt OUT_DIR [--max-shot 2.5] [--min-shot 0.7] [--per-source 25]
@@ -19,11 +21,25 @@ Output:
 Needs ffmpeg, yt-dlp, python: numpy, opencv-python-headless.
 Only use footage you are allowed to use (your own, licensed, or clips offered for edits).
 """
-import argparse, json, os, re, subprocess, sys, unicodedata
+import argparse, json, os, re, subprocess, sys, unicodedata, urllib.request
 import cv2
 import numpy as np
 
 W, H, FPS = 1080, 1920, 30
+# YuNet face detector (MIT licence, OpenCV model zoo): close-ups are framed on the face
+YUNET_URL = "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx"
+YUNET = os.path.expanduser("~/.cache/foot/yunet.onnx")
+
+
+def face_detector():
+    try:
+        if not os.path.exists(YUNET):
+            os.makedirs(os.path.dirname(YUNET), exist_ok=True)
+            urllib.request.urlretrieve(YUNET_URL, YUNET)
+        return cv2.FaceDetectorYN.create(YUNET, "", (640, 360), 0.75)
+    except Exception as e:  # no network / old OpenCV: motion-only framing
+        print("  (no face detector:", e, ")", file=sys.stderr)
+        return None
 
 
 def slug(s):
@@ -46,12 +62,14 @@ def download(src, dest_dir):
     return [p for p in r.stdout.strip().splitlines() if os.path.exists(p)]
 
 
-def analyse(path, step=2):
-    """Per sampled frame: histogram cut score, motion, brightness, horizontal motion centre."""
+def analyse(path, faces_det=None):
+    """Per sampled frame (~15 per second): histogram cut score, motion, brightness, horizontal
+    motion centre, and every ~0.2 s the largest face (centre x, height), all relative to the frame."""
     cap = cv2.VideoCapture(path)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
+    step = max(1, round(fps / 15))
     prev_h, prev_g = None, None
-    rows, i = [], 0
+    rows, faces, i, k = [], [], 0, 0
     while True:
         ok = cap.grab()
         if not ok:
@@ -75,12 +93,18 @@ def analyse(path, step=2):
                 cx = float((col * np.arange(len(col))).sum() / (col.sum() + 1e-6) / len(col))
             rows.append((i / fps, cut, motion, float(g.mean()), cx))
             prev_h, prev_g = hist, g
+            if faces_det is not None and k % 3 == 0:
+                n, f = faces_det.detect(cv2.resize(fr, (640, 360)))
+                if f is not None and len(f):
+                    x, y, fw, fh = max(f[:, :4].tolist(), key=lambda b: b[3])
+                    faces.append((i / fps, (x + fw / 2) / 640, fh / 360))
+            k += 1
         i += 1
     cap.release()
-    return fps, rows
+    return fps, rows, faces
 
 
-def shots(rows, dur, max_shot, min_shot, cut_thr=0.45, skip_head=3.0, skip_tail=4.0):
+def shots(rows, dur, max_shot, min_shot, faces=(), cut_thr=0.45, skip_head=3.0, skip_tail=4.0):
     times = [r[0] for r in rows]
     cuts = [0.0] + [r[0] for r in rows if r[1] > cut_thr] + [dur]
     out = []
@@ -93,9 +117,13 @@ def shots(rows, dur, max_shot, min_shot, cut_thr=0.45, skip_head=3.0, skip_tail=
                 motion = float(np.mean([r[2] for r in seg]))
                 light = float(np.mean([r[3] for r in seg]))
                 cx = float(np.median([r[4] for r in seg]))
-                if light > 25 and motion > 1.2:  # skip black frames and static title cards
+                fs = [f for f in faces if a <= f[0] < e and f[2] > 0.07]
+                framing = "motion"
+                if len(fs) >= max(1, len(seg) // 9):  # a face is visible most of the shot: frame on it
+                    cx, framing = float(np.median([f[1] for f in fs])), "face"
+                if light > 25 and motion > 1.0:  # skip black frames and static title cards
                     out.append({"t0": round(a, 2), "t1": round(e, 2), "motion": round(motion, 2),
-                                "cx": round(cx, 3)})
+                                "cx": round(cx, 3), "framing": framing})
             a = e
     return out
 
@@ -109,12 +137,16 @@ def export(src, shot, dst):
         cw = h * W / H
         x = min(max(0, shot["cx"] * w - cw / 2), w - cw)
         vf = f"crop={int(cw)}:{int(h)}:{int(x)}:0,scale={W}:{H}:flags=lanczos"
+        if H / h > 1.5:  # 720p sources are blown up ~2.7x: give back some crispness
+            vf += ",unsharp=5:5:0.6:5:5:0"
     else:
         vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}"
+    tmp = dst + ".part.mp4"  # written aside then renamed: an interrupted run never leaves a broken clip
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(shot["t0"]), "-i", src,
                     "-t", str(round(shot["t1"] - shot["t0"], 2)), "-vf", vf + f",fps={FPS},setsar=1",
                     "-an", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                    dst], check=True)
+                    tmp], check=True)
+    os.replace(tmp, dst)
 
 
 def concat(files, dst):
@@ -149,35 +181,42 @@ def sheet(files, dst, cols=6):
 
 
 def main():
+    sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser()
     ap.add_argument("list"); ap.add_argument("out")
     ap.add_argument("--max-shot", type=float, default=2.5)
     ap.add_argument("--min-shot", type=float, default=0.7)
-    ap.add_argument("--per-source", type=int, default=25, help="best shots kept per source video")
+    ap.add_argument("--per-source", type=int, default=25,
+                    help="best shots kept per source video (0 = every usable shot)")
     a = ap.parse_args()
     entries = []
     for line in open(a.list, encoding="utf-8"):
         line = line.strip()
         if line and not line.startswith("#") and "|" in line:
-            p, s = [x.strip() for x in line.split("|", 1)]
-            entries.append((p, s))
+            parts = [x.strip() for x in line.split("|")]
+            opts = dict(o.split("=", 1) for o in (parts[2].split() if len(parts) > 2 else []))
+            entries.append((parts[0], parts[1], {k: float(v) for k, v in opts.items()}))
     index, per_player = [], {}
-    for player, src in entries:
+    det = face_detector()
+    for player, src, opts in entries:
         ps = slug(player)
         pdir = os.path.join(a.out, ps)
         os.makedirs(pdir, exist_ok=True)
         print(f"[{player}] {src}")
         for path in download(src, os.path.join(a.out, "_raw", ps)):
-            fps, rows = analyse(path)
+            fps, rows, faces = analyse(path, det)
             dur = rows[-1][0] if rows else 0
-            found = shots(rows, dur, a.max_shot, a.min_shot)
-            found = sorted(found, key=lambda s: -s["motion"])[:a.per_source]
+            found = shots(rows, dur, a.max_shot, a.min_shot, faces,
+                          skip_head=opts.get("head", 3.0), skip_tail=opts.get("tail", 4.0))
+            if a.per_source > 0:
+                found = sorted(found, key=lambda s: -s["motion"])[:a.per_source]
             found.sort(key=lambda s: s["t0"])
             tag = slug(os.path.splitext(os.path.basename(path))[0])[-14:]
             for sh in found:
                 n = len(per_player.setdefault(ps, []))
                 dst = os.path.join(pdir, f"{ps}_{tag}_{n:03d}.mp4")
-                export(path, sh, dst)
+                if not (os.path.exists(dst) and os.path.getsize(dst) > 0):  # resume an interrupted run
+                    export(path, sh, dst)
                 per_player[ps].append(dst)
                 index.append({"player": player, "file": os.path.relpath(dst, a.out), "source": src,
                               "media": os.path.basename(path), **sh})

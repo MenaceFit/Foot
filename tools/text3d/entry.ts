@@ -4,7 +4,8 @@ import { renderProject } from '@/engine/renderer';
 import { createProject, createTextLayer, cloneStyle } from '@/project/defaults';
 import { BUILTIN_STYLE_PRESETS } from '@/project/stylePresets';
 import { buildPresetTracks, mergeTracks } from '@/animation/presets';
-import type { LayerStyle, Project } from '@/types';
+import { createKeyframe } from '@/animation/keyframes';
+import type { EasingKind, LayerStyle, Project, Track } from '@/types';
 
 export interface Job {
   text: string;
@@ -21,6 +22,13 @@ export interface Job {
   animations: string[]; // animation preset ids, merged in order
   uppercase?: boolean;
   letterSpacing?: number;
+  /** Hand-made keyframes, merged after the presets: [{ property, keys: [[time, value, easing?], ...] }] */
+  tracks?: { property: string; keys: [number, number, EasingKind?][] }[];
+  /** Motion blur: sub-frames averaged per frame (1 = off) and shutter (fraction of a frame). */
+  subframes?: number;
+  shutter?: number;
+  /** Motion blur is only computed before this time (s); later frames are rendered once. */
+  blurUntil?: number;
 }
 
 function setPath(obj: Record<string, any>, path: string, value: unknown) {
@@ -52,7 +60,11 @@ function build(job: Job): Project {
   project.timeline.fps = job.fps;
   let tracks = layer.animation.tracks;
   for (const id of job.animations) tracks = mergeTracks(tracks, buildPresetTracks(id, layer, project.timeline));
-  layer.animation.tracks = tracks;
+  const custom: Track[] = (job.tracks ?? []).map((t) => ({
+    property: t.property,
+    keyframes: t.keys.map(([time, value, easing]) => createKeyframe(time, value, easing ?? 'easeInOut')),
+  }));
+  layer.animation.tracks = mergeTracks(tracks, custom);
   return project;
 }
 
@@ -64,8 +76,41 @@ async function render(job: Job): Promise<string[]> {
   const ctx = canvas.getContext('2d')!;
   const frames: string[] = [];
   const n = Math.max(1, Math.round(job.duration * job.fps));
+  const k = Math.max(1, Math.round(job.subframes ?? 1));
+  const shutter = job.shutter ?? 0.5;
+  const opts = { scale: 1, background: null, quality: 'final' as const };
+  const size = job.width * job.height;
   for (let i = 0; i < n; i++) {
-    renderProject(ctx, project, i / job.fps, { scale: 1, background: null, quality: 'final' });
+    const t = i / job.fps;
+    if (k === 1 || t > (job.blurUntil ?? Infinity)) {
+      renderProject(ctx, project, t, opts);
+      frames.push(canvas.toDataURL('image/png'));
+      continue;
+    }
+    // average k sub-frames spread over the shutter, in premultiplied alpha
+    const acc = new Float32Array(size * 4);
+    for (let j = 0; j < k; j++) {
+      renderProject(ctx, project, t + ((j / k) * shutter) / job.fps, opts);
+      const d = ctx.getImageData(0, 0, job.width, job.height).data;
+      for (let p = 0; p < size; p++) {
+        const a = d[p * 4 + 3]! / 255;
+        acc[p * 4] += d[p * 4]! * a;
+        acc[p * 4 + 1] += d[p * 4 + 1]! * a;
+        acc[p * 4 + 2] += d[p * 4 + 2]! * a;
+        acc[p * 4 + 3] += a;
+      }
+    }
+    const img = ctx.createImageData(job.width, job.height);
+    for (let p = 0; p < size; p++) {
+      const a = acc[p * 4 + 3]!;
+      if (a > 0) {
+        img.data[p * 4] = acc[p * 4]! / a;
+        img.data[p * 4 + 1] = acc[p * 4 + 1]! / a;
+        img.data[p * 4 + 2] = acc[p * 4 + 2]! / a;
+        img.data[p * 4 + 3] = (a / k) * 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
     frames.push(canvas.toDataURL('image/png'));
   }
   return frames;

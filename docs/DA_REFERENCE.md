@@ -72,45 +72,66 @@ batterie). Pour le foot : « 200 millions » = billets + émoji argent ; « Madr
 - **Un seul mot à l'écran**, celui qui est prononcé, **en minuscules comme on le dit**
   (« t'as », « qu'Apple », « l'iPhone », « 120Hz », « 1300€ »).
 - Police : **Montserrat ExtraBold** (fichier `assets/fonts/Montserrat-ExtraBold.ttf`).
-- Taille : ~**84 px de corps sur 1080 px de large** (≈ 4,5 % de la hauteur pour la hauteur des
-  lettres basses).
+- Taille : **72 px de corps sur 1080 px de large** (mesuré lettre à lettre sur la réf, superposé :
+  même largeur de mot à ± 2 %).
 - Couleur : **blanc pur**, aucun mot coloré, aucun fond.
-- Contour : **halo noir flou** (pas un contour net) : contour épaissi ~7 px puis flou ~7 px,
-  opacité ~85 %, + petite ombre noire 4 px vers le bas.
-- Position : **centré horizontalement, à 57,8 % de la hauteur** (y = 1110 px sur 1920), même
+- Contour : **contour noir net ~5 px** (pas un halo flou) + **aura sombre serrée** autour
+  (~10 px, floue, opacité ~80 %) qui fait presque une pastille arrondie derrière le mot, + ombre
+  noire 3 px vers le bas.
+- Position : **centré horizontalement, à 58 % de la hauteur** (y ≈ 1114 px sur 1920), même
   position sur tous les plans, par-dessus tout (y compris sur le ventre du bonhomme).
 - Animation : **pop rapide** à chaque mot : échelle 72 % → 100 % en 0,1 s (ease-out), fondu
   0 → 100 % en 0,04 s. Pas d'animation de sortie : le mot suivant remplace le précédent.
 - Le mot-clé 3D **répète** le mot du sous-titre au-dessus (ex. 3D « 120 HZ » + sous-titre
   « 120Hz »).
 
-Dans CapCut : Sous-titres auto → 1 mot par ligne → police Montserrat Black/ExtraBold, taille ~11,
-couleur blanche, Ombre noire (flou max, distance ~2, opacité 85 %), position Y ≈ −0,16, animation
-d'entrée « Zoom » ou « Pop » 0,1 s.
+Dans CapCut : Sous-titres auto → 1 mot par ligne → police Montserrat ExtraBold, taille ~10,
+couleur blanche, **Contour noir** épaisseur ~20, + Ombre noire (flou ~6, distance ~2, opacité
+80 %), position Y ≈ −0,16, animation d'entrée « Zoom » ou « Pop » 0,1 s.
 
 ## 6. Mots-clés 3D (ton logiciel Text3D Studio)
 
-Style mesuré : police ronde très grasse (**Fredoka Bold**), **majuscules**, dégradé vertical
-**clair en haut → couleur saturée en bas**, contour fin clair, **petite extrusion vers le bas**
-(profondeur 8, direction 0/5), et **gros halo de la même couleur** (flou 60, opacité 0,75–0,9).
+Style mesuré (agrandissements image par image de la réf) : police ronde très grasse
+(**Fredoka One**, `assets/fonts/FredokaOne-Regular.ttf`), **majuscules**, lettres un peu
+étirées en hauteur (×1,07), dégradé vertical **clair en haut → couleur saturée en bas**, liseré
+intérieur clair, **extrusion sombre pleine vers le bas-gauche** (profondeur 11, direction
+−0,8 / 5) et **halo de la même couleur** (flou 80).
 
 Quatre palettes (fichier `tools/text3d/presets/keywords_iphone.json`, prêt à charger) :
 
-| Palette | Face (haut → bas) | Halo | Quand |
-|---|---|---|---|
-| **BLEU** | `#E9F6FF` → `#3E9BFF` | `#1E3BFF` | info / tech / question (« POURQUOI », « 6,5 POUCES ») |
-| **VERT** | `#F4FFC4` → `#58E43A` | `#3CFF3C` | argent, positif (« 1300€ », « -200€ », « 200 M€ ») |
-| **ORANGE** | `#FFF3B0` → `#FF9A1F` | `#FF3B10` | défaut, alerte, chiffre choc (« 1 CAPTEUR », « 18 MP ») |
-| **VIOLET** | `#FFFFFF` → `#E58CFF` | `#D23CFF` | classement (« NUMÉRO 2 ») |
+| Palette | Face (haut → bas) | Extrusion | Halo | Quand |
+|---|---|---|---|---|
+| **BLEU** | `#B4E6FF` → `#3F8CFF` | `#2447C4` → `#14267A` | `#2A55FF` fort (1,0 / 2,2) | info / question (« POURQUOI », « OFFICIEL ») |
+| **VERT** | `#F4FF6E` → `#86E32B` | `#3A9A1C` → `#1F5A0C` | `#8CFF3C` léger (0,45 / 1,2) | argent, positif (« 1300€ », « 200 M€ ») |
+| **ORANGE** | `#FFF1A6` → `#FF9A1F` | `#D9530B` → `#7A2500` | `#FF4A10` (0,9 / 1,8) | alerte, chiffre choc (« 1 CAPTEUR ») |
+| **VIOLET** | `#FFFFFF` → `#E58CFF` | `#9A3CC8` → `#4E1470` | `#D23CFF` (0,9 / 1,8) | classement (« NUMÉRO 2 ») |
 
-Réglages Text3D Studio : partir du preset *3D Blue / Green / Yellow / Purple* puis
-Remplissage = Linéaire 90°, Contour 3, Extrusion profondeur 8 dir (0, 5), Gloss intensité 0,35,
-Glow flou 60 intensité 1,4, Ombre opacité 0,2, espacement des lettres 6.
-Animation : **Pop** (le preset natif) en 0,25 s, puis le texte reste fixe jusqu'au plan suivant.
-Export **PNG séquence transparente** ou WebM alpha.
+Sur le vert, le halo est **faible** : sinon le mot bave sur le fond vert et devient flou.
 
-Placement : juste **au-dessus du sous-titre** (centre à ~50 % de la hauteur) sur le B-roll ;
-**en haut** (centre à ~16 %) quand un objet détouré occupe le centre. Largeur ~70–80 % de l'écran.
+**Animation (mesurée image par image à 30 i/s)** — ce n'est pas un simple pop, c'est un
+**retournement** :
+
+| Temps | Échelle X | Échelle Y | Rotation | Ce qu'on voit |
+|---|---|---|---|---|
+| 0 | 0,30 | **0,04** | +9° | le mot est « à plat », vu par la tranche |
+| 0,18 s | 1,12 | 1,12 | −4° | il s'est redressé en tournant, flou de mouvement |
+| 0,18 → 0,33 s | 1,12 → 1,14 | idem | −4 → −3,5° | il reste ~13 % trop grand et penché |
+| 0,55 s | 1,00 | 1,00 | 0° | il se pose (ease-in-out) |
+| ensuite | 1,00 → ~1,16 | idem | 0° | il continue à grossir lentement (~8 %/s) jusqu'au plan suivant |
+
+Opacité 0 → 100 % en 0,04 s. **Flou de mouvement** pendant les 0,5 premières secondes
+(4 sous-images, obturateur 180°). Tout ça est écrit dans le bloc `motion` du preset :
+`tools/text3d/make_jobs.py` le transforme en pistes de clés Text3D Studio, donc le rendu sort
+déjà animé (PNG séquence transparente).
+
+Dans Text3D Studio à la main : pistes *Échelle X / Échelle Y / Rotation* avec les clés du
+tableau, courbe *ease-out* sur la première clé, *linéaire* sur la deuxième, *ease-in-out* sur la
+troisième ; activer le flou de mouvement.
+
+Placement :
+- **au-dessus du sous-titre** (centre à ~47 % de la hauteur), largeur **~73 % de l'écran**, sur
+  le B-roll ou le bonhomme ;
+- **en haut** (centre à ~15–16 %), largeur **~60 %**, quand un détouré occupe le centre.
 
 ## 7. Fonds dégradés animés
 
@@ -127,40 +148,60 @@ Dans CapCut : poser le MP4 en piste de fond, le détouré par-dessus.
 ## 8. Le bonhomme (ton personnage)
 
 Fichiers : `assets/character/`
-- `mascot_bust_shadow.png` — la version utilisée 90 % du temps (coupé net sous les bras, ombre
-  portée sombre décalée bas-droite, comme la réf).
+- `mascot_bust.png` — la version utilisée 90 % du temps (coupé net sous les bras) ; l'ombre
+  portée est ajoutée au montage (`shadow=True`) ou déjà cuite dans `mascot_bust_shadow.png`.
 - `mascot_bust_glow_red.png` — variante « attention / punchline » (halo rouge-orangé).
 - `mascot_shadow.png` / `mascot.png` — version plus longue / sans ombre.
 - `logo_circle.png` — ta photo de profil détourée en rond.
 
+Le personnage de la réf (mesuré) : buste de **trois quarts**, **bras croisés haut sur la
+poitrine, mains visibles**, costume noir cintré, chemise blanche, **cravate gris argent à motif**.
+La tête ronde fait **~la moitié de la largeur des épaules** et pose directement sur le col.
+
 Utilisation (mesurée sur la réf) :
-- **Entrée** : pousse depuis le bas en grandissant (30 % → 108 % → 100 %) en **0,22 s**, avec le
-  fond qui monte (push vers le haut). Son : *whoosh* + *pop*.
-- **Taille** : la hauteur du buste ≈ 45 % de l'écran, centré, tête vers 25–30 % de la hauteur.
-- **Position** : au centre sur dégradé ; ou **incrusté par-dessus le B-roll** (plus petit, au centre).
-- **Idle** : très léger flottement (± 6 px).
+- **Entrée** : il **grandit de 25 % à 100 %** en **0,25 s** (ease-out, **sans rebond**) pendant
+  que le fond dégradé glisse depuis le bas par-dessus le plan précédent (transition *cover*).
+  Son : *whoosh* + *pop*.
+- **Taille** : hauteur du buste ≈ **49 % de l'écran**, centre de la tête à ~36 % de la hauteur,
+  bas du buste à ~77 %.
+- **Ombre** : ombre portée sombre (bleu nuit presque noir) décalée **vers la droite et le bas**
+  (~18 / 14 px, flou 10, opacité ~60 %).
+- **Position** : au centre sur dégradé ; ou **incrusté par-dessus le B-roll**.
+- **Idle** : très léger flottement (± 5 px).
 - Moments : quand le narrateur parle **au spectateur** ou donne **son avis**.
+- Sur une **punchline négative** (« le pire », « désolé frérot ») : version halo rouge **+ teinte
+  rouge de toute l'image** (§9).
 
 ## 9. Effets visuels
 
 | Effet | Réglage | Quand |
 |---|---|---|
-| **Ombre portée** des détourés | noire, décalage (16, 20) px, flou 9, opacité 60 % | tous les détourés |
-| **Flottement** | ± 6 px, période ~3 s | détourés et bonhomme |
-| **Entrée pop** | échelle 30 → 108 → 100 % en 0,22 s | détourés, bonhomme |
-| **Entrée latérale + flou de mouvement** | depuis le bord en 0,22 s | changement d'objet (« ces 3 iPhones ») |
-| **Sticker coin bas-droite** | glisse depuis le coin avec rebond 0,25 s | billets / émoji au mot « prix », « millions » |
-| **Pixelisation** (mosaïque) | blocs ~40 px | 1) censurer les visages du B-roll, 2) *teaser* (« numéro 2 » pixelisé puis révélé) |
+| **Ombre portée** des détourés | bleu nuit, décalage (18, 14) px, flou 10, opacité 60 % | tous les détourés et le bonhomme |
+| **Flottement** | ± 5–6 px, période ~3 s | détourés et bonhomme |
+| **Entrée « grandit »** | 25 → 100 % en 0,25 s, ease-out, sans rebond | le bonhomme |
+| **Entrée « pop tournée »** | 50 → 100 % avec léger rebond + rotation −10° → 0 en 0,3 s | joueur détouré |
+| **Sticker / émoji** | entre en pop sur le mot, coin bas-droite (x ≈ 77 %, y ≈ 71 %) | « millions », « triste », « explose » |
+| **Pixelisation** (mosaïque) | blocs ~40 px | 1) censurer les visages du B-roll, 2) *teaser* (« numéro 2 » pixelisé puis révélé), 3) transition |
 | **Flash couleur** | vert `#5CFF5C` 45 % → 0 en 0,3 s | phrase positive (« très bon choix ») + *ding* |
+| **Teinte rouge** | gains R ×1,25, V ×0,72, B ×0,85 (les gris virent brun-rouge, le dégradé bleu vire violet), fondu 0,05 s | tout le temps d'une punchline négative (« le pire ») + *glitch* |
 | **Zoom punch flouté** | 108 % + flou, 0,14 s | accent sur un mot fort |
 | **Halo rouge du bonhomme** | rouge-orangé | punchline négative |
 | **Poussée de zoom** du B-roll | 100 → 106–112 % sur le plan | tous les B-rolls |
 
 ## 10. Transitions (tu les fais toi-même)
 
-Mesurées sur la réf, par ordre de fréquence : **push vers le haut** (le nouveau plan pousse
-l'ancien vers le haut, 0,2–0,25 s, ease-out), **push latéral** gauche/droite, **pixelisation**
-(mosaïque qui grossit puis se résout, 0,3 s), et coupe sèche pour le reste.
+Mesurées image par image sur la réf, par ordre de fréquence :
+
+| Transition | Comment | Durée | Quand |
+|---|---|---|---|
+| **Cover depuis le bas** | le nouveau plan (souvent le fond dégradé + bonhomme) **glisse par-dessus** l'ancien, qui reste immobile ; ease-out cubique | **0,55 s** | entrée du bonhomme / d'un détouré |
+| **Cover latéral** | pareil depuis la gauche ou la droite | 0,35–0,4 s | changement d'objet, retour au B-roll |
+| **Zoom avant** | le nouveau plan arrive zoomé ×1,3, flou et surexposé, et se pose | **0,2 s** | entre deux B-rolls |
+| **Pixelisation** | mosaïque qui grossit puis se résout | 0,25–0,3 s | teaser, fin |
+| Coupe sèche | — | — | le reste |
+
+Attention : c'est bien un **cover** (l'ancien plan ne bouge pas), pas un *push* (où l'ancien
+serait poussé hors de l'écran).
 
 ## 11. Son
 

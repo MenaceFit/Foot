@@ -1,15 +1,16 @@
 {
  "base": {
-  "font": "Fredoka-Bold",
-  "weight": 700,
+  "font": "FredokaOne-Regular",
+  "weight": 400,
   "size": 200,
-  "height": 440,
-  "duration": 0.7,
+  "height": 620,
+  "duration": 2.5,
   "fps": 30,
-  "animations": [
-   "pop"
-  ],
-  "letterSpacing": 6
+  "animations": [],
+  "letterSpacing": 0,
+  "subframes": 4,
+  "shutter": 0.5,
+  "blurUntil": 0.5
  },
  "palettes": {
   "bleu": {
@@ -20,16 +21,21 @@
     "style.gloss.intensity": 0.35,
     "style.gloss.opacity": 0.5,
     "style.stroke.width": 3,
-    "style.extrusion.depth": 8,
-    "style.extrusion.dirX": 0,
+    "style.extrusion.depth": 11,
+    "style.extrusion.dirX": -0.8,
     "style.extrusion.dirY": 5,
-    "style.glow.blur": 60,
-    "style.glow.intensity": 1.4,
+    "style.glow.blur": 80,
+    "style.glow.intensity": 2.2,
     "style.shadow.opacity": 0.2,
-    "style.fill.color": "#E9F6FF",
-    "style.fill.color2": "#3E9BFF",
-    "style.glow.color": "#1E3BFF",
-    "style.glow.opacity": 0.9
+    "style.fill.color": "#B4E6FF",
+    "style.fill.color2": "#3F8CFF",
+    "style.glow.color": "#2A55FF",
+    "style.glow.opacity": 1.0,
+    "style.stroke.color": "#E6F7FF",
+    "style.extrusion.color": "#2447C4",
+    "style.extrusion.color2": "#14267A",
+    "style.extrusion.opacity": 1,
+    "typography.verticalScale": 1.07
    }
   },
   "vert": {
@@ -40,17 +46,21 @@
     "style.gloss.intensity": 0.35,
     "style.gloss.opacity": 0.5,
     "style.stroke.width": 3,
-    "style.extrusion.depth": 8,
-    "style.extrusion.dirX": 0,
+    "style.extrusion.depth": 11,
+    "style.extrusion.dirX": -0.8,
     "style.extrusion.dirY": 5,
-    "style.glow.blur": 60,
-    "style.glow.intensity": 1.4,
+    "style.glow.blur": 80,
+    "style.glow.intensity": 1.2,
     "style.shadow.opacity": 0.2,
-    "style.fill.color": "#F4FFC4",
-    "style.fill.color2": "#58E43A",
-    "style.stroke.color": "#EFFFD0",
-    "style.glow.color": "#3CFF3C",
-    "style.glow.opacity": 0.75
+    "style.fill.color": "#F4FF6E",
+    "style.fill.color2": "#86E32B",
+    "style.stroke.color": "#FBFFD6",
+    "style.glow.color": "#8CFF3C",
+    "style.glow.opacity": 0.45,
+    "style.extrusion.color": "#3A9A1C",
+    "style.extrusion.color2": "#1F5A0C",
+    "style.extrusion.opacity": 1,
+    "typography.verticalScale": 1.07
    }
   },
   "orange": {
@@ -61,19 +71,21 @@
     "style.gloss.intensity": 0.35,
     "style.gloss.opacity": 0.5,
     "style.stroke.width": 3,
-    "style.extrusion.depth": 8,
-    "style.extrusion.dirX": 0,
+    "style.extrusion.depth": 11,
+    "style.extrusion.dirX": -0.8,
     "style.extrusion.dirY": 5,
-    "style.glow.blur": 60,
-    "style.glow.intensity": 1.4,
+    "style.glow.blur": 80,
+    "style.glow.intensity": 1.8,
     "style.shadow.opacity": 0.2,
-    "style.fill.color": "#FFF3B0",
+    "style.fill.color": "#FFF1A6",
     "style.fill.color2": "#FF9A1F",
     "style.stroke.color": "#FFF6CC",
     "style.extrusion.color": "#D9530B",
     "style.extrusion.color2": "#7A2500",
-    "style.glow.color": "#FF3B10",
-    "style.glow.opacity": 0.8
+    "style.glow.color": "#FF4A10",
+    "style.glow.opacity": 0.9,
+    "style.extrusion.opacity": 1,
+    "typography.verticalScale": 1.07
    }
   },
   "violet": {
@@ -84,18 +96,121 @@
     "style.gloss.intensity": 0.35,
     "style.gloss.opacity": 0.5,
     "style.stroke.width": 3,
-    "style.extrusion.depth": 8,
-    "style.extrusion.dirX": 0,
+    "style.extrusion.depth": 11,
+    "style.extrusion.dirX": -0.8,
     "style.extrusion.dirY": 5,
-    "style.glow.blur": 60,
-    "style.glow.intensity": 1.4,
+    "style.glow.blur": 80,
+    "style.glow.intensity": 1.8,
     "style.shadow.opacity": 0.2,
     "style.fill.color": "#FFFFFF",
     "style.fill.color2": "#E58CFF",
     "style.stroke.color": "#FFE9FF",
     "style.glow.color": "#D23CFF",
-    "style.glow.opacity": 0.8
+    "style.glow.opacity": 0.9,
+    "style.extrusion.color": "#9A3CC8",
+    "style.extrusion.color2": "#4E1470",
+    "style.extrusion.opacity": 1,
+    "typography.verticalScale": 1.07
    }
   }
- }
+ },
+ "motion_note": "Measured on the reference frame by frame (30 fps): grows from edge-on while turning (0.18 s, motion blur), stays ~12 % too big and tilted for 0.15 s, settles at 0.55 s, then keeps growing slowly (~8 %/s). 'D' = the job duration.",
+ "motion": [
+  {
+   "property": "opacity",
+   "keys": [
+    [
+     0,
+     0,
+     "linear"
+    ],
+    [
+     0.04,
+     1
+    ]
+   ]
+  },
+  {
+   "property": "transform.scaleX",
+   "keys": [
+    [
+     0,
+     0.3,
+     "easeOut"
+    ],
+    [
+     0.18,
+     1.12,
+     "linear"
+    ],
+    [
+     0.33,
+     1.14,
+     "easeInOut"
+    ],
+    [
+     0.55,
+     1.0,
+     "linear"
+    ],
+    [
+     "D",
+     1.16
+    ]
+   ]
+  },
+  {
+   "property": "transform.scaleY",
+   "keys": [
+    [
+     0,
+     0.04,
+     "easeOut"
+    ],
+    [
+     0.18,
+     1.12,
+     "linear"
+    ],
+    [
+     0.33,
+     1.14,
+     "easeInOut"
+    ],
+    [
+     0.55,
+     1.0,
+     "linear"
+    ],
+    [
+     "D",
+     1.16
+    ]
+   ]
+  },
+  {
+   "property": "transform.rotation",
+   "keys": [
+    [
+     0,
+     9,
+     "easeOut"
+    ],
+    [
+     0.18,
+     -4,
+     "linear"
+    ],
+    [
+     0.33,
+     -3.5,
+     "easeInOut"
+    ],
+    [
+     0.55,
+     0
+    ]
+   ]
+  }
+ ]
 }
