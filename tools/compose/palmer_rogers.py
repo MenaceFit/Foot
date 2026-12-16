@@ -1,9 +1,10 @@
 """Episode 'Palmer & Rogers, 12 femmes et la police' (~63 s), channel look with the blue-ball mascot.
 
 Hook (0-6 s): both renders in front of the Chelsea crest on a navy zigzag, '12 FEMMES' in 3D from the first
-frame, twelve animated emojis popping in at the bottom, a -18 badge, then police lights + 'POLICE' + a neon 05:00.
+frame, the party picture the user supplied on 'douze femmes' (shown with an 'IMAGE GÉNÉRÉE PAR IA' label),
+twelve animated emojis popping in at the bottom, a -18 badge, then police lights + 'POLICE' + a neon 05:00.
 Story: one clip per phrase, hotel photos supplied by the user (kit/photo_*.jpg, Ken Burns) with neon titles,
-refused stamp, police strobe, sunrise, a debate card JEUNESSE vs PAS SÉRIEUX, a skill burst on the music, end card.
+refused stamp, police strobe, sunrise, a debate with two extruded 3D cards JEUNESSE vs PAS SÉRIEUX over the mascot, a skill burst on the music, end card.
 
 Usage: python palmer_rogers.py WORK_DIR OUT.mp4     (STILLS=0.5,12 ... -> check frames)
 WORK_DIR (nothing of it is in the repository):
@@ -25,7 +26,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from engine import (W, H, Scene, Cutout, Seq, Subtitles, ZoomBlur, Clip, Still, Video, Flash, mix, clamp01)
 from intro_fx import ZigzagBG, Emblem
 from fx_footage import Shake, Pop
-from fx_night import NightBG, Strobe, EmojiCrowd, VersusCard, Sunrise
+from fx_night import NightBG, Strobe, EmojiCrowd, DebateCards, Sunrise, FitStill
 
 work, out = sys.argv[1], sys.argv[2]
 J = lambda *p: os.path.join(work, *p)
@@ -83,6 +84,17 @@ MASCOT = K("mascot_bust")
 mascot = lambda: Cutout(MASCOT, x=W / 2, y=H * 0.525, height=H * 0.50, anim="grow", dur=0.25, shadow=True,
                         float_amp=5)
 night = lambda a, b, seed=3: NightBG(b - a, seed=seed)
+# debate: the mascot sits lower, the two 3D cards above it
+mascot_low = lambda: Cutout(MASCOT, x=W / 2, y=H * 0.77, height=H * 0.44, anim="grow", dur=0.25, shadow=True,
+                            float_amp=5)
+
+
+def hook_card(t0):
+    return [Emblem(K("crest_chelsea"), y=H * 0.37, width=W * 0.64, t_in=0.04),
+            Cutout(K("palmer_render"), x=W * 0.29, y=H + 30 - H * 0.56 / 2, height=H * 0.56, anim="pop_rot",
+                   t_in=t0, dur=0.26, shadow=True, float_amp=0, rot0=-7),
+            Cutout(K("rogers_render"), x=W * 0.73, y=H + 30 - H * 0.58 / 2, height=H * 0.58, anim="pop_rot",
+                   t_in=t0 + 0.18 if t0 else 0.05, dur=0.26, shadow=True, float_amp=0, rot0=7)]
 
 
 class QuietSubtitles(Subtitles):
@@ -150,14 +162,10 @@ t_end = TE("bruit") + 0.05
 bs = [t_burst + i * (t_et_toi - t_burst) / 3 for i in range(4)]
 
 scenes = [
-    # ---- hook: renders in front of the crest, crowd of pictograms, police lights
-    Scene(0, t_ces, ZigzagBG(t_ces, **NAVY), [
-        Emblem(K("crest_chelsea"), y=H * 0.37, width=W * 0.64, t_in=0.04),
-        Cutout(K("palmer_render"), x=W * 0.29, y=H + 30 - H * 0.56 / 2, height=H * 0.56, anim="pop_rot",
-               t_in=0.18, dur=0.26, shadow=True, float_amp=0, rot0=-7),
-        Cutout(K("rogers_render"), x=W * 0.73, y=H + 30 - H * 0.58 / 2, height=H * 0.58, anim="pop_rot",
-               t_in=0.36, dur=0.26, shadow=True, float_amp=0, rot0=7),
-    ]),
+    # ---- hook: renders in front of the crest -> the party photo on "douze femmes" -> police lights
+    Scene(0, t_douze, ZigzagBG(t_ces, **NAVY), hook_card(0.18)),
+    Scene(t_douze, t_pol1, FitStill(K2("photo_party"), z0=1.12, z1=1.0), trans_in="zoom_in", trans_dur=0.18),
+    Scene(t_pol1, t_ces, ZigzagBG(t_ces, **NAVY), hook_card(0.0), trans_in="zoom_in", trans_dur=0.18),
     Scene(t_ces, t_cole, clip(P("b_crop_013")), trans_in="zoom_in", trans_dur=0.22),
     Scene(t_cole, t_morgan, clip(P("a_002")), trans_in="push_left", trans_dur=0.2),
     Scene(t_morgan, t_selon, clip(R(5)), trans_in="push_left", trans_dur=0.2),
@@ -171,8 +179,7 @@ scenes = [
     Scene(t_palmer2, t_rogers3, clip(P("b_crop_015"))),
     Scene(t_rogers3, t_avec, clip(R(17))),
     Scene(t_avec, t_et_douze, clip(R(14)), trans_in="push_left", trans_dur=0.2),
-    Scene(t_et_douze, t_hotel, Still(K2("photo_22"), z0=1.0, z1=1.1, fx=0.5, fy=0.6), bg_blur=9, bg_dim=0.45,
-          trans_in="cover_up", trans_dur=0.35),
+    Scene(t_et_douze, t_hotel, FitStill(K2("photo_party"), z0=1.0, z1=1.6), trans_in="cover_up", trans_dur=0.35),
     Scene(t_hotel, t_le_ton, Still(K2("photo_23"), z0=1.0, z1=1.15, fx=0.55, fy=0.45), bg_dim=0.08,
           trans_in="zoom_in", trans_dur=0.2),
     Scene(t_le_ton, t_police2, clip(R(10)), trans_in="zoom_in", trans_dur=0.18),
@@ -183,17 +190,9 @@ scenes = [
     Scene(t_avant, t_alors, clip(P("a_003"))),
     Scene(t_alors, t_pour, "red", [mascot()], trans_in="cover_up", trans_dur=0.45, seed=2),
     # ---- the debate
-    Scene(t_pour, t_ils, night(t_pour, t_ils, 9), [
-        Cutout(K("palmer_render"), x=W * 0.27, y=H + 20 - H * 0.40 / 2, height=H * 0.40, anim="grow", t_in=0.1,
-               dur=0.25, shadow=True, float_amp=4),
-        Cutout(K("rogers_render"), x=W * 0.74, y=H + 20 - H * 0.42 / 2, height=H * 0.42, anim="grow", t_in=0.2,
-               dur=0.25, shadow=True, float_amp=4)], trans_in="cover_left", trans_dur=0.35),
+    Scene(t_pour, t_ils, "blue", [mascot_low()], seed=5, trans_in="cover_left", trans_dur=0.35),
     Scene(t_ils, t_pour2, clip(P("b_crop_017")), trans_in="zoom_in", trans_dur=0.2),
-    Scene(t_pour2, t_en, night(t_pour2, t_en, 10), [
-        Cutout(K("palmer_render"), x=W * 0.27, y=H + 20 - H * 0.40 / 2, height=H * 0.40, anim="grow", t_in=0.0,
-               dur=0.2, shadow=True, float_amp=4),
-        Cutout(K("rogers_render"), x=W * 0.74, y=H + 20 - H * 0.42 / 2, height=H * 0.42, anim="grow", t_in=0.05,
-               dur=0.2, shadow=True, float_amp=4)], trans_in="cover_right", trans_dur=0.35),
+    Scene(t_pour2, t_en, "blue", [mascot_low()], seed=6, trans_in="cover_right", trans_dur=0.35),
     Scene(t_en, t_chelsea2, clip(P("b_crop_007")), trans_in="zoom_in", trans_dur=0.2),
     Scene(t_chelsea2, t_angl, clip(R(12))),
     Scene(t_angl, t_quelq, clip(P("a_001")), trans_in="push_left", trans_dur=0.2),
@@ -204,7 +203,7 @@ scenes = [
     Scene(bs[2], bs[3], clip(R(22), z0=1.08, z1=1.0), trans_in="zoom_in", trans_dur=0.18),
     # ---- question + end card
     Scene(t_et_toi, t_jeun, "green", [mascot()], trans_in="cover_up", trans_dur=0.45, seed=3),
-    Scene(t_jeun, t_dis, night(t_jeun, t_dis, 11), trans_in="cover_left", trans_dur=0.3),
+    Scene(t_jeun, t_dis, "blue", [mascot_low()], trans_in="cover_left", trans_dur=0.3, seed=7),
     Scene(t_dis, END, "red", [mascot()], trans_in="cover_up", trans_dur=0.45, seed=4),
 ]
 
@@ -221,11 +220,12 @@ overlays = [
     # hook
     Seq(kw("kw_12femmes"), 0.05, t_pol1, W / 2, H * 0.075, fit_w=W * 0.84),
     Shake(t_douze, 0.25, amp=16, rgb=8),
-    EmojiCrowd(CROWD, t_douze, t_ces, n=12, stagger=0.06, cx=W / 2, cy=H * 1.02, rx=W * 0.47,
+    Pop(K("ia_label"), t_douze, t_pol1, W / 2, H * 0.155, H * 0.032, wobble=0, shadow=False),
+    emo("chaud", T("femmes"), t_pol1, x=W * 0.80, y=H * 0.78, s=0.85),
+    EmojiCrowd(CROWD, t_pol1, t_ces, n=12, stagger=0.03, cx=W / 2, cy=H * 1.02, rx=W * 0.47,
                ry=H * 0.20, size=W * 0.19, a0=165, a1=15),
-    emo("chaud", T("femmes"), t_pol1, x=W * 0.84, y=H * 0.44, s=0.7),
-    Pop(K("badge18"), T("femmes") - 0.05, t_pol1, W * 0.84, H * 0.25, H * 0.10, mode="stamp", rot=-10),
-    emo("surpris", t_douze + 0.1, t_pol1, x=W * 0.16, y=H * 0.25, s=0.75),
+    Pop(K("badge18"), T("femmes") - 0.05, t_pol1, W * 0.5, H * 0.76, H * 0.11, mode="stamp", rot=-10),
+    emo("surpris", t_douze + 0.1, t_pol1, x=W * 0.20, y=H * 0.78, s=0.85),
     Strobe(t_pol1, t_ces + 0.25),
     Seq(kw("kw_police"), t_police1 - 0.06, t_ces, W / 2, H * 0.075, fit_w=W * 0.70),
     Shake(t_police1, 0.25, amp=14, rgb=10),
@@ -247,9 +247,8 @@ overlays = [
     Seq(kw("kw_5h"), T("5h", 2) - 0.05, t_palmer2, W / 2, H * 0.12, fit_w=W * 0.78),
     emo("smirk", T("amis"), t_et_douze, x=W * 0.80, y=H * 0.30, s=0.75),
     # "et douze femmes. Douze !"
-    EmojiCrowd(CROWD, T("douze", 2) - 0.1, t_hotel, n=12, stagger=0.05, cx=W / 2, cy=H * 0.42,
-               rx=W * 0.40, ry=H * 0.17, size=W * 0.19, a0=0, a1=330),
-    Seq(kw("kw_12femmes"), T("douze", 2) - 0.05, t_hotel, W / 2, H * 0.42, fit_w=W * 0.80),
+    Seq(kw("kw_12femmes"), T("douze", 2) - 0.05, t_hotel, W / 2, H * 0.075, fit_w=W * 0.84),
+    Pop(K("ia_label"), t_et_douze, t_hotel, W / 2, H * 0.155, H * 0.032, wobble=0, shadow=False),
     Pop(K("badge18"), t_douze3, t_hotel, W * 0.80, H * 0.72, H * 0.12, mode="stamp", rot=-10),
     Shake(t_douze3, 0.35, amp=24, rgb=14), Flash(t_douze3, "#FFFFFF", 0.25, 0.5),
     emo("explose", t_douze3 + 0.05, t_hotel, x=W * 0.20, y=H * 0.72, s=0.9),
@@ -271,17 +270,17 @@ overlays = [
     emo("gene", T("soleil"), t_alors, x=W * 0.80, y=H * 0.30, s=0.75),
     # debate
     emo("reflechir", T("grave"), t_pour, x=W * 0.80, y=H * 0.30, s=0.75),
-    VersusCard(t_pour, t_ils, y=H * 0.22, hl=vs_hl),
-    emo("argent", T("millionnaires"), t_ils, x=W * 0.5, y=H * 0.40, s=0.8),
+    DebateCards(K("card_jeunesse"), K("card_passerieux"), t_pour, t_ils, y=H * 0.26, hl=vs_hl, vs=kw("kw_vs")),
+    emo("argent", T("millionnaires"), t_ils, x=W * 0.84, y=H * 0.50, s=0.75),
     emo("lunettes", T("24"), t_pour2, x=W * 0.80, y=H * 0.30, s=0.75),
-    VersusCard(t_pour2, t_en, y=H * 0.22, hl=vs_hl),
-    Seq(kw("kw_paspro"), T("professionnalisme") - 0.1, t_en, W / 2, H * 0.40, fit_w=W * 0.72),
+    DebateCards(K("card_jeunesse"), K("card_passerieux"), t_pour2, t_en, y=H * 0.26, hl=vs_hl, vs=kw("kw_vs")),
+    emo("enerve", T("professionnalisme"), t_en, x=W * 0.84, y=H * 0.50, s=0.75),
     Shake(T("professionnalisme"), 0.25, amp=14, rgb=8),
     Pop(K("crest_chelsea"), t_chelsea2, t_angl, W * 0.80, H * 0.24, H * 0.12, rot=6),
     *[Shake(b, 0.22, amp=16, rgb=10) for b in bs[1:3]],
     # question
     emo("sourcils", t_et_toi + 0.1, t_jeun, x=W * 0.80, y=H * 0.30, s=0.75),
-    VersusCard(t_jeun, t_dis, y=H * 0.40, hl=vs_hl),
+    DebateCards(K("card_jeunesse"), K("card_passerieux"), t_jeun, t_dis, y=H * 0.26, hl=vs_hl, vs=kw("kw_vs")),
     Pop(K("btn_sub"), t_abo, t_abo + 0.95, W / 2, H * 0.17, H * 0.085, wobble=0),
     Pop(K("btn_subbed"), t_abo + 0.95, END, W / 2, H * 0.17, H * 0.085, wobble=0),
     Seq(neon("camp"), t_end - 0.6, END, W / 2, H * 0.86),

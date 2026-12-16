@@ -283,3 +283,150 @@ class EmojiCrowd:
             y = self.cy - self.ry * k * math.sin(ang)
             s = self.size / img.shape[1] * (0.2 + 0.8 * ease_out_back(clamp01(tl / 0.22), 2.2))
             paste(canvas, img, x, y, s * out, 1.0, 6 * math.sin(t * 3 + i))
+
+
+def make_card(path, label_png, top="#45F06E", bottom="#0FA33A", side="#0A6B26", w=470, h=300, depth=26, icon=None):
+    """Extruded 3D plate (rounded card, glossy face, white rim, side block below/right, soft shadow) with a
+    label (an image, or a text drawn white and extruded) fitted on the face, optional emoji icon on top."""
+    S = 2
+    pad = 110
+    sc = hex2rgb(side) * 255
+    W_, H_ = (w + depth + 2 * pad) * S, (h + depth + 2 * pad) * S
+    im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+    r = 46 * S
+    x0, y0 = pad * S, pad * S
+    # drop shadow
+    sh = Image.new("L", (W_, H_), 0)
+    ImageDraw.Draw(sh).rounded_rectangle([x0 + depth * S, y0 + (depth + 18) * S, x0 + (w + depth) * S,
+                                          y0 + (h + depth + 18) * S], r, fill=150)
+    sh = sh.filter(ImageFilter.GaussianBlur(18 * S))
+    im.paste(Image.new("RGBA", (W_, H_), (5, 10, 40, 255)), (0, 0), sh)
+    # extrusion: stacked plates, darker as they go back
+    sc = hex2rgb(side) * 255
+    for k in range(depth, 0, -1):
+        f = 0.75 + 0.25 * (1 - k / depth)
+        col = tuple(int(v * f) for v in sc) + (255,)
+        ImageDraw.Draw(im).rounded_rectangle([x0 + k * S, y0 + k * S, x0 + (w + k) * S, y0 + (h + k) * S], r, fill=col)
+    # face: vertical gradient + white rim + top gloss
+    face = Image.new("RGBA", (w * S, h * S))
+    g = np.linspace(0, 1, h * S, dtype=np.float32)[:, None, None]
+    grad = (hex2rgb(top) * (1 - g) + hex2rgb(bottom) * g) * 255
+    face = Image.fromarray(np.repeat(grad, w * S, 1).astype(np.uint8)).convert("RGBA")
+    m = Image.new("L", face.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, w * S - 1, h * S - 1], r, fill=255)
+    gloss = Image.new("L", face.size, 0)
+    ImageDraw.Draw(gloss).rounded_rectangle([14 * S, 10 * S, w * S - 14 * S, h * S * 0.45], r * 0.8, fill=70)
+    gloss = gloss.filter(ImageFilter.GaussianBlur(6 * S))
+    face = Image.composite(Image.new("RGBA", face.size, (255, 255, 255, 255)), face, gloss)
+    im.paste(face, (x0, y0), m)
+    ImageDraw.Draw(im).rounded_rectangle([x0, y0, x0 + w * S - 1, y0 + h * S - 1], r, outline=(255, 255, 255, 255),
+                                         width=7 * S)
+    # label: an image, or white text extruded in the side colour
+    if label_png.endswith(".png"):
+        lab = Image.open(label_png).convert("RGBA")
+    else:
+        f = ImageFont.truetype(FONT_BLACK, 120 * S)
+        l_, t_, r_, b_ = f.getbbox(label_png)
+        e = 12 * S
+        lab = Image.new("RGBA", (r_ - l_ + 40 * S + e, b_ - t_ + 40 * S + e), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lab)
+        dk = tuple(int(v * 0.6) for v in sc) + (255,)
+        for k in range(e, 0, -S):
+            d.text((20 * S - l_ + k * 0.4, 20 * S - t_ + k), label_png, font=f, fill=dk, stroke_width=5 * S,
+                   stroke_fill=dk)
+        d.text((20 * S - l_, 20 * S - t_), label_png, font=f, fill=(255, 255, 255, 255), stroke_width=5 * S,
+               stroke_fill=dk)
+    lab = lab.crop(lab.getbbox())
+    s = min((w * 0.86 * S) / lab.width, (h * 0.62 * S) / lab.height)
+    lab = lab.resize((int(lab.width * s), int(lab.height * s)), Image.LANCZOS)
+    ly = y0 + (h * S - lab.height) / 2 + (h * S * 0.12 if icon else 0)
+    im.alpha_composite(lab, (int(x0 + (w * S - lab.width) / 2), int(ly)))
+    if icon:  # emoji sticker on the top of the card
+        ic = Image.open(icon).convert("RGBA")
+        ic = ic.crop(ic.getbbox())
+        q = (h * 0.42 * S) / ic.height
+        ic = ic.resize((int(ic.width * q), int(ic.height * q)), Image.LANCZOS)
+        im.alpha_composite(ic, (int(x0 + (w * S - ic.width) / 2), int(y0 - ic.height * 0.38)))
+    im = im.resize((W_ // S, H_ // S), Image.LANCZOS)
+    im.save(path)
+    return path
+
+
+@dataclass
+class DebateCards:
+    """Two extruded cards side by side over the mascot. They fly in tilted; `hl` = [(t0, t1, side)] lights a
+    side (0 left, 1 right, -1 both): the lit card grows, bobs and glows, the other one shrinks and greys."""
+    left: str
+    right: str
+    start: float
+    end: float
+    y: float = H * 0.22
+    hl: list = field(default_factory=list)
+    vs: str = ""          # PNG sequence pattern for the 'VS' between the cards
+
+    def draw(self, canvas, t):
+        if not self.start <= t < self.end:
+            return
+        from engine import load_seq
+        tl = t - self.start
+        out = clamp01((self.end - t) / 0.12)
+        side = -1
+        for a, b, s in self.hl:
+            if a <= t < b:
+                side = s
+        for i, path in enumerate((self.left, self.right)):
+            img = load_rgba(path)
+            k = ease_out_back(clamp01((tl - 0.08 * i) / 0.35), 1.8)
+            lit = side in (-1, i)
+            base = (W * 0.60) / img.shape[1]
+            s = base * (1.06 if lit and side != -1 else (0.90 if not lit else 1.0))
+            s *= 0.3 + 0.7 * k
+            bob = 10 * math.sin(tl * 6 + i) if lit else 0
+            x = W * (0.255 if i == 0 else 0.755) + (1 - k) * W * 0.5 * (-1 if i == 0 else 1)
+            rot = (6 if i == 0 else -6) + (1 - k) * (20 if i == 0 else -20)
+            src = img
+            if not lit:
+                src = img.copy()
+                gr = src[..., :3].mean(2, keepdims=True)
+                src[..., :3] = (gr * 0.7 + src[..., :3] * 0.3) * 0.65
+            elif side != -1:          # glow behind the lit card
+                gl = img.copy()
+                gl[..., :3] = 1.0
+                gl[..., 3] = cv2.GaussianBlur(gl[..., 3], (0, 0), 22) * (0.55 + 0.25 * math.sin(tl * 9))
+                paste(canvas, gl, x, self.y + bob, s * 1.06 * out, 1.0, rot)
+            paste(canvas, src, x, self.y + bob, s * out, 1.0, rot)
+        if self.vs:
+            files = load_seq(self.vs)
+            f = load_rgba(files[min(int(tl * 30), len(files) - 1)])
+            from engine import opaque_width
+            paste(canvas, f, W / 2, self.y + H * 0.005, (W * 0.13) / opaque_width(files[-1]) * out)
+
+
+class FitStill:
+    """Wide picture shown whole: blurred, darkened copy of itself fills the 9:16 frame behind; the sharp
+    picture sits at y with a white rim and slowly zooms from z0 to z1 (1 = full width)."""
+
+    def __init__(self, path, z0=1.0, z1=1.12, y=H * 0.47, blur=30, dim=0.45):
+        from engine import cover
+        img = np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255.0
+        self.bg = cv2.GaussianBlur(cover(img, 1.0), (0, 0), blur) * (1 - dim)
+        sw = W / img.shape[1]
+        self.fg = cv2.resize(img, (int(img.shape[1] * sw * 1.4), int(img.shape[0] * sw * 1.4)),
+                             interpolation=cv2.INTER_AREA)
+        self.z0, self.z1, self.y = z0, z1, y
+
+    def frame(self, u):
+        out = self.bg.copy()
+        z = (self.z0 + (self.z1 - self.z0) * ease_out_cubic(u)) / 1.4
+        fh, fw = self.fg.shape[:2]
+        nw, nh = int(fw * z), int(fh * z)
+        im = cv2.resize(self.fg, (nw, nh), interpolation=cv2.INTER_AREA)
+        x0, y0 = (W - nw) // 2, int(self.y - nh / 2)
+        # crop what falls outside the frame
+        sx0, sy0 = max(0, -x0), max(0, -y0)
+        dx0, dy0 = max(0, x0), max(0, y0)
+        w_, h_ = min(nw - sx0, W - dx0), min(nh - sy0, H - dy0)
+        # soft shadow + white rim
+        cv2.rectangle(out, (dx0 - 6, dy0 - 6), (dx0 + w_ + 5, dy0 + h_ + 5), (1, 1, 1), -1)
+        out[dy0:dy0 + h_, dx0:dx0 + w_] = im[sy0:sy0 + h_, sx0:sx0 + w_]
+        return out
