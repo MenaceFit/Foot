@@ -20,7 +20,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from engine import (W, H, Scene, Cutout, Seq, Subtitles, ZoomBlur, Clip, Video, Flash, mix)
 from intro_fx import ZigzagBG, Emblem
-from fx_footage import Shake, Pop
+from fx_footage import Shake, Pop, Mono
 from fx_night import DebateCards
 
 work, out = sys.argv[1], sys.argv[2]
@@ -83,6 +83,7 @@ t_auj = T("aujourd'hui", 2)
 t_tandis = T("tandis")
 t_alors = T("alors", 2)
 t_end = words[-1]["e"] + 0.05         # end card
+BW = 0.5                             # black and white opening
 
 scenes = [
     # ---- hook: everything on screen from frame 0
@@ -100,7 +101,8 @@ scenes = [
     Scene(t_pour, t_sept, clip(MC(3)), trans_in="zoom_in", trans_dur=0.18),
     # ---- the transfer
     Scene(t_sept, t_deb, ZigzagBG(t_deb - t_sept, **NAVY), [
-        Emblem(K("crest_chelsea"), y=H * 0.42, width=W * 0.62, t_in=0.05)], trans_in="cover_left", trans_dur=0.3),
+        Emblem(K("crest_chelsea"), y=H * 0.385, width=W * 0.54, t_in=0.05), render(0.35)],
+          trans_in="cover_left", trans_dur=0.3),
     Scene(t_deb, t_la, "green", [mascot()], trans_in="cover_up", trans_dur=0.4, seed=2),
     Scene(t_la, t_des, clip(P("a_000")), trans_in="zoom_in", trans_dur=0.18),
     # ---- the explosion at Chelsea
@@ -133,12 +135,13 @@ emo = lambda name, t0, t1, x=EMO_R, y=EMO_Y, s=0.85, pop=True: Seq(J("emoji", na
 money = lambda t0, t1: Seq(J("dollar", "f_*.png"), t0, t1, W / 2, H / 2, scale=H / 966, loop=True, out="cut")
 q_hl = [(t_alors + 0.8 * i, t_alors + 0.8 * (i + 1), i % 2) for i in range(int((t_end - t_alors) / 0.8) + 1)]
 overlays = [
-    # hook: 3D question already formed on frame 0
+    # hook: 3D question already formed on frame 0; the footage is black and white for 0.5 s, then colour
+    Mono(0.0, BW, fade=0.06), ZoomBlur(BW), Flash(BW, "#FFFFFF", 0.12, 0.35),
     Seq(kw("kw_erreur"), 0.0, t_et, W / 2, H * 0.10, fit_w=W * 0.80, skip=14),
     Shake(0.0, 0.18, amp=9, rgb=8),
     emo("terrifie", 0.0, t_err, x=W * 0.80, y=H * 0.74, s=0.9, pop=False),
     Seq(neon("city"), 0.0, t_err, W / 2, H * 0.19, scale=0.9, skip=12),
-    Pop(K("cross_red"), t_err, t_et, W / 2, H * 0.38, H * 0.22, mode="stamp", rot=-8),
+    Seq(J("cross3d", "f_*.png"), t_err, t_et, W / 2, H * 0.40, scale=1.35, skip=2, pop_in=False),
     Shake(t_err, 0.3, amp=24, rgb=14), Flash(t_err, "#FF2020", 0.25, 0.35),
     emo("pleurer", t_err + 0.05, t_et, x=W * 0.80, y=H * 0.74, s=0.9),
     money(t_et + 0.05, t_epoque), emo("argent", T("profite"), t_epoque, x=W * 0.82, y=H * 0.30, s=0.75),
@@ -188,26 +191,30 @@ overlays = [
 video = Video(scenes, overlays, END)
 
 L = lambda n: J("sfx", n + ".wav")
+WH = ["whoosh_transitions", "whoosh_quick_accent", "whoosh_sweep_fast"]
 cuts = [t_epoque, t_pourtant, t_le_jeune, t_sous, t_pour, t_la, t_des, t_expl, t_ins, t_devient, t_ench, t_inter,
         t_cest, t_guard, t_diff, t_auj, t_tandis]
 sfx = [
     (L("impact_big_cinematic"), 0.0, -9), (L("bass_short_hit"), 0.0, -11),
     (L("impact_quick_zoom"), t_err, -9), (L("ui_wrong_buzzer"), t_err + 0.02, -13), (L("glitch_digital_break"), t_err, -15),
-    (L("whoosh_cinematic_fast"), t_et - 0.08, -11), (L("money_casino_win"), t_et + 0.05, -14),
-    *[(L("whoosh_transitions"), t - 0.04, -15) for t in cuts],
+    (L("whoosh_cinematic_fast"), t_et - 0.08, -11), (L("money_casino_win"), t_et + 0.05, -16, 0.9),
+    *[(L(WH[i % 3]), t - 0.04, -17) for i, t in enumerate(cuts)],
+    (L("camera_shutter_hard"), BW - 0.02, -12), (L("impact_quick_zoom"), BW, -13),
     (L("sparkle_hybrid_transition"), T("manchester", 2), -16), (L("impact_quick_zoom"), T("temps"), -12),
     (L("whoosh_fast"), t_il - 0.05, -11), (L("impact_fast_blow"), T("quitter"), -12),
     (L("whoosh_sweep_fast"), t_sept - 0.05, -12), (L("pop_hard_click"), T("miser"), -12),
     (L("whoosh_fast"), t_deb - 0.05, -11), (L("impact_quick_zoom"), T("47"), -10),
     (L("money_coins_clink"), T("millions"), -9), (L("money_bag_drop"), T("47") + 0.4, -13),
     (L("impact_big_cinematic"), T("explose"), -10), (L("impact_quick_zoom"), T("22"), -10),
-    (L("crowd_cheer_victory"), T("buts"), -20), (L("pop_hard_click"), T("chelsea", 3), -12),
+    (L("crowd_cheer_victory"), T("buts"), -20, 2.0), (L("pop_hard_click"), T("chelsea", 3), -12),
     (L("whoosh_sweep_fast"), t_impose - 0.05, -12), (L("sparkle_poof_hit"), T("stars"), -12),
     (L("whoosh_fast"), t_mais - 0.05, -11), (L("impact_quick_zoom"), T("superstar"), -12),
     (L("whoosh_fast"), t_alors - 0.05, -11), (L("impact_quick_zoom"), T("monumentale"), -10),
     (L("whoosh_sweep_fast"), t_end - 0.05, -12), (L("pop_electric"), t_end, -12),
     (L("ui_achievement"), t_end + 0.9, -14),
 ]
+# every sound is cut short: no long tail (coin rattles, crowd, reverb) under the voice
+sfx = [(p, t, db, *(cap or [1.4])) for p, t, db, *cap in sfx]
 audio = os.path.splitext(out)[0] + "_mix.wav"
 mix(audio, END, voice=VOICE, music=J("music.mp3"), sfx=sfx, music_db=-21)
 print(f"length {END:.2f} s")

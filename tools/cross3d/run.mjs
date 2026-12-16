@@ -1,0 +1,10 @@
+import fs from 'node:fs'; import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [outDir, color] = process.argv.slice(2);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage(); await p.setContent('<html><body style="margin:0"></body></html>');
+await p.addScriptTag({ content: fs.readFileSync('x3d.js', 'utf8') });
+const fr = await p.evaluate((c) => window.renderCross({ size: 640, color: c }), color);
+fs.mkdirSync(outDir, { recursive: true });
+fr.forEach((u, i) => fs.writeFileSync(`${outDir}/f_${String(i).padStart(4, '0')}.png`, Buffer.from(u.split(',')[1], 'base64')));
+console.log(fr.length); await b.close();

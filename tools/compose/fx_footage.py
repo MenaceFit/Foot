@@ -268,3 +268,21 @@ class Reveal:
         img[:, cut:, 3] = 0
         op = self.opacity * clamp01((self.end - t) / 0.12)
         paste(canvas, img, self.x, self.y, self.width / img.shape[1] * (1.04 - 0.04 * k), op)
+
+
+@dataclass
+class Mono:
+    """Black and white on what is under it (put it before the text overlays so they keep their
+    colour), with a contrast push, then back to colour over `fade` s at the end."""
+    start: float
+    end: float
+    fade: float = 0.08
+    contrast: float = 1.25
+
+    def draw(self, canvas, t):
+        if not (self.start <= t < self.end + self.fade):
+            return
+        a = 1.0 if t < self.end else 1 - clamp01((t - self.end) / self.fade)
+        g = canvas[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+        g = np.clip((g - 0.5) * self.contrast + 0.5, 0, 1)[..., None]
+        canvas[..., :3] = canvas[..., :3] * (1 - a) + g * a

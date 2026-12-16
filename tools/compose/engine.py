@@ -576,7 +576,7 @@ class Video:
 # ------------------------------------------------------------------ audio
 
 def mix(out_path, duration, voice=None, music=None, sfx=(), music_db=-17, voice_db=0, ducks=()):
-    """sfx: [(path, time, db)]. ducks: [(t0, t1)] where the music stops (punchline drops)."""
+    """sfx: [(path, time, db)] or [(path, time, db, max_len)] (cut with a short fade-out). ducks: [(t0, t1)] where the music stops (punchline drops)."""
     inputs, filters, labels = [], [], []
     idx = 0
     if voice:
@@ -590,10 +590,11 @@ def mix(out_path, duration, voice=None, music=None, sfx=(), music_db=-17, voice_
             vol += f",volume=enable='between(t,{a},{b})':volume=0"
         filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{duration},{vol}[m]")
         labels.append("[m]"); idx += 1
-    for j, (path, t, db) in enumerate(sfx):
+    for j, (path, t, db, *cap) in enumerate(sfx):
         inputs += ["-i", path]
         ms = int(t * 1000)
-        filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={db}dB,"
+        cut = f"atrim=0:{cap[0]},afade=t=out:st={max(0, cap[0] - 0.25)}:d=0.25," if cap else ""
+        filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}volume={db}dB,"
                        f"adelay={ms}|{ms}[s{j}]")
         labels.append(f"[s{j}]"); idx += 1
     filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
