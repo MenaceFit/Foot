@@ -1,0 +1,14 @@
+# Mémoire du projet (chaîne TikTok foot)
+
+- Réponds toujours en français.
+- Le dépôt est PUBLIC : on n'y met que du code et de la doc. Jamais de footage, de photos, de voix,
+  d'emojis, de sons, de blasons, de renders ni de kits tiers. Les scripts (`scripts_viraux.md`,
+  `script_*.md`) restent hors git (`.git/info/exclude`).
+- Les DA à connaître :
+  - **DA Dynamique** (`docs/DA_DYNAMIQUE.md`) : la DA de la chaîne (mascotte ballon bleu, 3D,
+    néons, emojis Apple, hook sans latence). Le modèle de code est `tools/compose/city_palmer.py`.
+  - **DA Story** (`docs/DA_STORY.md`) : la DA de référence d'un concurrent qui fait de très bonnes stats. Hook =
+    embrouille réelle traduite, puis récit docu, badges de stats or/blanc, avis perso, leçon, question.
+  - Les détails techniques (Text3D, néons, sous-titres, mascotte…) sont dans `docs/DA_REFERENCE.md`.
+- Hook : la voix démarre à 0,00 s et l'image 0 est déjà pleine. Les SFX sont coupés à 1,4 s maximum.
+- Pas de deepfake sexuel de vraies personnes. Une image IA d'une vraie personne porte le label « IMAGE GÉNÉRÉE PAR IA ».
