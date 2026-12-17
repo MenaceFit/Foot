@@ -531,3 +531,159 @@ class Watermark:
 
     def draw(self, canvas, t):
         paste(canvas, self.sp, self.x, self.y, opacity=self.op)
+
+
+# ----------------------------------------------------------------------------- impact layer (v2)
+class PunchSubs(StorySubs):
+    """Bigger captions where key words take a colour (yellow = names/numbers, red = the row),
+    each chunk slams in from 1.3x with a small overshoot."""
+
+    def __init__(self, words, hl, off=(), y=0.665 * H, size=80, max_words=3):
+        super().__init__(words, off=off, y=y, size=size, max_words=max_words)
+        self.hl, self.size = hl, size
+
+    def sprite(self, text):
+        if text not in self.cache:
+            f = self.f
+            toks = text.split(" ")
+            gap = f.getlength(" ")
+            widths = [f.getlength(w) for w in toks]
+            asc, desc = f.getmetrics()
+            pad = 34
+            w = int(sum(widths) + gap * (len(toks) - 1) + 2 * pad)
+            h = asc + desc + 2 * pad
+            mask = Image.new("L", (w, h), 0)
+            colour = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+            dm, dc = ImageDraw.Draw(mask), ImageDraw.Draw(colour)
+            x = pad
+            for tok, tw in zip(toks, widths):
+                c = self.hl.get(tok.strip(",.?!:;«» ").upper())
+                dm.text((x, pad), tok, font=f, fill=255)
+                if c:
+                    dc.rectangle((x - 2, 0, x + tw + 2, h), fill=tuple(int(v * 255) for v in hex2rgb(c)) + (255,))
+                x += tw + gap
+            out = styled(mask, shadow=1.0, stroke=4, stroke_col="#050505")
+            body = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            body.paste(colour, (0, 0), mask)
+            out.alpha_composite(body)
+            self.cache[text] = to_arr(out)
+        return self.cache[text]
+
+    def draw(self, canvas, t):
+        if any(a <= t < b for a, b in self.off):
+            return
+        for t0, t1, text in self.chunks:
+            if t0 <= t < t1:
+                s = 1.3 - 0.3 * ease_out_back(clamp01((t - t0) / 0.12), 2.2)
+                paste(canvas, self.sprite(text), W / 2, self.y, scale=s)
+                return
+
+
+class Punch:
+    """The 'grave impact' hit: zoom punch 1+z -> 1, RGB split and a white flash, all decaying."""
+
+    def __init__(self, t, zoom=0.14, dur=0.3, rgb=16, flash=0.4, color="#FFFFFF"):
+        self.t, self.z, self.dur, self.rgb, self.flash = t, zoom, dur, rgb, flash
+        self.col = np.array(hex2rgb(color), np.float32)
+
+    def draw(self, canvas, t):
+        k = (t - self.t) / self.dur
+        if not 0 <= k < 1:
+            return
+        e = (1 - k) ** 3
+        z = 1 + self.z * e
+        img = cv2.resize(canvas, None, fx=z, fy=z, interpolation=cv2.INTER_LINEAR)
+        y0, x0 = (img.shape[0] - H) // 2, (img.shape[1] - W) // 2
+        img = img[y0:y0 + H, x0:x0 + W]
+        d = int(self.rgb * e)
+        if d:
+            img = img.copy()
+            img[..., 0] = np.roll(img[..., 0], d, 1)
+            img[..., 2] = np.roll(img[..., 2], -d, 1)
+        a = self.flash * max(0.0, 1 - k / 0.35)
+        canvas[:] = img * (1 - a) + self.col * a
+
+
+class Spotlight:
+    """Freeze-frame evidence: everything outside the circle goes dark and grey, a red ring draws
+    itself around the zone, and a red arrow drops onto it."""
+
+    def __init__(self, t0, t1, cx, cy, r, label=None):
+        self.t0, self.t1, self.cx, self.cy, self.r = t0, t1, cx, cy, r
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+        self.out = np.clip((d - r) / 40, 0, 1)[..., None]
+        self.lab = to_arr(styled(text_mask(label, font(ANTON, 70)), fill=RED, stroke=4, stroke_col="#FFFFFF",
+                                 shadow=0.9)) if label else None
+        a = Image.new("RGBA", (120, 150), (0, 0, 0, 0))
+        ImageDraw.Draw(a).polygon([(35, 0), (85, 0), (85, 80), (118, 80), (60, 148), (2, 80), (35, 80)],
+                                  fill=(232, 20, 27, 255), outline=(255, 255, 255, 255), width=5)
+        self.arrow = to_arr(a)
+
+    def draw(self, canvas, t):
+        if not (self.t0 <= t < self.t1):
+            return
+        u = ease_out_cubic(clamp01((t - self.t0) / 0.25))
+        g = canvas @ np.array([0.299, 0.587, 0.114], np.float32)
+        dim = (g[..., None] * 0.35) * np.ones(3, np.float32)
+        m = self.out * u
+        canvas[:] = canvas * (1 - m) + dim * m
+        k = clamp01((t - self.t0 - 0.1) / 0.3)
+        if k > 0:
+            ring = np.zeros((H, W), np.uint8)
+            cv2.ellipse(ring, (int(self.cx), int(self.cy)), (int(self.r), int(self.r)), -90, 0, 360 * k, 255, 12,
+                        cv2.LINE_AA)
+            glow = cv2.GaussianBlur(ring, (0, 0), 10).astype(np.float32) / 255 * 0.8
+            ring = ring.astype(np.float32) / 255
+            red = np.array(hex2rgb(RED), np.float32)
+            canvas[:] = canvas * (1 - glow[..., None]) + red * glow[..., None]
+            canvas[:] = canvas * (1 - ring[..., None]) + red * ring[..., None]
+        ta = self.t0 + 0.35
+        if t >= ta:
+            drop = (1 - ease_out_back(clamp01((t - ta) / 0.2), 2.0)) * 120
+            bob = 8 * math.sin((t - ta) * 9)
+            paste(canvas, self.arrow, self.cx, self.cy - self.r - 90 - drop + bob)
+            if self.lab is not None:
+                paste(canvas, self.lab, self.cx, self.cy - self.r - 210, scale=pop(t, ta + 0.05))
+
+
+class RedPulse:
+    """Heartbeat red vignette on the edges (tension)."""
+
+    def __init__(self, t0, t1, bpm=100, strength=0.55):
+        self.t0, self.t1, self.bpm, self.s = t0, t1, bpm, strength
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = ((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2
+        self.edge = np.clip(d - 0.45, 0, 1)[..., None] ** 1.2
+        self.red = np.array(hex2rgb("#B00010"), np.float32)
+
+    def draw(self, canvas, t):
+        if not (self.t0 <= t < self.t1):
+            return
+        ph = ((t - self.t0) * self.bpm / 60) % 1
+        beat = math.exp(-ph * 7) + 0.6 * math.exp(-max(0, ph - 0.18) * 9) * (ph > 0.18)
+        a = self.s * (0.45 + 0.55 * min(1, beat)) * min(clamp01((t - self.t0) / 0.15), clamp01((self.t1 - t) / 0.15))
+        m = self.edge * a
+        canvas[:] = canvas * (1 - m) + self.red * m
+
+
+class Glitch:
+    """Digital glitch: horizontal slices shifted, RGB split, for dur seconds."""
+
+    def __init__(self, t, dur=0.22, seed=5):
+        self.t, self.dur, self.seed = t, dur, seed
+
+    def draw(self, canvas, t):
+        k = (t - self.t) / self.dur
+        if not 0 <= k < 1:
+            return
+        rng = np.random.default_rng(self.seed + int(t * 60))
+        img = canvas.copy()
+        for _ in range(7):
+            y0 = int(rng.integers(0, H - 40))
+            h = int(rng.integers(12, 90))
+            img[y0:y0 + h] = np.roll(img[y0:y0 + h], int(rng.integers(-70, 70)), 1)
+        d = int(18 * (1 - k))
+        img[..., 0] = np.roll(img[..., 0], d, 1)
+        img[..., 2] = np.roll(img[..., 2], -d, 1)
+        canvas[:] = img

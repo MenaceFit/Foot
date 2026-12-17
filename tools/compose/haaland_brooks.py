@@ -15,12 +15,13 @@ WORK_DIR (nothing of it is in the repository):
 import json, os, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from engine import W, H, Scene, Clip, Video, Flash, ZoomBlur, mix, paste, clamp01
-from fx_footage import Shake
+from engine import W, H, Scene, Clip, Still, Video, Flash, ZoomBlur, mix, paste, clamp01
+from fx_footage import Shake, Mono
 from fx_night import DebateCards, FitStill
 from fx_story import (StorySubs, Quote, BigWord, NameTag, DatePill, ScoreCard, GoldBadge, Stamp, VotePanel,
                       Mystery, MicCard, ArchiveTag, DarkBG, Grain, Watermark, portrait, to_arr, pop, fade_out,
-                      styled, text_mask, font, MONT, ANTON, GOLD, rounded, gold_border)
+                      styled, text_mask, font, MONT, ANTON, GOLD, rounded, gold_border,
+                      PunchSubs, Punch, Spotlight, RedPulse, Glitch)
 
 work, out = sys.argv[1], sys.argv[2]
 J = lambda *p: os.path.join(work, *p)
@@ -109,7 +110,8 @@ scenes = [
     Scene(t_puis, T("à", 4), S("tim_goal")),
     Scene(T("à", 4), t_etla, S("tim_cel")),
     Scene(t_etla, t_gv, CINE("min96"), trans_in="zoom_in", trans_dur=0.15),
-    Scene(t_gv, t_tout, CINE("hand")),
+    Scene(t_gv, T("main") - 0.05, CINE("hand", speed=0.683)),
+    Scene(T("main") - 0.05, t_tout, Still(K("freeze_hand.png"), z0=1.0, z1=1.08, fx=0.48, fy=0.495)),
     Scene(t_tout, t_brk, S("haa_tim", start=0.8)),
     Scene(t_brk, t_var, S("brooks2")),
     Scene(t_var, t_au, S("var")),
@@ -134,8 +136,23 @@ scenes = [
 
 RED_G = ("#FF9A9A", "#E8141B", "#7A0000")
 q_hl = [(t_alors + 0.8 * i, t_alors + 0.8 * (i + 1), i % 2) for i in range(int((END - t_alors) / 0.8) + 1)]
+HL = {**{w: "#FFD60A" for w in (
+    "HAALAND", "ERLING", "BROOKS", "JOHN", "ARSENAL", "CITY", "MANCHESTER", "96E", "35E", "10", "JOURS", "29",
+    "NOVEMBRE", "2026", "GVARDIOL", "GYÖKERES", "VAR", "9", "DÉCEMBRE", "5", "0", "TIMBER", "GABRIEL",
+    "DONNARUMMA", "HAVERTZ", "ENZO", "FERNÁNDEZ", "L'EMIRATES", "PANEL", "VERDICT", "DEUX", "POINTS", "RAISON")},
+      **{w: "#FF2A2A" for w in (
+    "L'EMBROUILLE", "MAIN", "PENALTY", "ANNULÉ", "SCANDALE", "ERREURS", "VOLER", "REFUSE", "CAPRICE",
+    "L'ARBITRE", "ENVOLÉS", "SIFFLÉ", "FONCE", "CHANGÉ")}}
+# (time, zoom, flash): the big hits get a strong punch, the goals a light one
+PUNCH = [(0.0, 0.10, 0.3), (t_ca, 0.14, 0.4), (t_etla, 0.16, 0.45), (T("main"), 0.16, 0.5),
+         (t_brk + 0.2, 0.12, 0.3), (T("même"), 0.12, 0.3), (T("refuse"), 0.12, 0.3), (t_on2, 0.08, 0.6),
+         (t_sauf, 0.16, 0.45), (T("0") + 0.32, 0.14, 0.4), (T("annulé"), 0.12, 0.3), (T("vrai"), 0.16, 0.4),
+         (T("avait") - 0.1, 0.14, 0.35), (t_deux2, 0.12, 0.3), (T("et", 7), 0.12, 0.3), (t_alors, 0.14, 0.35),
+         *[(T(w), 0.06, 0.15) for w in ("35e", "égalise", "égalité")], (T("city", 2), 0.06, 0.15)]
 overlays = [
-    Grain(0.0, t_ca, amount=0.07),
+    Mono(0.0, 0.5), Mono(t_haa3, t_deux2, contrast=1.35),
+    RedPulse(t_etla, t_tout, strength=0.42), RedPulse(t_sauf, t_pen, strength=0.45), RedPulse(t_haa3, t_deux2, strength=0.6),
+    Grain(0.0, t_ca, amount=0.07), Grain(t_haa3, t_deux2, amount=0.06),
     Quote([(0.0, 1.42, "« REGARDE CETTE TÊTE. »"), (1.42, T("d'habitude"), "« POURQUOI PAS ? »"),
            (T("d'habitude"), 4.20, "« D'HABITUDE, T'ES LE MEILLEUR\nDE TOUS LES TEMPS… »")], "HAALAND", y=H * 0.52),
     BigWord("MAIS PAS\nAUJOURD'HUI.", 4.20, t_ca, y=H * 0.50, size=165),
@@ -148,20 +165,20 @@ overlays = [
     ScoreCard(t_ars + 0.1, t_etla, [(T("35e"), 0, 1, "HAALAND 35'"), (T("égalise"), 1, 1, "HAVERTZ"),
                                     (T("city", 2), 1, 2, "E. FERNÁNDEZ"), (T("égalité"), 2, 2, "TIMBER")]),
     GoldBadge("96E", "LA DERNIÈRE ACTION", t_etla + 0.5, t_gv, y=H * 0.40),
-    Stamp("MAIN ?", T("main"), t_tout, y=H * 0.30, rot=-8, size=110),
-    Stamp("PAS DE PENALTY", t_brk + 0.2, t_var, y=H * 0.30, rot=6, size=84),
-    Stamp("AUCUNE REVUE VAR", T("même") , t_au, y=H * 0.27, rot=-7, size=84),
+    Spotlight(T("main") - 0.05, t_tout, 520, 950, 170, label="LA MAIN ?"),
+    Stamp("PAS DE PENALTY", t_brk + 0.2, t_var, y=H * 0.30, rot=6, size=104),
+    Stamp("AUCUNE REVUE VAR", T("même"), t_au, y=H * 0.27, rot=-7, size=100),
     Sprite(to_arr(portrait(K("face_haaland.png"), 360)), t_dap, t_eten, W / 2, H * 0.30),
     Sprite(pill("D'APRÈS UNE LECTRICE LABIALE"), t_dap + 0.15, t_eten, W / 2, H * 0.43),
     Quote([(t_quote1 - 0.25, t_eten, "« REGARDE LA SITUATION. »")], "HAALAND À L'ARBITRE", y=H * 0.53),
     Quote([(t_quote2 - 0.5, t_puis2, "« VA FILMER L'ARBITRE,\nPAS MOI. »")], "HAALAND AU CAMÉRAMAN", y=H * 0.50),
     MicCard(t_puis2, t_on2, y=H * 0.34),
-    Stamp("AUCUNE DÉCLARATION", T("refuse"), t_on2, y=H * 0.50, rot=-6, size=78),
+    Stamp("AUCUNE DÉCLARATION", T("refuse"), t_on2, y=H * 0.50, rot=-6, size=92),
     ArchiveTag("ARCHIVE · DÉC. 2023 · CITY - TOTTENHAM", t_on2, t_sauf),
     Mystery(t_sauf, t_pen, "9 DÉCEMBRE 2026", "LE VERDICT DU PANEL D'EXPERTS", K("face_brooks.png"), "J. BROOKS"),
     VotePanel("PENALTY SUR LA MAIN DE GYÖKERES ?", t_pen + 0.1, t_etle,
               [T("5"), T("voix"), T("contre"), T("contre") + 0.15, T("0")], "5 - 0", T("0") + 0.32),
-    Stamp("BUT À ANNULER", T("annulé"), T("pour", 1) - 0.25, y=H * 0.30, rot=-7, size=96),
+    Stamp("BUT À ANNULER", T("annulé"), T("pour", 1) - 0.25, y=H * 0.30, rot=-7, size=118),
     NameTag("FAUTE DE GABRIEL", "SUR DONNARUMMA · VOTE 4 - 1", T("pour", 1) - 0.1, t_pour, color="#DB0007"),
     GoldBadge("2 ERREURS", "SELON LE PANEL D'EXPERTS", t_deux2, T("et", 7), y=H * 0.38, size=200),
     GoldBadge("-2 PTS ?", "PEUT-ÊTRE", T("et", 7) + 0.05, t_alors, y=H * 0.38, size=230, gradient=RED_G),
@@ -169,7 +186,13 @@ overlays = [
     DebateCards(K("card_oui.png"), K("card_non.png"), t_alors + 0.2, END, y=H * 0.40, hl=q_hl,
                 vs=J("..", "city", "kw", "kw_vs", "f_*.png")),
     Sprite(pill("TON AVIS EN COMMENTAIRE"), t_alors + 0.6, END, W / 2, H * 0.80),
-    StorySubs(words, off=[(0.0, t_ca), (t_quote1 - 0.25, t_eten), (t_quote2 - 0.5, t_puis2), (t_alors, END)]),
+    # ---- v2 impact layer: punches, glitches, giant verdict words, coloured key words
+    BigWord("LE VRAI\nSCANDALE.", T("vrai"), t_haa3, y=H * 0.50, size=170),
+    BigWord("IL AVAIT\nRAISON.", T("avait") - 0.1, t_deux2, y=H * 0.50, size=170, gradient=GOLD, color="#FFFFFF"),
+    *[Punch(t, zoom=z, flash=f) for t, z, f in PUNCH],
+    *[Glitch(t) for t in (4.20, T("main"), t_var, t_sauf, T("vrai"))],
+    PunchSubs(words, HL, off=[(0.0, t_ca), (t_quote1 - 0.25, t_eten), (t_quote2 - 0.5, t_puis2),
+                              (T("vrai"), t_haa3), (T("avait") - 0.1, t_deux2), (t_alors, END)]),
     Watermark(K("logo_ball.png")),
 ]
 video = Video(scenes, overlays, END)
@@ -206,6 +229,15 @@ sfx = [
     (L("bass_knock_sub"), t_pour, -11), (L("impact_quick_zoom"), t_deux2, -11),
     (L("impact_fast_blow"), T("et", 7), -11), (L("whoosh_sweep_fast"), t_alors - 0.05, -12),
     (L("pop_electric"), t_alors + 0.2, -13), (L("ui_achievement"), END - 1.6, -16),
+    # v2: heavier hits
+    (L("impact_big_cinematic"), t_etla, -10), (L("glitch_short"), T("main"), -12),
+    (L("impact_fast_blow"), T("main") - 0.05, -9), (L("camera_shutter_hard"), T("main") - 0.05, -12),
+    *[(L("bass_knock_sub"), t, -13) for t in [t_etla + 0.6 * k for k in range(1, 20)] if t < t_tout - 0.1],
+    (L("ui_wrong_buzzer"), t_brk + 0.25, -17), (L("glitch_digital_break"), t_sauf, -13),
+    (L("whoosh_zoom_vacuum"), t_sauf - 0.5, -13), (L("impact_big_cinematic"), T("0") + 0.32, -11),
+    (L("glitch_break_impact"), T("vrai"), -10), (L("impact_big_cinematic"), T("vrai"), -9),
+    (L("impact_big_cinematic"), T("avait") - 0.1, -10), (L("bass_short_hit"), t_ca, -10),
+    *[(L("bass_knock_sub"), t, -14) for t in [t_haa3 + 0.6 * k for k in range(0, 6)] if t < t_deux2 - 0.1],
 ]
 sfx = [(p, t, db, *(cap or [1.4])) for p, t, db, *cap in sfx]
 audio = os.path.splitext(out)[0] + "_mix.wav"
