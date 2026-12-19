@@ -2,7 +2,7 @@
 
 Usage: python tomb_01.py WORK_DIR OUT.mp4     (STILLS=0.0,3 ... -> check frames)
 WORK_DIR (nothing of it is in the repository):
-  voice.wav, raw_words.json (faster-whisper words), music.mp3 (Mixkit 'Piano Reflections', ready to use)
+  voice.wav, raw_words.json (faster-whisper words); music.mp3 (Mixkit 'Piano Reflections') only with FULL_MIX=1
   shots.py   SHOTS = [(name, src, src_start, t0_raw, crop, speed, blurs)], END_RAW
   sh2/*.mp4  the cuts made with tools/clips/flip_cut.py (mirrored, names blurred)
   ../palmer/sfx/*.wav
@@ -76,17 +76,21 @@ overlays = [
 video = Video(scenes, overlays, END)
 
 # ------------------------------------------------------------------ sound
-L = lambda n: J("..", "palmer", "sfx", n + ".wav")
-WH = ["whoosh_quick_accent", "whoosh_transitions", "whoosh_sweep_fast"]
-sfx = [(L("impact_whoosh_deep"), 0.0, -17), (L("whoosh_cinematic_fast"), st["s02"] - 0.05, -18),
-       *[(L(WH[i % 3]), t - 0.06, -21) for i, t in enumerate(punch)],
-       *[(L("whoosh_transitions"), st[n] - 0.05, -22) for n in SLIDE],
-       (L("bass_knock_sub"), T("lâché"), -15), (L("impact_big_cinematic"), T("sien"), -13),
-       (L("bass_knock_sub"), T("partie"), -15), (L("sparkle_hybrid_transition"), st["s40"], -24)]
-sfx = [(p, t, db, 1.4) for p, t, db in sfx]
+# Voice only: the creator turned the music and the SFX down (v2). FULL_MIX=1 brings them back.
 audio = os.path.splitext(out)[0] + "_mix.wav"
-mix(audio, END, voice=J("voice_cut.wav"), music=J("music.mp3"), sfx=sfx, music_db=-19,
-    ducks=[(T("sien") - 0.3, T("sien"))])
+if os.environ.get("FULL_MIX"):
+    L = lambda n: J("..", "palmer", "sfx", n + ".wav")
+    WH = ["whoosh_quick_accent", "whoosh_transitions", "whoosh_sweep_fast"]
+    sfx = [(L("impact_whoosh_deep"), 0.0, -17), (L("whoosh_cinematic_fast"), st["s02"] - 0.05, -18),
+           *[(L(WH[i % 3]), t - 0.06, -21) for i, t in enumerate(punch)],
+           *[(L("whoosh_transitions"), st[n] - 0.05, -22) for n in SLIDE],
+           (L("bass_knock_sub"), T("lâché"), -15), (L("impact_big_cinematic"), T("sien"), -13),
+           (L("bass_knock_sub"), T("partie"), -15), (L("sparkle_hybrid_transition"), st["s40"], -24)]
+    sfx = [(p, t, db, 1.4) for p, t, db in sfx]
+    mix(audio, END, voice=J("voice_cut.wav"), music=J("music.mp3"), sfx=sfx, music_db=-19,
+        ducks=[(T("sien") - 0.3, T("sien"))])
+else:
+    mix(audio, END, voice=J("voice_cut.wav"))
 print(f"length {END:.2f} s, {len(lines)} caption lines")
 if os.environ.get("STILLS"):
     for t in [float(x) for x in os.environ["STILLS"].split(",")]:
