@@ -20,10 +20,13 @@ def _font(size):
     return ImageFont.truetype(FONT, size)
 
 
-def caption(text, keys=(), size=74, stroke=9):
-    """RGBA float sprite of one caption line; words (or groups) listed in keys are yellow."""
-    f = _font(size)
+def caption(text, keys=(), size=74, stroke=9, max_w=920):
+    """RGBA float sprite of one caption line; words (or groups) listed in keys are yellow.
+    A line wider than max_w px gets a smaller font so it stays inside the frame."""
     text = text.upper()
+    while size > 48 and _font(size).getlength(text) + 2 * stroke > max_w:
+        size -= 2
+    f = _font(size)
     spans = []  # (start, end) char ranges in yellow
     for k in keys:
         i = text.find(k.upper())
