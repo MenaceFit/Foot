@@ -62,3 +62,75 @@ class MetierSubs:
                 y = self.y_low if any(a <= t < b for a, b in self.low) else self.y
                 paste(canvas, self.sp[txt], W / 2, y, scale=s)
                 return
+
+
+class ZoomPunch:
+    """Zoom 110 % -> 100 % over 4 frames on a cut (with a short whoosh in the mix)."""
+
+    def __init__(self, t, zoom=0.10, dur=4 / 30):
+        self.t, self.z, self.dur = t, zoom, dur
+
+    def draw(self, canvas, t):
+        k = (t - self.t) / self.dur
+        if 0 <= k < 1:
+            import cv2
+            z = 1 + self.z * (1 - k)
+            img = cv2.resize(canvas, None, fx=z, fy=z, interpolation=cv2.INTER_LINEAR)
+            y0, x0 = (img.shape[0] - H) // 2, (img.shape[1] - W) // 2
+            canvas[:] = img[y0:y0 + H, x0:x0 + W]
+
+
+class FadeBlack:
+    """Dip to black centred on t (total dur), or a fade-out to the end when end=True."""
+
+    def __init__(self, t, dur=5 / 30, end=False):
+        self.t, self.dur, self.end = t, dur, end
+
+    def draw(self, canvas, t):
+        if self.end:
+            if t >= self.t:
+                canvas *= max(0.0, 1 - (t - self.t) / self.dur)
+            return
+        k = abs(t - self.t) / (self.dur / 2)
+        if k < 1:
+            canvas *= k
+
+
+WEAK = {"le", "la", "les", "l'", "un", "une", "des", "du", "de", "d'", "ma", "mon", "mes", "sa", "son",
+        "ses", "ta", "ton", "tes", "ce", "cet", "cette", "en", "à", "au", "aux", "et", "pour", "sur",
+        "dans", "par", "m'a", "j'ai", "qu'il", "qui", "que", "il", "elle", "je", "on", "ne", "n'a"}
+
+
+def sub_lines(words, max_words=4, gap=0.28):
+    """Caption lines of 2-4 words cut on punctuation and pauses, never between a number and its unit."""
+    merged = []
+    for w in words:  # a lone "?" or "!" token sticks to the previous word
+        if merged and w["w"].strip() in ("?", "!", "?!"):
+            merged[-1] = dict(merged[-1], w=merged[-1]["w"] + " " + w["w"].strip(), e=w["e"])
+        else:
+            merged.append(dict(w))
+    words = merged
+    lines, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        num = w["w"].rstrip(",.").replace(" ", "").isdigit()
+        brk = nxt is None or w["w"][-1:] in ".,?!:;" or (nxt["s"] - w["e"]) > gap or len(cur) >= max_words
+        if len(cur) == 3 and nxt and len(nxt["w"]) > 3 and w["w"][-1:] not in ".,?!":
+            brk = True
+        if num and nxt and w["w"][-1:] not in ".,":
+            brk = False
+        if brk:
+            lines.append(cur)
+            cur = []
+    # never end a line on an article, pronoun or preposition: push it onto the next line
+    for i in range(len(lines) - 1):
+        while len(lines[i]) > 1 and lines[i][-1]["w"].lower() in WEAK and len(lines[i + 1]) < 5:
+            lines[i + 1].insert(0, lines[i].pop())
+    out = []
+    for i, c in enumerate(lines):
+        t0 = c[0]["s"]
+        t1 = lines[i + 1][0]["s"] if i + 1 < len(lines) else c[-1]["e"] + 0.6
+        t1 = min(t1, c[-1]["e"] + 0.7)
+        out.append((t0, t1, " ".join(x["w"] for x in c)))
+    return out
