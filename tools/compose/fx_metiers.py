@@ -1,8 +1,8 @@
 """'Métiers rares' look: only the clips and the captions, nothing else on screen.
 
 MetierSubs  one line of 2-4 words, uppercase, Montserrat ExtraBold, white with a thick black outline
-            and a light shadow, key words in yellow #FFD400, 0.1 s pop, at ~30 % of the height
-            (the sky: the bottom of the frame is the grave and the TikTok interface).
+            and a light shadow, key words in yellow #FFD400, 0.1 s pop, low in the frame (~64 % of
+            the height, just above the TikTok caption and buttons).
 """
 from functools import lru_cache
 
@@ -48,9 +48,9 @@ def caption(text, keys=(), size=74, stroke=9):
 
 class MetierSubs:
     """lines: [(t0, t1, text)] (t1 = next line start); keys: words to show in yellow;
-    low: [(t0, t1)] ranges where the subject is at the top, the captions go down to 58 %."""
+    low: [(t0, t1)] ranges where the subject sits low, the captions go up to 30 %."""
 
-    def __init__(self, lines, keys=(), y=0.30 * H, low=(), y_low=0.58 * H):
+    def __init__(self, lines, keys=(), y=0.64 * H, low=(), y_low=0.30 * H):
         self.lines, self.y, self.low, self.y_low = lines, y, low, y_low
         self.sp = {txt: caption(txt, keys) for _, _, txt in lines}
 
