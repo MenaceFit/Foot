@@ -598,7 +598,7 @@ def mix(out_path, duration, voice=None, music=None, sfx=(), music_db=-17, voice_
                        f"adelay={ms}|{ms}[s{j}]")
         labels.append(f"[s{j}]"); idx += 1
     filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:duration=longest,"
-                   f"atrim=0:{duration},alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=9[out]")
+                   f"apad,atrim=0:{duration},alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=9[out]")
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "[out]",
            "-ar", "48000", out_path]
     subprocess.run(cmd, check=True)
