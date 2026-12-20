@@ -12,3 +12,6 @@
   - Les détails techniques (Text3D, néons, sous-titres, mascotte…) sont dans `docs/DA_REFERENCE.md`.
 - Hook : la voix démarre à 0,00 s et l'image 0 est déjà pleine. Les SFX sont coupés à 1,4 s maximum.
 - Pas de deepfake sexuel de vraies personnes. Une image IA d'une vraie personne porte le label « IMAGE GÉNÉRÉE PAR IA ».
+- Concept **Métiers rares** (nettoyeur de tombes, footage @thegravecleaner sous licence) : format artisan + client
+  (`tools/compose/artisan_edit.py`). Bandeau blanc avec emojis pendant le hook, sous-titres de 1 à 2 mots avec un mot
+  en couleur, voix seule (ni musique ni SFX), tous les clips en miroir, **pas de flou** sur les tombes (choix du créateur).
