@@ -6,7 +6,7 @@ WORK_DIR (nothing of it is in the repository):
   voice.wav -> voice_cut.wav (head silence cut by LEAD), raw_words.json (faster-whisper words, raw times)
   shots.py  SHOTS = [(name, src, src_start, t0_raw, crop, speed, blurs)], END_RAW; cuts in sh/NAME.mp4
             made with tools/clips/flip_cut.py
-  edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw: shown}, ZOOM {shot: z}
+  edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw or @start: shown}, ZOOM {shot: z}
 """
 import json, os, sys
 
@@ -32,7 +32,7 @@ for w in json.load(open(J("raw_words.json"))):
     else:
         words.append(w)
 FIX = cfg.get("FIX", {})
-words = [{**w, "w": FIX.get(w["w"], w["w"])} for w in words]
+words = [{**w, "w": FIX.get(f"@{w['s']:.2f}", FIX.get(w["w"], w["w"]))} for w in words]  # "@3.52" keys fix one word
 
 t0s = [sh(s[3]) for s in SHOTS] + [END]
 ZOOM = cfg.get("ZOOM", {})
