@@ -30,9 +30,11 @@ def main():
     speed = float(opt("--speed", 1.0))
     sw, sh = probe(src)
     vf = [f"setpts=(PTS-STARTPTS)/{speed}"]
+    sigma = 14 * max(1.0, sw / 576)  # same look at any source size (14 was tuned on 576 px wide files)
     for i, b in enumerate(blurs):
         x, y, w, h = map(int, b.split(":"))
-        vf.append(f"split[m{i}][c{i}];[c{i}]crop={w}:{h}:{x}:{y},gblur=sigma=14[b{i}];[m{i}][b{i}]overlay={x}:{y}")
+        vf.append(f"split[m{i}][c{i}];[c{i}]crop={w}:{h}:{x}:{y},gblur=sigma={sigma:.0f}:steps=2[b{i}];"
+                  f"[m{i}][b{i}]overlay={x}:{y}")
     cy, ch = (map(int, opt("--crop").split(":"))) if "--crop" in args else (0, sh)
     cw = min(sw, int(ch * 9 / 16) // 2 * 2)
     ch = min(ch, int(cw * 16 / 9) // 2 * 2)

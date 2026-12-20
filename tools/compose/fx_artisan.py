@@ -19,7 +19,7 @@ COLORS = [(255, 212, 0), (57, 231, 95), (255, 62, 165), (47, 217, 255)]
 WEAK = {"le", "la", "les", "l'", "un", "une", "des", "du", "de", "d'", "ma", "mon", "mes", "sa", "son",
         "ses", "ta", "ton", "tes", "ce", "cet", "cette", "en", "à", "au", "aux", "et", "pour", "sur",
         "dans", "par", "qui", "que", "il", "elle", "je", "on", "ne", "me", "te", "se", "lui", "y", "c'",
-        "pas", "plus", "puis", "sauf", "parce", "vous", "tu"}
+        "pas", "plus", "puis", "sauf", "parce", "vous", "tu", "ça", "si"}
 
 
 @lru_cache(maxsize=16)
