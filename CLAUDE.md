@@ -33,3 +33,10 @@
   geste choquant ou improbable (lames, hachoir, feu, papy de 89 ans) bat le craquage simple : on ouvre dessus, gros plan à l'image 0.
   Les TikTok de @shiliasmr (1080x1920, sans logo ni sous-titres) sont la meilleure matière : `flip_cut.py --crop Y:1080 --frame 330:1080`
   garde la pleine définition. Structures qui marchent : objet choquant + secret révélé (cheveu dans l'œil), ou pari chiffré + arnaque finale.
+  **Formule validée par les stats (déc. 2026)** : @osteo_paris (français, images reprises, 145 vidéos en 5 mois, 11 à plus d'un million de vues) et
+  @paulweber60 (même format en anglais). 1) vrai cri ou craquage avec le son d'origine pendant 1 à 2 s, PUIS la voix (exception à la règle « voix à
+  0,00 s », pour l'ostéo) ; 2) bandeau « métier + problème + durée » (« CE MAÇON EST BLOQUÉ / DEPUIS 2 SEMAINES ») gardé une quinzaine de secondes ;
+  3) douleur VISIBLE à l'image, un seul patient, avant / après filmé ; 4) ton sincère de praticien, pas de sketch ; 5) fin émotion + envie de partager.
+  Jamais « guéri » : dire que le patient devra revenir. Pas d'emoji rieur sur quelqu'un qui souffre, le bandeau ne cache pas le visage.
+  Sources à plus fort impact (accord à demander) : **@thaichiro** (Vietnam, 1080x1920 sans texte, patients portés ou en fauteuil qui repartent debout),
+  @drelahi, @fresnoringdinger, @dr.travis.lamperski, @drtubio (texte incrusté), @masterchrisleong (720p).
