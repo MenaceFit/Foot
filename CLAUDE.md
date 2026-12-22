@@ -24,3 +24,5 @@
   Format « bords flous » (demande du créateur) : `flip_cut.py --frame 330:1080` pose le plan à sa taille d'origine sur une copie
   floutée (`ZOOM_ALL=1.0`, `BANNER_Y=0.100`, `SUBS_Y=0.778`). Sources les plus nettes : ShiliTV et BeautyASMR (Bilibili 1080p, TikTok
   @shiliasmr en 1080x1920). Hook vulgaire autorisé, mais pas d'insulte visant la personne à l'écran.
+  Durée demandée : **plus d'une minute** (65 à 70 s, soit environ 1450 caractères de script). Les vues des sources montrent que le
+  geste choquant ou improbable (lames, hachoir, feu, papy de 89 ans) bat le craquage simple : on ouvre dessus, gros plan à l'image 0.
