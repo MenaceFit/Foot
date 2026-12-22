@@ -15,6 +15,11 @@
 - Concept **Métiers rares** (nettoyeur de tombes, footage @thegravecleaner sous licence) : format artisan + client
   (`tools/compose/artisan_edit.py`). Bandeau blanc avec emojis pendant le hook, sous-titres de 1 à 2 mots avec un mot
   en couleur, voix seule (ni musique ni SFX), tous les clips en miroir, **pas de flou** sur les tombes (choix du créateur).
+  Nouvelles sources repérées (accord à demander avant de publier) : **@cornwallgravecare** (TikTok, 1080x1920 sans texte ni logo, 23 M de vues
+  sur sa meilleure vidéo, la meilleure matière), puis @madheadliam1, @headstoners.gravetending, @forgetmenot.grave, @witte_vlinder. À éviter : @_the_clean_girl
+  et @gravecleangirl (sous-titres incrustés, visage connu). Bilibili, Douyin et Xiaohongshu : presque rien d'original sur cette niche.
+  Format retenu pour 65 s et plus : **une seule tombe suivie du début à la fin** (`tools/clips/cut_shots.py`), plein cadre 9:16, geste étrange à
+  l'image 0 (pelouse arrachée, drap jeté), une artisane à l'écran = « ma femme » dans le récit, secret de famille révélé, question-dilemme.
 - Niche **Ostéo / craquages** (2e compte) : banque dans le scratchpad `bank_osteo/` (Alex ChiroCare, ShiliTV, BeautyASMR,
   Lao Zhang), indexée par `tools/clips/bank_index.py --niche osteo`, craquages repérés par `tools/clips/crack_finder.py`.
   Jamais de mineurs, aucune promesse de guérison, pas de cadrage sexualisé.
