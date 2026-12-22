@@ -1,8 +1,9 @@
 """Cut a vertical shot from a 9:16 phone video, blur some areas, mirror it, upscale to 1080x1920.
 
-Usage: python flip_cut.py SRC OUT.mp4 START DUR [--crop Y:H] [--blur X:Y:W:H ...] [--speed S]
+Usage: python flip_cut.py SRC OUT.mp4 START DUR [--crop Y:H] [--cx F] [--blur X:Y:W:H ...] [--speed S]
                           [--noflip] [--sr]
   --crop Y:H   keep rows Y..Y+H (letterboxed parts), then the widest centred 9:16 window
+  --cx F       horizontal centre of that window, 0..1 of the source width (landscape sources; default 0.5)
   --blur       gaussian blur on a box, in SOURCE pixels, before the mirror (names on graves)
   --speed S    S < 1 = slow motion (reads DUR*S seconds of source)
   --sr         Real-ESRGAN realesr-general-x4v3 on a half-size input (sharper than lanczos)
@@ -38,7 +39,8 @@ def main():
     cy, ch = (map(int, opt("--crop").split(":"))) if "--crop" in args else (0, sh)
     cw = min(sw, int(ch * 9 / 16) // 2 * 2)
     ch = min(ch, int(cw * 16 / 9) // 2 * 2)
-    vf.append(f"crop={cw}:{ch}:{(sw - cw) // 2}:{cy}")
+    x0 = int(min(max(float(opt("--cx", 0.5)) * sw - cw / 2, 0), sw - cw))
+    vf.append(f"crop={cw}:{ch}:{x0}:{cy}")
     if "--noflip" not in args:
         vf.append("hflip")
     vf.append(f"fps={FPS}")

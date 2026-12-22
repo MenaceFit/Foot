@@ -18,3 +18,6 @@
 - Niche **Ostéo / craquages** (2e compte) : banque dans le scratchpad `bank_osteo/` (Alex ChiroCare, ShiliTV, BeautyASMR,
   Lao Zhang), indexée par `tools/clips/bank_index.py --niche osteo`, craquages repérés par `tools/clips/crack_finder.py`.
   Jamais de mineurs, aucune promesse de guérison, pas de cadrage sexualisé.
+  Montage : même DA que Métiers rares (`artisan_edit.py`), une seule patiente par histoire, réaction du visage à l'image 0,
+  recadrage avec `flip_cut.py --cx`, plans sans sous-titres chinois. Voix : ElevenLabs `eleven_v4`, voix « Kevin »
+  (clé injectée par le proxy). Le son réel des craquages passe par `SFX` dans `edit.py`.

@@ -6,7 +6,8 @@ WORK_DIR (nothing of it is in the repository):
   voice.wav -> voice_cut.wav (head silence cut by LEAD), raw_words.json (faster-whisper words, raw times)
   shots.py  SHOTS = [(name, src, src_start, t0_raw, crop, speed, blurs)], END_RAW; cuts in sh/NAME.mp4
             made with tools/clips/flip_cut.py
-  edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw or @start: shown}, ZOOM {shot: z}
+  edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw or @start: shown}, ZOOM {shot: z},
+             SFX [(wav, time, db)] (optional: natural sound of the clips, e.g. the cracks)
 """
 import json, os, sys
 
@@ -53,6 +54,6 @@ if os.environ.get("STILLS"):
         video.still(t, os.path.splitext(out)[0] + f"_t{t:.2f}.png")
     sys.exit(0)
 audio = os.path.splitext(out)[0] + "_mix.wav"
-mix(audio, END, voice=J("voice_cut.wav"))
+mix(audio, END, voice=J("voice_cut.wav"), sfx=[(J(p), *r) for p, *r in cfg.get("SFX", [])])
 video.render(out, audio)
 print("done", out)
