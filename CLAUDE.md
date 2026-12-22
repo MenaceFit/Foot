@@ -38,5 +38,8 @@
   0,00 s », pour l'ostéo) ; 2) bandeau « métier + problème + durée » (« CE MAÇON EST BLOQUÉ / DEPUIS 2 SEMAINES ») gardé une quinzaine de secondes ;
   3) douleur VISIBLE à l'image, un seul patient, avant / après filmé ; 4) ton sincère de praticien, pas de sketch ; 5) fin émotion + envie de partager.
   Jamais « guéri » : dire que le patient devra revenir. Pas d'emoji rieur sur quelqu'un qui souffre, le bandeau ne cache pas le visage.
+  **Montage dynamique (demande du créateur, codes relevés chez @osteo_paris)** : flèches rouges plates qui tombent pile sur la cible dont parle la voix,
+  caméra toujours en mouvement (zoom lent, léger tremblé, zoom sec sur le mot fort, flou de balayage sur quelques coupes) et petits SFX discrets
+  (whoosh, pop, impact, sous la voix). Code : `tools/compose/fx_osteo.py`, branché par `CAMERA` et `ARROWS` dans `edit.py` ; rendu avec `WORKERS=4`.
   Sources à plus fort impact (accord à demander) : **@thaichiro** (Vietnam, 1080x1920 sans texte, patients portés ou en fauteuil qui repartent debout),
   @drelahi, @fresnoringdinger, @dr.travis.lamperski, @drtubio (texte incrusté), @masterchrisleong (720p).
