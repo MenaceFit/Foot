@@ -21,3 +21,6 @@
   Montage : même DA que Métiers rares (`artisan_edit.py`), une seule patiente par histoire, réaction du visage à l'image 0,
   recadrage avec `flip_cut.py --cx`, plans sans sous-titres chinois. Voix : ElevenLabs `eleven_v4`, voix « Kevin »
   (clé injectée par le proxy). Le son réel des craquages passe par `SFX` dans `edit.py`.
+  Format « bords flous » (demande du créateur) : `flip_cut.py --frame 330:1080` pose le plan à sa taille d'origine sur une copie
+  floutée (`ZOOM_ALL=1.0`, `BANNER_Y=0.100`, `SUBS_Y=0.778`). Sources les plus nettes : ShiliTV et BeautyASMR (Bilibili 1080p, TikTok
+  @shiliasmr en 1080x1920). Hook vulgaire autorisé, mais pas d'insulte visant la personne à l'écran.

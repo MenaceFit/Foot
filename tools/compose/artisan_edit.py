@@ -7,6 +7,7 @@ WORK_DIR (nothing of it is in the repository):
   shots.py  SHOTS = [(name, src, src_start, t0_raw, crop, speed, blurs)], END_RAW; cuts in sh/NAME.mp4
             made with tools/clips/flip_cut.py
   edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw or @start: shown}, ZOOM {shot: z},
+             ZOOM_ALL (1.0 for shots cut with --frame), BANNER_Y, SUBS_Y (0..1),
              SFX [(wav, time, db)] (optional: natural sound of the clips, e.g. the cracks)
 """
 import json, os, sys
@@ -37,13 +38,14 @@ words = [{**w, "w": FIX.get(f"@{w['s']:.2f}", FIX.get(w["w"], w["w"]))} for w in
 
 t0s = [sh(s[3]) for s in SHOTS] + [END]
 ZOOM = cfg.get("ZOOM", {})
-scenes = [Scene(t0s[i], t0s[i + 1], Clip(J("sh", n + ".mp4"), z0=1.0, z1=ZOOM.get(n, 1.03)), trans_in="cut")
+scenes = [Scene(t0s[i], t0s[i + 1], Clip(J("sh", n + ".mp4"), z0=1.0, z1=ZOOM.get(n, cfg.get("ZOOM_ALL", 1.03))), trans_in="cut")
           for i, (n, *_r) in enumerate(SHOTS)]
 
 chunks = chunk2(words)
 until = cfg.get("BANNER_UNTIL")
 hook_end = next((w["e"] for w in words if w["w"] == until), 3.0) + 0.4
-overlays = [HookBanner(cfg["BANNER"], [J(p) for p in cfg.get("EMOJIS", [])], 0.0, hook_end), ColorSubs(chunks)]
+overlays = [HookBanner(cfg["BANNER"], [J(p) for p in cfg.get("EMOJIS", [])], 0.0, hook_end, y=cfg.get("BANNER_Y", 0.115) * 1920),
+            ColorSubs(chunks, y=cfg.get("SUBS_Y", 0.78) * 1920)]
 video = Video(scenes, overlays, END)
 print(f"length {END:.2f} s, {len(chunks)} caption chunks, banner until {hook_end:.2f} s")
 if os.environ.get("PRINT"):
