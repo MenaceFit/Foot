@@ -26,3 +26,5 @@
   @shiliasmr en 1080x1920). Hook vulgaire autorisé, mais pas d'insulte visant la personne à l'écran.
   Durée demandée : **plus d'une minute** (65 à 70 s, soit environ 1450 caractères de script). Les vues des sources montrent que le
   geste choquant ou improbable (lames, hachoir, feu, papy de 89 ans) bat le craquage simple : on ouvre dessus, gros plan à l'image 0.
+  Les TikTok de @shiliasmr (1080x1920, sans logo ni sous-titres) sont la meilleure matière : `flip_cut.py --crop Y:1080 --frame 330:1080`
+  garde la pleine définition. Structures qui marchent : objet choquant + secret révélé (cheveu dans l'œil), ou pari chiffré + arnaque finale.
