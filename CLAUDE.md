@@ -15,3 +15,6 @@
 - Concept **Métiers rares** (nettoyeur de tombes, footage @thegravecleaner sous licence) : format artisan + client
   (`tools/compose/artisan_edit.py`). Bandeau blanc avec emojis pendant le hook, sous-titres de 1 à 2 mots avec un mot
   en couleur, voix seule (ni musique ni SFX), tous les clips en miroir, **pas de flou** sur les tombes (choix du créateur).
+- Niche **Ostéo / craquages** (2e compte) : banque dans le scratchpad `bank_osteo/` (Alex ChiroCare, ShiliTV, BeautyASMR,
+  Lao Zhang), indexée par `tools/clips/bank_index.py --niche osteo`, craquages repérés par `tools/clips/crack_finder.py`.
+  Jamais de mineurs, aucune promesse de guérison, pas de cadrage sexualisé.

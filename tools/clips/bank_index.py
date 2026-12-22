@@ -1,16 +1,17 @@
 """Index a folder of downloaded videos (yt-dlp: ID.mp4 + ID.info.json) into a searchable clip bank.
 
-Usage: python bank_index.py BANK_DIR
-Writes BANK_DIR/index.json (id, title, views, duration, date, size, tags) and
+Usage: python bank_index.py BANK_DIR [--niche tombes|osteo]
+Videos are BANK_DIR/vid/*.mp4 or BANK_DIR/vid/SOURCE/*.mp4 (one folder per account).
+Writes BANK_DIR/index.json (id, source, title, views, duration, date, size, tags) and
 BANK_DIR/sheets/ID.jpg (8 frames with their timestamps) to pick shots by eye.
-Tags come from the title keywords (grave-cleaning vocabulary for now).
+Tags come from the title keywords of the chosen niche.
 """
 import glob, json, os, subprocess, sys
 
 import cv2
 import numpy as np
 
-TAGS = {
+TAGS_TOMBES = {
     "marbre_blanc": ["white marble"], "granit_noir": ["black granite", "granite"], "kerbset": ["kerb"],
     "plaque": ["plaque"], "stele": ["headstone"], "coeur": ["heart"], "livre": ["booklet", "book"],
     "croix": ["cross"], "enfant": ["child", "baby"], "lettres": ["letter"], "gravier": ["stones", "chippings", "gravel"],
@@ -18,6 +19,14 @@ TAGS = {
     "ardoise": ["slate"], "avant_apres": ["before & after", "before and after"], "chimique": ["chemical"],
     "vieux": ["year old", "old"],
 }
+TAGS_OSTEO = {
+    "nuque": ["颈", "neck"], "dos": ["背", "胸椎", "back"], "lombaires": ["腰", "lumbar"], "bassin": ["骨盆", "髋", "hip"],
+    "premiere_fois": ["第一次", "first"], "fort": ["响", "大爆炸", "loud", "爆"], "cri": ["叫", "喊", "scream"],
+    "reaction": ["反应", "表情", "神情", "reaction"], "peur": ["紧张", "害怕", "怕", "scared"],
+    "scoliose": ["侧弯", "scoliosis"], "avant_apres": ["前后", "对比", "before"], "compil": ["合集", "集合", "top", "compil"],
+    "posture": ["驼背", "体态", "posture"], "machoire": ["下巴", "颞颌", "jaw"],
+}
+TAGS = TAGS_TOMBES
 
 
 def tags_of(title):
@@ -25,8 +34,10 @@ def tags_of(title):
     return sorted(k for k, words in TAGS.items() if any(w in t for w in words))
 
 
-def sheet(path, out, n=8, w=180, h=320):
+def sheet(path, out, n=8, h=320):
     cap = cv2.VideoCapture(path)
+    vw, vh = cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+    w = int(h * vw / vh) if vw and vh else 180
     dur = cap.get(cv2.CAP_PROP_FRAME_COUNT) / max(1.0, cap.get(cv2.CAP_PROP_FPS))
     ims = []
     for i in range(n):
@@ -49,14 +60,16 @@ def probe(path):
 def main(bank):
     os.makedirs(os.path.join(bank, "sheets"), exist_ok=True)
     rows = []
-    for mp4 in sorted(glob.glob(os.path.join(bank, "vid", "*.mp4"))):
+    mp4s = glob.glob(os.path.join(bank, "vid", "*.mp4")) + glob.glob(os.path.join(bank, "vid", "*", "*.mp4"))
+    for mp4 in sorted(mp4s):
         vid = os.path.splitext(os.path.basename(mp4))[0]
-        info_p = os.path.join(bank, "vid", vid + ".info.json")
+        src = os.path.relpath(os.path.dirname(mp4), os.path.join(bank, "vid"))
+        info_p = os.path.splitext(mp4)[0] + ".info.json"
         info = json.load(open(info_p)) if os.path.exists(info_p) else {}
         title = (info.get("description") or info.get("title") or "").split("#")[0].strip()
         sp = os.path.join(bank, "sheets", vid + ".jpg")
         dur = sheet(mp4, sp) if not os.path.exists(sp) else info.get("duration")
-        rows.append({"id": vid, "title": title, "views": info.get("view_count"), "duration": dur,
+        rows.append({"id": vid, "source": "" if src == "." else src, "title": title, "views": info.get("view_count"), "duration": dur,
                      "date": info.get("upload_date"), "size": probe(mp4), "tags": tags_of(title)})
     rows.sort(key=lambda r: -(r["views"] or 0))
     json.dump(rows, open(os.path.join(bank, "index.json"), "w"), ensure_ascii=False, indent=1)
@@ -64,4 +77,6 @@ def main(bank):
 
 
 if __name__ == "__main__":
+    if "--niche" in sys.argv and sys.argv[sys.argv.index("--niche") + 1] == "osteo":
+        TAGS = TAGS_OSTEO
     main(sys.argv[1])
