@@ -89,3 +89,31 @@ class Arrow:
         back = 110 * (1 - ease_out_cubic(k)) + 14 * (0.5 + 0.5 * math.sin((t - self.t0) * 11)) + self.gap
         d = self.L / 2 + back
         paste(canvas, self.sp, x - self.u[0] * d, y - self.u[1] * d, scale=0.6 + 0.4 * ease_out_back(k, 1.6))
+
+
+class Circle:
+    """Red ellipse drawn by hand around (x, y): traced in 0.25 s, then still. It follows the camera like the arrow."""
+
+    def __init__(self, t0, t1, x, y, rx, ry=None, camera=None, width=13, color=(1.0, 0.0, 0.0)):
+        self.t0, self.t1, self.x, self.y, self.cam, self.w, self.c = t0, t1, x, y, camera, width, color
+        a = np.linspace(0, 1.06, 90) * 2 * np.pi - 2.2
+        k = np.linspace(1.0, 1.045, 90)  # the end of the stroke passes just outside its start
+        self.p = np.stack([rx * k * np.cos(a), (ry or rx) * k * np.sin(a)], 1)
+
+    def draw(self, canvas, t):
+        if not self.t0 <= t < self.t1:
+            return
+        n = max(2, int(len(self.p) * ease_in_out((t - self.t0) / 0.25)))
+        z = 1.0
+        x, y = self.x, self.y
+        if self.cam:
+            x, y = self.cam.map(self.x, self.y, t)
+            z = self.cam._state(t)[1]
+        pts = np.round((self.p[:n] * z + (x, y)) * 16).astype(np.int32).reshape(-1, 1, 2)
+        for col, off, w, op in (((0, 0, 0), 5, self.w + 5, 0.28), (self.c, 0, self.w, 1.0)):
+            m = np.zeros((H, W), np.uint8)
+            cv2.polylines(m, [pts + off * 16], False, 255, w, cv2.LINE_AA, 4)
+            bx, by, bw, bh = cv2.boundingRect(m)
+            a = m[by:by + bh, bx:bx + bw, None].astype(np.float32) / 255 * op
+            roi = canvas[by:by + bh, bx:bx + bw]
+            roi[:] = roi * (1 - a) + np.float32(col) * a

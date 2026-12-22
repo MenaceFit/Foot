@@ -41,5 +41,7 @@
   **Montage dynamique (demande du créateur, codes relevés chez @osteo_paris)** : flèches rouges plates qui tombent pile sur la cible dont parle la voix,
   caméra toujours en mouvement (zoom lent, léger tremblé, zoom sec sur le mot fort, flou de balayage sur quelques coupes) et petits SFX discrets
   (whoosh, pop, impact, sous la voix). Code : `tools/compose/fx_osteo.py`, branché par `CAMERA` et `ARROWS` dans `edit.py` ; rendu avec `WORKERS=4`.
+  Dosage voulu par le créateur : **ne pas abuser des effets**. Par vidéo : 2 cercles rouges (`Circle`, sur l'élément clé), 1 ou 2 flèches, 2 ou 3 zooms secs
+  ou balayages, SFX très bas. Recadrer pour sortir les textes incrustés et les visages des passants.
   Sources à plus fort impact (accord à demander) : **@thaichiro** (Vietnam, 1080x1920 sans texte, patients portés ou en fauteuil qui repartent debout),
   @drelahi, @fresnoringdinger, @dr.travis.lamperski, @drtubio (texte incrusté), @masterchrisleong (720p).
