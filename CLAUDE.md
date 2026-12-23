@@ -20,6 +20,11 @@
   et @gravecleangirl (sous-titres incrustés, visage connu). Bilibili, Douyin et Xiaohongshu : presque rien d'original sur cette niche.
   Format retenu pour 65 s et plus : **une seule tombe suivie du début à la fin** (`tools/clips/cut_shots.py`), plein cadre 9:16, geste étrange à
   l'image 0 (pelouse arrachée, drap jeté), une artisane à l'écran = « ma femme » dans le récit, secret de famille révélé, question-dilemme.
+  Hooks visuels qui collent au récit : objet trouvé dans la tombe (planche écrite à la main), dalle soulevée, trous de la dalle. Un seul mystère posé en
+  2 phrases, réponse vers 60 % de la vidéo, dernier retournement juste avant la question.
+  Autres sources tombes : **@illianaheadstonecare** (27 M, 1080x1920 sans texte, caveaux et stèles, mais carton « reproduction interdite sans
+  permission » : ne rien monter sans accord écrit), @pastpreservation (stèles cassées ou enterrées, 15 M, texte incrusté), @millennialstonecleaner (30 M, petit texte
+  en haut), @headstone.history (6 M). À éviter : @kunmivies, @barry_mr_deep (exhumations, restes humains, bandes noires), @cleanlinessisfaith (720p, texte).
 - Niche **Ostéo / craquages** (2e compte) : banque dans le scratchpad `bank_osteo/` (Alex ChiroCare, ShiliTV, BeautyASMR,
   Lao Zhang), indexée par `tools/clips/bank_index.py --niche osteo`, craquages repérés par `tools/clips/crack_finder.py`.
   Jamais de mineurs, aucune promesse de guérison, pas de cadrage sexualisé.
