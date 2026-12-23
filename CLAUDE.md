@@ -55,6 +55,9 @@
   **sous-titres blancs simples, au milieu de l'écran, pas trop gros, très léger relief 3D et petite ombre, sans animation**. Le créateur déteste
   les sous-titres à un mot en couleur ET les effets d'explosion ou d'éclats : ne pas les reproposer. Pas de bandeau.
   Clips en miroir, ni musique ni SFX, plus d'une minute.
+  **Voix forte** (toutes les niches, demande du créateur) : `LOUD = -8.0` dans `edit.py` (`engine.loud_voice` : compression, présence, limiteur) ;
+  on doit tout entendre avec le téléphone presque au minimum.
+  Image 0 : seau d'enduit versé en gros plan (@thesealcoatinguys 7503217553519496491 à 173,6 s). Varier les chantiers, un plan = ce que dit la phrase.
   Ressort de rétention : un **morceau gris reste au milieu du noir** (carré, triangle) et n'est refermé qu'à la fin, au moment de la chute.
   Sources (accord à demander avant de publier) : **@thesealcoatinguys** (la meilleure, 186 M / 90 M / 49 M, sans logo pendant le travail ; textes
   incrustés au début et à la fin, image utile `--crop 245:1430`), @thedrivewayguypa (40 M, bitume fissuré), @blackmagic.598 (21 M),

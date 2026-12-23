@@ -602,3 +602,23 @@ def mix(out_path, duration, voice=None, music=None, sfx=(), music_db=-17, voice_
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filters), "-map", "[out]",
            "-ar", "48000", out_path]
     subprocess.run(cmd, check=True)
+
+
+def loud_voice(path, target=-9.0, ceiling=0.89):
+    """Makes a voice mix loud enough for a phone at low volume (in place): rumble cut, presence boost, strong
+    compression, then gain to `target` LUFS into an oversampled limiter. TikTok voices sit around -9 to -11 LUFS."""
+    import re
+    tmp = path + ".loud.wav"
+    tone = ("highpass=f=95,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=0.9:g=3.5,"
+            "acompressor=threshold=-24dB:ratio=4:attack=4:release=90:makeup=4dB")
+    gain = 0.0
+    for _ in range(4):
+        af = f"{tone},volume={gain:.2f}dB,aresample=192000,alimiter=limit={ceiling}:attack=2:release=40:level=0,aresample=48000"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-af", af, "-ar", "48000", tmp], check=True)
+        log = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+        lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+        if abs(lufs - target) < 0.3:
+            break
+        gain += (target - lufs) * 1.15
+    os.replace(tmp, path)
+    return lufs
