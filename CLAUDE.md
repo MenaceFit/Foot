@@ -51,9 +51,10 @@
   Sources à plus fort impact (accord à demander) : **@thaichiro** (Vietnam, 1080x1920 sans texte, patients portés ou en fauteuil qui repartent debout),
   @drelahi, @fresnoringdinger, @dr.travis.lamperski, @drtubio (texte incrusté), @masterchrisleong (720p).
 - Concept **Bitume / allées noires** (satisfying, niche « métier inconnu ») : enduit noir étalé à la raclette, récit à la 1re personne
-  (« Personne ne connaît ce métier. Et pourtant, je gagne 5000 € par mois »). Montage `artisan_edit.py` avec `SUBS = "boom"` :
-  **sous-titres blancs en explosion 3D** (`tools/compose/fx_boom.py`, mots forts dans `STRONG`). Le créateur ne veut plus des sous-titres à un mot
-  en couleur. Clips en miroir, ni musique ni SFX, plus d'une minute, bandeau court pendant le hook seulement.
+  (« Personne ne connaît ce métier. Et pourtant, je gagne 5000 € par mois »). Montage `artisan_edit.py` avec `SUBS = "simple"` (`tools/compose/fx_simple.py`) :
+  **sous-titres blancs simples, au milieu de l'écran, pas trop gros, très léger relief 3D et petite ombre, sans animation**. Le créateur déteste
+  les sous-titres à un mot en couleur ET les effets d'explosion ou d'éclats : ne pas les reproposer. Pas de bandeau.
+  Clips en miroir, ni musique ni SFX, plus d'une minute.
   Ressort de rétention : un **morceau gris reste au milieu du noir** (carré, triangle) et n'est refermé qu'à la fin, au moment de la chute.
   Sources (accord à demander avant de publier) : **@thesealcoatinguys** (la meilleure, 186 M / 90 M / 49 M, sans logo pendant le travail ; textes
   incrustés au début et à la fin, image utile `--crop 245:1430`), @thedrivewayguypa (40 M, bitume fissuré), @blackmagic.598 (21 M),
