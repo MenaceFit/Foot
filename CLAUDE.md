@@ -50,3 +50,13 @@
   ou balayages, SFX très bas. Recadrer pour sortir les textes incrustés et les visages des passants.
   Sources à plus fort impact (accord à demander) : **@thaichiro** (Vietnam, 1080x1920 sans texte, patients portés ou en fauteuil qui repartent debout),
   @drelahi, @fresnoringdinger, @dr.travis.lamperski, @drtubio (texte incrusté), @masterchrisleong (720p).
+- Concept **Bitume / allées noires** (satisfying, niche « métier inconnu ») : enduit noir étalé à la raclette, récit à la 1re personne
+  (« Personne ne connaît ce métier. Et pourtant, je gagne 5000 € par mois »). Montage `artisan_edit.py` avec `SUBS = "boom"` :
+  **sous-titres blancs en explosion 3D** (`tools/compose/fx_boom.py`, mots forts dans `STRONG`). Le créateur ne veut plus des sous-titres à un mot
+  en couleur. Clips en miroir, ni musique ni SFX, plus d'une minute, bandeau court pendant le hook seulement.
+  Ressort de rétention : un **morceau gris reste au milieu du noir** (carré, triangle) et n'est refermé qu'à la fin, au moment de la chute.
+  Sources (accord à demander avant de publier) : **@thesealcoatinguys** (la meilleure, 186 M / 90 M / 49 M, sans logo pendant le travail ; textes
+  incrustés au début et à la fin, image utile `--crop 245:1430`), @thedrivewayguypa (40 M, bitume fissuré), @blackmagic.598 (21 M),
+  @sealcoatingman (17 M, sous-titres), @seal.central.sealcoating (11 M), @sealcoatingislife (30 M, vrai 9:16, mais filigrane : ne pas l'effacer).
+  Bitume chaud : @caliboi559mn (127 M). Sols en résine : @bigpoxy.floors (63 M), @interiorsinmotion (19 M). Chine : @zhong_qing (90 M, lavage) et
+  @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.

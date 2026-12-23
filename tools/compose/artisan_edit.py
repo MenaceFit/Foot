@@ -8,6 +8,7 @@ WORK_DIR (nothing of it is in the repository):
             made with tools/clips/flip_cut.py
   edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw or @start: shown}, ZOOM {shot: z},
              ZOOM_ALL (1.0 for shots cut with --frame), BANNER_Y, SUBS_Y (0..1),
+             SUBS = "boom" -> white exploding 3D captions (fx_boom), STRONG = words shown bigger,
              SFX [(wav, time, db[, max_len])] (optional: natural sound of the clips, whooshes, pops),
              CAMERA(t0s) -> fx_osteo.Camera and ARROWS(camera) -> [fx_osteo.Arrow] (optional, osteo look)
 WORKERS=4 renders the video in 4 parallel parts, joined without re-encoding.
@@ -17,6 +18,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from engine import Scene, Clip, Video, mix
 from fx_artisan import ColorSubs, HookBanner, chunk2
+from fx_boom import BoomSubs
 
 work, out = sys.argv[1], sys.argv[2]
 J = lambda *p: os.path.join(work, *p)
@@ -47,7 +49,8 @@ chunks = chunk2(words)
 until = cfg.get("BANNER_UNTIL")
 hook_end = next((w["e"] for w in words if w["w"] == until), 3.0) + 0.4
 overlays = [HookBanner(cfg["BANNER"], [J(p) for p in cfg.get("EMOJIS", [])], 0.0, hook_end, y=cfg.get("BANNER_Y", 0.115) * 1920),
-            ColorSubs(chunks, y=cfg.get("SUBS_Y", 0.78) * 1920)]
+            BoomSubs(chunks, y=cfg.get("SUBS_Y", 0.76) * 1920, strong=cfg.get("STRONG", ())) if cfg.get("SUBS") == "boom"
+            else ColorSubs(chunks, y=cfg.get("SUBS_Y", 0.78) * 1920)]
 camera = cfg["CAMERA"](t0s) if "CAMERA" in cfg else None
 if camera:
     overlays = [camera, *cfg.get("ARROWS", lambda c: [])(camera), *overlays]
