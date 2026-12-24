@@ -66,3 +66,6 @@
   @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
+- **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
+  (`draw.js`), posés sur la timeline par `host.jsx` (ES3, noms internes et non affichés, pour marcher en français). `python3 tools/premiere/build.py SORTIE`.
+  Testé avec un faux Premiere seulement : noter ici ce que le créateur constate dans le vrai logiciel. Le zip reste hors git.

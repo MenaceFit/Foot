@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Style iPhone</title>
+<style>
+@font-face{font-family:FredokaOne-Regular;src:url(polices/FredokaOne-Regular.ttf)}
+@font-face{font-family:Montserrat-ExtraBold;src:url(polices/Montserrat-ExtraBold.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#1e1e1e;color:#e6e6e6;font:13px/1.4 system-ui,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+nav{display:flex;flex-wrap:wrap;gap:2px;padding:6px 6px 0;background:#151515;position:sticky;top:0;z-index:2}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#a9a9a9;padding:7px 8px;font:600 13px inherit;cursor:pointer}
+nav button.on{color:#fff;border-color:#3f7bff}
+body.solo nav{display:none}
+main{padding:10px;display:flex;flex-wrap:wrap;gap:12px}
+#left{flex:0 0 150px;margin:0 auto;align-self:flex-start;position:sticky;top:46px}
+canvas{width:150px;display:block;border-radius:10px;background:#000}
+section{flex:1 1 210px;min-width:0;display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px;margin:0 0 10px}
+.grid button,.b{min-height:34px;padding:5px 8px;border-radius:6px;border:1px solid #444;background:#2b2b2b;color:#eee;font:13px inherit;cursor:pointer;text-align:left}
+.grid button.on{background:#2360fb;border-color:#6d9bff;color:#fff}
+.grid button:hover,.b:hover{border-color:#888}
+.go{width:100%;min-height:42px;border:0;border-radius:7px;background:#a4f53c;color:#0a1440;font:700 14px inherit;cursor:pointer;margin:4px 0 8px}
+.go:disabled{opacity:.5}
+:focus-visible{outline:2px solid #ffb81f;outline-offset:1px}
+label{display:flex;align-items:center;gap:7px;margin:7px 0}
+input[type=text],textarea{width:100%;background:#111;border:1px solid #555;border-radius:6px;color:#fff;padding:8px;font:14px inherit;-webkit-user-select:text;user-select:text}
+textarea{height:80px;resize:vertical}input[type=range]{flex:1;min-width:60px}input[type=file]{max-width:100%;color:#bbb}
+h3{font-size:13px;margin:8px 0 5px;color:#bdbdbd;font-weight:600}p{margin:0 0 8px;color:#adadad}
+#msg{position:sticky;bottom:0;background:#111;border-top:1px solid #333;padding:8px 10px;min-height:36px;color:#fff}
+#msg.bad{background:#7a1717}
+</style></head><body>
+<nav id="nav"></nav>
+<main><div id="left"><canvas id="view" width="300" height="533"></canvas></div>
+<section id="s_transitions"><h3>De la référence</h3><div class="grid" id="tr1"></div><h3>En plus</h3><div class="grid" id="tr2"></div>
+<button class="go" data-do="transition">Poser sur la coupe</button><p>Sélectionne un ou plusieurs clips : la transition se pose au début de chacun. Sans sélection, elle va sur la coupe la plus proche de la tête de lecture.</p></section>
+<section id="s_mouvements"><div class="grid" id="mv"></div><button class="go" data-do="move">Animer les clips sélectionnés</button><button class="b" data-do="clear">Enlever l'animation</button><p>Zoom sec et secousse partent de la tête de lecture.</p></section>
+<section id="s_effets"><h3>Par-dessus la vidéo</h3><div class="grid" id="ov"></div><h3>Sur l'image</h3><div class="grid" id="sh"></div><button class="go" data-do="effect">Poser à la tête de lecture</button><p>Pour déplacer un cercle, une flèche ou une croix : clic dessus, puis Position dans Options d'effet.</p></section>
+<section id="s_textes"><input type="text" id="word" maxlength="18" value="NUMÉRO 1" aria-label="Mot en 3D"><h3>Couleur</h3><div class="grid" id="pal"></div>
+<label><input type="checkbox" id="top" checked>En haut (sinon au milieu)</label><label>Durée <input type="range" id="wdur" min="1" max="4" step="0.5" value="2"><output id="wdurv"></output></label><button class="go" data-do="word">Poser le mot 3D</button></section>
+<section id="s_personnage"><label>Photo de profil</label><input type="file" id="photo" accept="image/*"><button class="b" id="reset">Remettre le gant</button>
+<label>Zoom photo <input type="range" id="zoom" min="1" max="2.5" step="0.05" value="1"></label><label><input type="checkbox" id="red">Halo rouge (mauvaise nouvelle)</label><label>Durée <input type="range" id="gdur" min="0.5" max="5" step="0.5" value="2"><output id="gdurv"></output></label>
+<button class="go" data-do="guy">Poser le personnage</button>
+<h3>Scène complète</h3><p>Fond, personnage et mot 3D de l'onglet Textes, avec le cover du bas et les sons, en un clic.</p><button class="go" data-do="scene">Poser la scène</button></section>
+<section id="s_soustitres"><p>Un mot à la fois, blanc, contour noir. Dans Premiere : Texte, Transcrire, Créer des sous-titres, puis exporte en fichier SRT.</p><h3>Fichier SRT</h3><input type="file" id="srt" accept=".srt"><h3>Ou colle ton texte</h3><textarea id="txt" aria-label="Texte des sous-titres"></textarea><p>Le texte collé est réparti sur la durée du clip vidéo sélectionné : moins précis que le SRT.</p>
+<label>Hauteur <input type="range" id="suby" min="0.3" max="0.85" step="0.01" value="0.58"></label><label><input type="checkbox" id="lower" checked>Tout en minuscules</label><label><input type="checkbox" id="spop" checked>Petit zoom à chaque mot</label><button class="go" data-do="subs">Créer les sous-titres</button></section>
+<section id="s_fonds"><div class="grid" id="bg"></div><label>Durée <input type="range" id="bdur" min="1" max="10" step="0.5" value="3"><output id="bdurv"></output></label><button class="go" data-do="bg">Poser le fond</button></section>
+<section id="s_sons"><p>Un clic pose le son à la tête de lecture.</p><div class="grid" id="so"></div></section>
+</main>
+<label style="padding:0 10px" id="autoson"><input type="checkbox" id="snd" checked>Ajouter le son automatiquement</label>
+<div id="msg" role="status">Prêt.</div>
+<script src="lib/t3d.js"></script><script src="lib/presets.js"></script><script src="draw.js"></script><script src="panel.js"></script>
+</body></html>
