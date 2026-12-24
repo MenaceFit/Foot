@@ -1,5 +1,6 @@
 // Premiere side (ExtendScript, ES3). Called by panel.js through SIP.run(name, args).
 var SIP = {};
+SIP.version = "3.1.0";
 SIP.base = {};          // nodeId -> static motion values before we animated the clip
 SIP.TPS = 254016000000; // ticks per second
 
@@ -399,7 +400,7 @@ SIP.fn = {
         }
         return false;
     },
-    goto: function (a) { SIP.seq().setPlayerPosition(String(Math.round(a.sec * SIP.TPS))); return true; },
+    head: function (a) { SIP.seq().setPlayerPosition(String(Math.round(a.sec * SIP.TPS))); return true; },
     // shots to dress: clips of the lowest filled video track
     shots: function () {
         var s = SIP.seq(), i, j, out = [], c, p;
@@ -431,7 +432,8 @@ SIP.fn = {
             }
             if (row.length && !first) { first = row; }
         }
-        var r = pick.length ? pick : loud.length ? loud : first;
+        var r = first;
+        if (pick.length) { r = pick; } else if (loud.length) { r = loud; }
         if (!r) { throw new Error("Aucune voix trouvée : mets ta voix sur une piste audio, ou sélectionne-la."); }
         for (i = 0; i < r.length; i++) { if (!r[i].path) { throw new Error("Cette voix est dans une séquence imbriquée : exporte-la en WAV et pose ce fichier."); } }
         return r;

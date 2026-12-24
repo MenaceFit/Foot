@@ -33,15 +33,16 @@ details{margin:6px 0;border:1px solid #3a3a3a;border-radius:7px;padding:6px 9px}
 .sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:32px;height:32px;border-radius:7px;border:2px solid #555;cursor:pointer}.sw button.on{border-color:#6d9bff;box-shadow:0 0 0 2px #2360fb}
 #lines{max-height:230px;overflow:auto}#lines div{display:flex;gap:4px;margin:3px 0}#lines button{flex:0 0 48px;padding:2px;min-height:30px}#lines input{padding:5px 7px}
 #view.aim{cursor:crosshair}#report{list-style:none;margin:0 0 10px;padding:0;-webkit-user-select:text;user-select:text}#report li{padding:5px 0 5px 24px;border-bottom:1px solid #333;position:relative}#report li:before{content:'✓';position:absolute;left:4px;color:#a4f53c;font-weight:700}#report li.no:before{content:'!';color:#ffb81f}section input[type=text]{margin-bottom:5px}
+#target{color:#a4f53c;margin-bottom:4px}
 #stop{float:right;background:#7a1717;border:0;color:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;display:none}
 #bar{position:sticky;bottom:0;background:#111;border-top:1px solid #333;padding:8px 10px;min-height:36px;color:#fff}#msg.bad{color:#ff9d9d}
 </style></head><body>
 <nav id="nav"></nav>
 <main><div id="left"><canvas id="view" width="300" height="533"></canvas></div>
 <section id="s_transitions"><h3>De la référence</h3><div class="grid" id="tr1"></div><h3>En plus</h3><div class="grid" id="tr2"></div>
-<button class="go" data-do="transition">Poser sur la coupe</button><p>Sélectionne un ou plusieurs clips : la transition se pose au début de chacun. Sans sélection, elle va sur la coupe la plus proche de la tête de lecture.</p></section>
+<button class="go" data-do="transition">Poser sur la coupe</button><p>Clique sur une vidéo ou une image dans la timeline : la transition se pose à son début, à la coupe avec le clip d'avant. Tu peux en sélectionner plusieurs (Maj + clic).</p></section>
 <section id="s_mouvements"><div class="grid" id="mv"></div><button class="go" data-do="move">Animer les clips sélectionnés</button><button class="b" data-do="clear">Enlever l'animation</button><p>Zoom sec et secousse partent de la tête de lecture.</p></section>
-<section id="s_effets"><h3>Par-dessus la vidéo</h3><div class="grid" id="ov"></div><div id="aimbox"><button class="b" data-do="see">Voir mon image</button><p>Puis clique dans l'aperçu, à l'endroit à montrer.</p><label>Taille <input type="range" id="e_size" min="0.4" max="1.8" step="0.1" value="1"></label></div><h3>Sur l'image</h3><div class="grid" id="sh"></div><button class="go" data-do="effect">Poser à la tête de lecture</button></section>
+<section id="s_effets"><h3>Par-dessus la vidéo</h3><div class="grid" id="ov"></div><div id="aimbox"><button class="b" data-do="see">Voir mon image</button><p>Puis clique dans l'aperçu, à l'endroit à montrer.</p><label>Taille <input type="range" id="e_size" min="0.4" max="1.8" step="0.1" value="1"></label></div><h3>Sur l'image</h3><div class="grid" id="sh"></div><button class="go" data-do="effect">Poser l'effet</button><p>Clique sur la vidéo ou l'image dans la timeline, puis ici. L'effet démarre à la tête de lecture si elle est dans ce clip, sinon au début du clip.</p></section>
 <section id="s_textes"><input type="text" id="word" maxlength="18" value="NUMÉRO 1" aria-label="Mot en 3D"><h3>Couleur</h3><div class="grid" id="pal"></div>
 <label><input type="checkbox" id="top" checked>En haut (sinon au milieu)</label><label>Durée <input type="range" id="wdur" min="1" max="4" step="0.5" value="2"><output id="wdurv"></output></label><button class="go" data-do="word">Poser le mot 3D</button></section>
 <section id="s_personnage"><label>Photo de profil</label><input type="file" id="photo" accept="image/*"><button class="b" id="reset">Remettre le gant</button>
@@ -83,6 +84,6 @@ Troisième</textarea><label>Déjà révélés <input type="range" id="f_shown" m
 <section id="s_sons"><p>Un clic pose le son à la tête de lecture.</p><div class="grid" id="so"></div></section>
 </main>
 <label style="padding:0 10px" id="autoson"><input type="checkbox" id="snd" checked>Ajouter le son automatiquement</label>
-<div id="bar"><button id="stop">Arrêter</button><div id="msg" role="status">Prêt.</div></div>
+<div id="bar"><div id="target"></div><button id="stop">Arrêter</button><div id="msg" role="status">Prêt.</div></div>
 <script src="lib/t3d.js"></script><script src="lib/presets.js"></script><script src="text.js"></script><script src="audio.js"></script><script src="draw.js"></script><script src="panel.js"></script>
 </body></html>

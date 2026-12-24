@@ -15,7 +15,8 @@ T = "--target=chrome88"   # oldest Chromium inside the supported Premiere versio
 for src, dst in ((os.path.join(here, "draw.js"), "draw.js"), (os.path.join(here, "panel.js"), "panel.js"), (os.path.join(here, "text.js"), "text.js"), (os.path.join(here, "audio.js"), "audio.js"), (os.path.join(root, "tools", "text3d", "dist", "t3d.js"), "lib/t3d.js")):
     subprocess.run([esb, src, T, "--charset=utf8", "--log-level=warning", "--outfile=" + os.path.join(ext, dst)], check=True)
 shutil.copy(os.path.join(here, "panel.html"), os.path.join(ext, "index.html"))
-shutil.copy(os.path.join(here, "host.jsx"), ext)
+js = open(os.path.join(here, "host.jsx"), encoding="utf-8").read()   # ASCII only: Adobe's engine may read the file in the system code page
+open(os.path.join(ext, "host.jsx"), "w", encoding="ascii", newline="\n").write("".join(ch if ord(ch) < 128 else "\\u%04x" % ord(ch) for ch in js))
 b = io.BytesIO(); Image.open(A("character", "mascot_bust.png")).save(b, "WEBP", quality=93, method=6)
 pre = json.load(open(os.path.join(root, "tools", "text3d", "presets", "keywords_iphone.json"), encoding="utf-8"))
 open(os.path.join(ext, "lib", "presets.js"), "w", encoding="utf-8").write(
@@ -31,8 +32,8 @@ P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"),
      ("personnage", "Style iPhone - Personnage"), ("soustitres", "Style iPhone - Sous-titres"), ("fonds", "Style iPhone - Fonds"), ("sons", "Style iPhone - Sons")]
 params = "".join(f"<Parameter>{p}</Parameter>" for p in ("--enable-nodejs", "--mixed-context", "--allow-file-access", "--allow-file-access-from-files"))
 open(os.path.join(ext, "CSXS", "manifest.xml"), "w", encoding="utf-8").write(f"""<?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.0.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.0.0"/>' for i, _ in P)}</ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.1.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.1.0"/>' for i, _ in P)}</ExtensionList>
 <ExecutionEnvironment><HostList><Host Name="PPRO" Version="[15.4,99.9]"/></HostList><LocaleList><Locale Code="All"/></LocaleList>
 <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList></ExecutionEnvironment>
 <DispatchInfoList>{"".join(f'''
@@ -87,6 +88,7 @@ AVANT DE COMMENCER
 
 UTILISER
 - Transitions : sélectionne un ou plusieurs clips, choisis, Poser. Elles se posent au début de chaque clip.
+- Effets, mots 3D, fiches : clique sur la vidéo ou l'image dans la timeline, puis Poser. La ligne verte Cible, en bas du panneau, dit où ça ira.
 - Si tu déplaces ensuite un clip, supprime la transition et repose-la : c'est une image du montage à ce moment-là.
 - Mouvements : zooms, secousses et entrées, avec de vraies images clés que tu peux modifier.
 - Annuler : Ctrl+Z (Cmd+Z), plusieurs fois, car chaque pose compte pour plusieurs actions.

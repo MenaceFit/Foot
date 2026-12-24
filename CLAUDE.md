@@ -73,4 +73,6 @@
   Version 3 : onglet **Plans** (rushes sélectionnés dans le panneau Projet, coupés sur les phrases de la voix, plein écran, miroir, sans leur son), blancs
   de la voix enlevés avec les mots recalés, **Fiches** (produit, chiffre or, classement à révéler, étiquette IA), cercle et flèche visés en cliquant sur
   l'image, styles de sous-titres du créateur, **Contrôle** (vérification avant export, SRT, « Tester mon Premiere » : demander ce résultat en cas de bug).
-  Testé avec un faux Premiere seulement : noter ici ce que le créateur constate dans le vrai logiciel. Le zip reste hors git.
+  Version 3.1 : les boutons agissent sur le clip sélectionné (ligne « Cible » dans le panneau), le panneau charge lui-même `host.jsx` s'il manque.
+  Constaté dans le vrai Premiere (Windows) : le panneau s'ouvre, mais « EvalScript error » sur tout en v2/v3. Cause probable : `goto` comme nom de fonction, mot
+  réservé pour Adobe, qui rejette alors tout le fichier. Toujours passer `node tools/premiere/check_es3.js host.jsx` (il faut acorn). Le reste n'est testé qu'avec un faux Premiere. Le zip reste hors git.

@@ -19,7 +19,15 @@ const IO = window.IO || (() => { const fs = require('fs'), path = require('path'
   read: async f => new Uint8Array(fs.readFileSync(f)), copy: async (a, b) => fs.writeFileSync(b, fs.readFileSync(a)), dirname: f => path.dirname(f),
   http: (method, url, headers, body) => new Promise((ok, no) => { const q = require('https').request(url, { method, headers: Object.assign({}, headers, body ? { 'Content-Length': body.length } : {}) }, r => { const p = []; r.on('data', d => p.push(d)); r.on('end', () => ok({ status: r.statusCode, body: new Uint8Array(Buffer.concat(p)) })); r.on('error', no); }); q.on('error', () => no(Error('Pas de connexion à ElevenLabs. Vérifie internet.'))); q.setTimeout(300000, () => q.destroy(Error('trop long'))); q.end(body ? Buffer.from(body) : undefined); }) }; })();
 const lit = o => JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4));
-const host = (fn, args) => new Promise((ok, no) => { if (!cep) return no(Error('Ouvre ce panneau dans Premiere Pro.')); cep.evalScript(`SIP.run("${fn}",${lit(args || {})})`, r => { let o; try { o = JSON.parse(r); } catch (e) { return no(Error('Premiere n\'a pas répondu (' + r + ').')); } o.err ? no(Error(o.err)) : ok(o.ok); }); });
+const raw = s => new Promise(ok => cep.evalScript(s, ok)), VERSION = '3.1.0';
+// Premiere sometimes skips the script named in the manifest: load it ourselves, and say what is wrong when it refuses
+let booted = null; const boot = () => booted = booted || (async () => {
+  const has = async () => await raw('typeof SIP=="object"?String(SIP.version):""') == VERSION; if (await has()) return; if (await raw('1+1') != '2') throw Error('Le moteur de script de Premiere ne répond pas. Ferme tout Premiere, rouvre-le, ouvre ton projet, puis réessaie.');
+  const f = IO.root + '/host.jsx', a = await raw(`try{$.evalFile(new File(${lit(f)}));"ok"}catch(e){"ligne "+e.line+" : "+e.message}`); if (await has()) return;
+  let b = ''; try { b = await raw(new TextDecoder().decode(await IO.read(f)) + ';"ok"'); } catch (e) { b = e.message; } if (!await has()) throw Error(`Premiere refuse le script du plugin (${a} / ${b}). Envoie-moi ce message.`);
+})().catch(e => { booted = null; throw e; });
+const host = async (fn, args) => { if (!cep) throw Error('Ouvre ce panneau dans Premiere Pro.'); await boot(); return call(fn, args); };
+const call = (fn, args) => new Promise((ok, no) => { cep.evalScript(`SIP.run("${fn}",${lit(args || {})})`, r => { let o; try { o = JSON.parse(r); } catch (e) { return no(Error('Premiere n\'a pas répondu (' + r + ').')); } o.err ? no(Error(o.err)) : ok(o.ok); }); });
 const halt = () => { if (stop) throw Error('Arrêté. Ce qui est déjà posé reste sur la timeline.'); };
 const wait = ms => new Promise(r => setTimeout(r, ms)), say = (m, bad) => { $('msg').textContent = m; $('msg').className = bad ? 'bad' : ''; };
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/€/g, 'e').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x';
@@ -86,7 +94,7 @@ function needWords(I) { if (!doc.words.length || doc.seq != I.seq) throw Error('
 const style = () => Object.assign({}, Draw.STYLES[pick.st], EDIT[pick.st]);
 function lines() {      // editable phrases
   const el = $('lines'); el.textContent = ''; $('count').textContent = doc.words.length ? `${doc.words.length} mots prêts.` : 'Aucun mot pour l\'instant.';
-  for (const g of Txt.chunks(doc.words, 'p')) { const d = document.createElement('div'), b = document.createElement('button'), i = document.createElement('input'); let own = g.words; b.className = 'b'; b.textContent = `${Math.floor(g.s / 60)}:${('0' + Math.floor(g.s % 60)).slice(-2)}`; b.title = 'Aller à ce moment'; b.onclick = () => host('goto', { sec: g.s }).catch(e => say(e.message, true)); i.type = 'text'; i.value = g.text; i.setAttribute('aria-label', 'Phrase');
+  for (const g of Txt.chunks(doc.words, 'p')) { const d = document.createElement('div'), b = document.createElement('button'), i = document.createElement('input'); let own = g.words; b.className = 'b'; b.textContent = `${Math.floor(g.s / 60)}:${('0' + Math.floor(g.s % 60)).slice(-2)}`; b.title = 'Aller à ce moment'; b.onclick = () => host('head', { sec: g.s }).catch(e => say(e.message, true)); i.type = 'text'; i.value = g.text; i.setAttribute('aria-label', 'Phrase');
     i.onchange = () => { const at = own.length ? doc.words.indexOf(own[0]) : doc.words.findIndex(w => w.s >= g.s), t = Txt.tokens(i.value), nw = own.length ? Txt.align(own, t) : Txt.spread(t, g.s, g.e); doc.words.splice(at < 0 ? doc.words.length : at, own.length, ...nw); own = nw; $('count').textContent = `${doc.words.length} mots prêts.`; save(); }; d.append(b, i); el.append(d); }
 }
 async function subtitles(I) {
@@ -125,10 +133,10 @@ async function plans(I) {
   let note = ''; if ($('p_mir').checked) { say('Miroir…'); try { await host('mirror', { ids: (await host('shots')).map(c => c.id) }); } catch (e) { note += ' ' + e.message; } }
   if (P.again) note += ' Tes rushes sont courts : certains moments reviennent.'; if (miss) note += ` Taille inconnue pour ${many(miss, 'plan')} : règle leur échelle à la main.`; if (!W.length) note += ' Transcris ta voix d\'abord pour des coupes calées sur les phrases.'; return `${many(L.length, 'plan')} posé${L.length > 1 ? 's' : ''} sur V1.` + note;
 }
-const targets = async I => { const L = I.sel.length ? I.sel : await host('shots'); if (!L.length) throw Error('Aucun plan sur la timeline.'); return L.map(c => c.id); };
+const targets = async I => { const L = shots(I).length ? shots(I) : await host('shots'); if (!L.length) throw Error('Aucun plan sur la timeline.'); return L.map(c => c.id); };
 async function card(I) {
   const k = pick.fi, [, y, son, fn] = Draw.CARD[k], Z = size(I), D = +$('fdur').value, d = cardData(true), f = `${await folder(I, 'images')}/fiche_${k}_${stamp()}.png`; await IO.write(f, await bytes(fn(d, Z.W, Z.H)));
-  await host('place', { path: f, name: 'fiche_' + k, sec: I.now, dur: D, track: await host('slot', { start: I.now, end: I.now + D }), zoom: Z.zoom, pos: [.5, y], keys: k == 'etiquette' ? null : k == 'stat' ? Draw.ANIM.pop[1]() : Draw.RISE }); await sound(I, son, I.now); return 'Fiche posée.';
+  await host('place', { path: f, name: 'fiche_' + k, sec: I.now, dur: D, track: await host('slot', { track: I.track, start: I.now, end: I.now + D }), zoom: Z.zoom, pos: [.5, y], keys: k == 'etiquette' ? null : k == 'stat' ? Draw.ANIM.pop[1]() : Draw.RISE }); await sound(I, son, I.now); return 'Fiche posée.';
 }
 function cardData(strict) {
   const v = i => $(i).value.trim(), rows = v('f_rows').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5), k = pick.fi, need = { produit: v('f_name'), stat: v('f_value'), top: rows.length, etiquette: v('f_tag') }[k]; if (strict && !need) throw Error('Remplis la fiche d\'abord.');
@@ -147,6 +155,7 @@ async function check(I) {
 }
 async function diag() {        // must answer even when things are broken
   const L = [], t = async (n, f) => { try { const r = await f(); L.push([r !== false, n + (typeof r == 'string' && r ? ' : ' + r : '')]); } catch (e) { L.push([false, n + ' : ' + e.message]); } }; let I;
+  await t('Script du plugin', async () => { await boot(); return 'version ' + VERSION; });
   await t('Séquence', async () => { I = await host('info'); return `${I.w} x ${I.h}, ${I.fps.toFixed(2)} images/s, ${I.project ? 'projet enregistré' : 'projet non enregistré'}`; });
   await t('Premiere', async () => { for (const [n, ok, d] of await host('diag')) L.push([ok, n + (d ? ' : ' + d : '')]); return 'répond'; });
   await t('Polices', async () => Object.keys(Draw.FONTS).every(f => document.fonts.check('20px ' + f))); await t('Moteur', async () => (navigator.userAgent.match(/Chrome\/\d+/) || ['?'])[0]);
@@ -175,22 +184,31 @@ async function auto(I) {
   if (on('a_subs')) { await subtitles(I); done.push('sous-titres'); } return 'Fini : ' + [...new Set(done)].join(', ') + '. ' + note.concat('').join(' ') + 'Regarde ta vidéo en entier avant de l\'exporter.';
 }
 
+// what the buttons act on: the selected clips (at the playhead when it is inside, else at their start), or the playhead
+const shots = I => I.sel.filter(c => !/^(mot_|texte_|trans_|effet_|fiche_|bandeau|perso)/.test(c.name));
+const at = (I, c) => I.now >= c.start - .001 && I.now < c.end - .001 ? I.now : c.start, sec = x => x.toFixed(1).replace('.', ',') + ' s', short = n => '« ' + (n.length > 26 ? n.slice(0, 25) + '…' : n) + ' »';
+const on = (fn, each) => async I => { const T = shots(I); if (!T.length) return fn(I); const L = each ? T : T.slice(0, 1); let m; for (const c of L) { halt(); m = await fn(Object.assign({}, I, { now: at(I, c), track: c.track })); } return L.length > 1 ? `Posé sur ${L.length} clips.` : m.replace(/\.$/, ` sur ${short(L[0].name)}, à ${sec(at(I, L[0]))}.`); };
+let looking = false; async function look() {      // refresh the target line, when the mouse comes back to the panel
+  const el = $('target'), t = tab, place = /effets|textes|personnage|bandeau|fiches|fonds/.test(t); el.style.display = place || /transitions|mouvements/.test(t) ? '' : 'none'; if (!cep || busy || looking || el.style.display) return; looking = true;
+  try { const I = await host('info'), T = shots(I), n = T.length > 1 ? `${T.length} clips sélectionnés` : T.length ? short(T[0].name) : ''; el.textContent = 'Cible : ' + (t == 'transitions' ? (n ? `le début de ${n}` : 'la coupe la plus proche de la tête de lecture') : t == 'mouvements' ? n || 'aucune. Clique sur un clip dans la timeline' : n ? (T.length > 1 && t != 'effets' ? short(T[0].name) : n) + (T.length > 1 && t == 'effets' ? '' : `, à ${sec(at(I, T[0]))}`) : `la vidéo à la tête de lecture (${sec(I.now)})`); } catch (e) { el.textContent = 'Cible : ' + e.message; } finally { looking = false; }
+}
+
 const DO = {
-  async transition(I) { const cuts = I.sel.filter(s => s.start > .001); if (I.sel.length && !cuts.length) throw Error('Ce clip est au tout début : il n\'y a pas de coupe avant lui.'); const L = cuts.length ? cuts : [await host('cut', { now: I.now })]; for (const c of L) await transitionAt(I, pick.tr, c); return L.length > 1 ? L.length + ' transitions posées.' : 'Transition posée.'; },
+  async transition(I) { const sel = shots(I), cuts = sel.filter(s => s.start > .001); if (sel.length && !cuts.length) throw Error('Ce clip est au tout début : il n\'y a pas de coupe avant lui.'); const L = cuts.length ? cuts : [await host('cut', { now: I.now })]; for (const c of L) await transitionAt(I, pick.tr, c); return L.length > 1 ? L.length + ' transitions posées.' : 'Transition posée.'; },
   async move(I) { if (!I.sel.length) throw Error('Sélectionne au moins un clip.'); const [, son, fn] = Draw.MOVE[pick.mv]; for (const s of I.sel) { const rel = I.now - s.start, D = s.end - s.start; if (/^sec/.test(pick.mv) && (rel < 0 || rel >= D)) throw Error('Place la tête de lecture dans le clip sélectionné.'); await host('anim', { id: s.id, keys: fn(D, I.w / I.h, rel) }); await sound(I, son, pick.mv == 'sortie' ? s.end - .2 : /^sec/.test(pick.mv) ? I.now : s.start); } return 'Animation posée.'; },
   async clear(I) { if (!I.sel.length) throw Error('Sélectionne au moins un clip.'); for (const s of I.sel) await host('clear', { id: s.id }); return 'Animation enlevée.'; },
   async effect(I) {
     const [k, id] = pick.ef.split(':');
-    if (k == 'ov') { const [, D, son, fn] = Draw.OV[id], f = await host('slot', { start: I.now, end: I.now + D }); await sequence(I, 'effet_' + id, I.now, D, f, (x, i, n, Z) => Draw.aim(x, id, i / Z.fps, Z.W, Z.H, D, AT.x, AT.y, +$('e_size').value)); await sound(I, son, I.now); return 'Effet posé.'; }
-    const [, D, son, fn] = Draw.SHOT[id], f = await host('slot', { start: I.now, end: I.now + D }); let a; if (f < 1) throw Error('Place la tête de lecture sur une image.');
+    if (k == 'ov') { const [, D, son, fn] = Draw.OV[id], f = await host('slot', { track: I.track, start: I.now, end: I.now + D }); await sequence(I, 'effet_' + id, I.now, D, f, (x, i, n, Z) => Draw.aim(x, id, i / Z.fps, Z.W, Z.H, D, AT.x, AT.y, +$('e_size').value)); await sound(I, son, I.now); return 'Effet posé.'; }
+    const [, D, son, fn] = Draw.SHOT[id], f = await host('slot', { track: I.track, start: I.now, end: I.now + D }); let a; if (f < 1) throw Error('Place la tête de lecture sur une image.');
     try { a = await shot(I.now, f, await folder(I, 'captures'), stamp()); } finally { await host('unshoot'); }
     await sequence(I, 'effet_' + id, I.now, D, f, (x, i, n, Z) => fn(x, a, (i + 1) / (n + 1), Z.W, Z.H, 1 / (n + 1))); await sound(I, son, I.now); return 'Effet posé.'; },
-  async word(I) { const w = await getWord(), D = +$('wdur').value, f = await host('slot', { start: I.now, end: I.now + D }); await placeWord(I, w, I.now, D, f, $('top').checked); await sound(I, 'sparkle', I.now); return 'Mot 3D posé.'; },
-  async guy(I) { const D = +$('gdur').value, f = await host('slot', { start: I.now, end: I.now + D }); await placeGuy(I, I.now, D, f); await sound(I, 'pop', I.now); return 'Personnage posé.'; },
-  async bg(I) { const D = +$('bdur').value, f = await host('slot', { start: I.now, end: I.now + D }); await placeBg(I, I.now, D, f); return 'Fond posé.'; },
+  async word(I) { const w = await getWord(), D = +$('wdur').value, f = await host('slot', { track: I.track, start: I.now, end: I.now + D }); await placeWord(I, w, I.now, D, f, $('top').checked); await sound(I, 'sparkle', I.now); return 'Mot 3D posé.'; },
+  async guy(I) { const D = +$('gdur').value, f = await host('slot', { track: I.track, start: I.now, end: I.now + D }); await placeGuy(I, I.now, D, f); await sound(I, 'pop', I.now); return 'Personnage posé.'; },
+  async bg(I) { const D = +$('bdur').value, f = await host('slot', { track: I.track, start: I.now, end: I.now + D }); await placeBg(I, I.now, D, f); return 'Fond posé.'; },
   async scene(I) {
     const D = Math.max(1.5, +$('gdur').value), n = I.now, w = await getWord(), at = async tr => host('slot', { track: tr, start: n, end: n + D });
-    const b = await placeBg(I, n, D, await at(await host('base', { sec: n }))), g = await placeGuy(I, n, D, await at(b.track)); await placeWord(I, w, n + .55, D - .55, await at(g.track), true);
+    const b = await placeBg(I, n, D, await at(I.track === undefined ? await host('base', { sec: n }) : I.track)), g = await placeGuy(I, n, D, await at(b.track)); await placeWord(I, w, n + .55, D - .55, await at(g.track), true);
     if (n > .001) await transitionAt(I, 'cover_up', { start: n, end: n + D, track: b.track }); await sound(I, 'sparkle', n + .55); return 'Scène posée.'; },
   tight, plans, card, check, diag,
   async mirror(I) { const r = await host('mirror', { ids: await targets(I) }); return r.done ? `${many(r.done, 'plan')} en miroir.` : 'Ces plans sont déjà en miroir.'; },
@@ -200,15 +218,16 @@ const DO = {
   subs: subtitles, listen, loud, voices, speak, auto,
   async fromtext(I) { const file = $('srt').files[0], t = $('txt').value.trim(); let w; if (t) { if (!I.sel.length) throw Error('Sélectionne le clip sur lequel répartir le texte.'); w = Txt.spread(Txt.tokens(t), Math.min(...I.sel.map(s => s.start)), Math.max(...I.sel.map(s => s.end))); } else { if (!file) throw Error('Choisis un fichier SRT ou colle ton texte.'); w = Txt.parseSrt(await file.text()); } if (!w.length) throw Error('Aucun mot trouvé.'); setWords(I, w); return `${w.length} mots prêts.`; },
   async fix(I) { needWords(I); const t = Txt.tokens($('script').value); if (!t.length) throw Error('Colle ton script d\'abord.'); const b = new Set(doc.words.map(w => Txt.bare(w.w))), same = t.filter(x => b.has(Txt.bare(x))).length / t.length; if (same < .4) throw Error('Ce script ne ressemble pas à la voix transcrite. Vérifie que c\'est le bon.'); setWords(I, Txt.align(doc.words, t)); return 'Orthographe corrigée avec ton script.'; },
-  async band(I) { const L = [$('b1').value.trim(), $('b2').value.trim()].filter(Boolean); if (!L.length) throw Error('Écris ton bandeau d\'abord.'); const Z = size(I), D = +$('bandur').value, f = `${await folder(I, 'images')}/bandeau_${stamp()}.png`; await IO.write(f, await bytes(Draw.banner(L, pick.bn, Z.W, Z.H))); await host('place', { path: f, name: 'bandeau', sec: I.now, dur: D, track: await host('slot', { start: I.now, end: I.now + D }), zoom: Z.zoom, pos: [.5, .115], keys: [{ p: 'scale', pts: [[0, .9], [.06, 1.04], [.12, 1]] }] }); return 'Bandeau posé.'; },
+  async band(I) { const L = [$('b1').value.trim(), $('b2').value.trim()].filter(Boolean); if (!L.length) throw Error('Écris ton bandeau d\'abord.'); const Z = size(I), D = +$('bandur').value, f = `${await folder(I, 'images')}/bandeau_${stamp()}.png`; await IO.write(f, await bytes(Draw.banner(L, pick.bn, Z.W, Z.H))); await host('place', { path: f, name: 'bandeau', sec: I.now, dur: D, track: await host('slot', { track: I.track, start: I.now, end: I.now + D }), zoom: Z.zoom, pos: [.5, .115], keys: [{ p: 'scale', pts: [[0, .9], [.06, 1.04], [.12, 1]] }] }); return 'Bandeau posé.'; },
 };
-async function run(fn) { if (busy) return; busy = true; stop = false; $('stop').style.display = 'block'; document.querySelectorAll('.go').forEach(b => b.disabled = true); say('En cours…'); try { say(await fn(fn == diag ? null : await host('info'))); } catch (e) { say(e.message || String(e), true); } finally { busy = false; $('stop').style.display = 'none'; document.querySelectorAll('.go').forEach(b => b.disabled = false); } }
+for (const k of ['effect', 'word', 'guy', 'bg', 'scene', 'band', 'card']) DO[k] = on(DO[k], k == 'effect');
+async function run(fn) { if (busy) return; busy = true; stop = false; $('stop').style.display = 'block'; document.querySelectorAll('.go').forEach(b => b.disabled = true); say('En cours…'); try { say(await fn(fn == diag ? null : await host('info'))); } catch (e) { say(e.message || String(e), true); } finally { busy = false; $('stop').style.display = 'none'; document.querySelectorAll('.go').forEach(b => b.disabled = false); look(); } }
 
 // ---- interface
 function grid(el, list, key, pre = '') { for (const [id, name] of list) { const b = document.createElement('button'); b.textContent = name; b.dataset.k = key; b.dataset.id = pre + id; b.onclick = () => { pick[key] = pre + id; mark(); if (key == 'st') form(); save(); }; $(el).append(b); } }
 function mine() { document.querySelectorAll('#st [data-my]').forEach(b => b.remove()); for (const [i, v] of Object.entries(MINE)) { Draw.STYLES[i] = v; grid('st', [[i, v.nom]], 'st'); $('st').lastChild.dataset.my = 1; } if (!Draw.STYLES[pick.st]) pick.st = 'iphone'; }
 function mark() { document.querySelectorAll('[data-f]').forEach(d => d.style.display = d.dataset.f == pick.fi ? '' : 'none'); const aimed = Draw.AIM.has(pick.ef.slice(3)); $('aimbox').style.display = aimed ? '' : 'none'; $('view').classList.toggle('aim', aimed && tab == 'effets'); document.querySelectorAll('.grid button[data-k]').forEach(b => b.classList.toggle('on', pick[b.dataset.k] == b.dataset.id)); t0 = performance.now(); if (body) refresh(); }
-function show(id) { tab = id; mark(); TABS.forEach(([i]) => $('s_' + i).classList.toggle('on', i == id)); [...$('nav').children].forEach(b => b.classList.toggle('on', b.dataset.t == id)); $('autoson').style.display = /sons|fonds|soustitres|voix|bandeau|plans|controle/.test(id) ? 'none' : ''; t0 = performance.now(); }
+function show(id) { tab = id; mark(); TABS.forEach(([i]) => $('s_' + i).classList.toggle('on', i == id)); [...$('nav').children].forEach(b => b.classList.toggle('on', b.dataset.t == id)); $('autoson').style.display = /sons|fonds|soustitres|voix|bandeau|plans|controle/.test(id) ? 'none' : ''; t0 = performance.now(); look(); }
 let gen = 0; async function refresh() { const n = ++gen; guy = Draw.mascot(body, photo, +$('zoom').value, $('red').checked); const t = $('word').value.trim(), w = t ? await Draw.word(t, pick.pal) : null; if (n == gen) bigWord = w; }
 const IDS = ['p_len', 'p_how', 'p_mir', 'keep', 'e_size', 'fdur', 'f_name', 'f_price', 'f_rank', 'f_value', 'f_label', 'f_title', 'f_rows', 'f_shown', 'f_tag', 'a_tight', 'a_plans', 'a_mir', 'key', 'shift', 'script', 'tts', 'b1', 'b2', 'bandur', 'a_loud', 'a_zoom', 'a_word', 'a_tr', 'a_each', 'a_subs', 'word', 'top', 'wdur', 'gdur', 'bdur', 'zoom', 'red', 'snd'];
 function save() { try { localStorage.sip = JSON.stringify({ pick, mine: MINE, edit: EDIT, doc, voices: [...$('voices').options].map(o => [o.value, o.textContent]), voice: $('voices').value, v: IDS.map(i => [i, $(i).type == 'checkbox' ? $(i).checked : $(i).value]), photo: photo && photo.src }); } catch (e) {} }
@@ -240,6 +259,7 @@ $('mydel').onclick = () => { const i = pick.st; if (!MINE[i]) return say('Choisi
 $('view').onclick = e => { if (tab != 'effets' || !Draw.AIM.has(pick.ef.slice(3))) return; const b = $('view').getBoundingClientRect(); AT.x = (e.clientX - b.left) / b.width; AT.y = (e.clientY - b.top) / b.height; t0 = performance.now() - 300; };
 $('copy').onclick = () => { const t = [...$('report').children].map(l => (l.className ? '! ' : 'OK ') + l.textContent).join('\n'); if (!t) return say('Lance d\'abord le test.', true); const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); say(ok ? 'Copié.' : 'Sélectionne le texte et copie-le.', !ok); };
 $('f_img').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { prod = await Draw.img(URL.createObjectURL(f)); } catch (x) { say('Cette image ne s\'ouvre pas. Essaie en JPG ou PNG.', true); } };
+document.documentElement.addEventListener('mouseenter', look); window.addEventListener('focus', look);
 $('stop').onclick = () => { stop = true; say('J\'arrête…'); };
 $('srt').onchange = () => { $('txt').value = ''; if ($('srt').files[0]) run(DO.fromtext); }; $('voices').onchange = save;
 grid('fi', Object.entries(Draw.CARD).map(([i, v]) => [i, v[0]]), 'fi'); grid('tr1', ['cover_up', 'cover_left', 'cover_right', 'zoom_in', 'pixel'].map(i => [i, Draw.TR[i][0]]), 'tr'); grid('tr2', Object.keys(Draw.TR).slice(5).map(i => [i, Draw.TR[i][0]]), 'tr');
