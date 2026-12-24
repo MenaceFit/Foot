@@ -68,4 +68,6 @@
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
   (`draw.js`), posés sur la timeline par `host.jsx` (ES3, noms internes et non affichés, pour marcher en français). `python3 tools/premiere/build.py SORTIE`.
+  Version 2 : sous-titres en un clic (`text.js` : transcription ElevenLabs avec la clé du créateur, correction par le script, 10 styles dont ceux des
+  chaînes, « Poser » remplace les anciens), voix forte (`audio.js`), bandeau, voix depuis le script et **Montage auto** (relançable sans doublons).
   Testé avec un faux Premiere seulement : noter ici ce que le créateur constate dans le vrai logiciel. Le zip reste hors git.

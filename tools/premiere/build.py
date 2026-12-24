@@ -12,7 +12,7 @@ for d in ("CSXS", "lib", "polices", "sons", "fonds"):
 A = lambda *p: os.path.join(root, "assets", *p)
 esb = os.path.join(root, "tools", "text3d", "node_modules", ".bin", "esbuild")
 T = "--target=chrome88"   # oldest Chromium inside the supported Premiere versions
-for src, dst in ((os.path.join(here, "draw.js"), "draw.js"), (os.path.join(here, "panel.js"), "panel.js"), (os.path.join(root, "tools", "text3d", "dist", "t3d.js"), "lib/t3d.js")):
+for src, dst in ((os.path.join(here, "draw.js"), "draw.js"), (os.path.join(here, "panel.js"), "panel.js"), (os.path.join(here, "text.js"), "text.js"), (os.path.join(here, "audio.js"), "audio.js"), (os.path.join(root, "tools", "text3d", "dist", "t3d.js"), "lib/t3d.js")):
     subprocess.run([esb, src, T, "--charset=utf8", "--log-level=warning", "--outfile=" + os.path.join(ext, dst)], check=True)
 shutil.copy(os.path.join(here, "panel.html"), os.path.join(ext, "index.html"))
 shutil.copy(os.path.join(here, "host.jsx"), ext)
@@ -20,19 +20,19 @@ b = io.BytesIO(); Image.open(A("character", "mascot_bust.png")).save(b, "WEBP", 
 pre = json.load(open(os.path.join(root, "tools", "text3d", "presets", "keywords_iphone.json"), encoding="utf-8"))
 open(os.path.join(ext, "lib", "presets.js"), "w", encoding="utf-8").write(
     "const PRESETS=" + json.dumps(pre, ensure_ascii=False) + ";\nconst BODY='data:image/webp;base64," + base64.b64encode(b.getvalue()).decode() + "';\n")
-for f in ("FredokaOne-Regular.ttf", "Montserrat-ExtraBold.ttf"):
+for f in ("FredokaOne-Regular.ttf", "Montserrat-ExtraBold.ttf", "Montserrat-Black.ttf", "Anton-Regular.ttf", "Fredoka-SemiBold.ttf"):
     shutil.copy(A("fonts", f), os.path.join(ext, "polices"))
 for f in ("bg_bleu.mp4", "bg_vert.mp4"):
     shutil.copy(A("backgrounds", f), os.path.join(ext, "fonds"))
 DB = dict(whoosh=-10, pop=-8, ding=-9, cash=-8, sparkle=-10, impact=-8, glitch=-12, riser=-12, click=-24)   # levels of the reference mix
 for n, db in DB.items():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", A("sfx", n + ".wav"), "-t", "1.4", "-af", f"volume={db}dB", "-ar", "48000", "-ac", "2", os.path.join(ext, "sons", n + ".wav")], check=True)
-P = [("studio", "Style iPhone (tout)"), ("transitions", "Style iPhone - Transitions"), ("mouvements", "Style iPhone - Mouvements"), ("effets", "Style iPhone - Effets"), ("textes", "Style iPhone - Textes 3D"),
+P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"), ("voix", "Style iPhone - Voix"), ("bandeau", "Style iPhone - Bandeau"), ("transitions", "Style iPhone - Transitions"), ("mouvements", "Style iPhone - Mouvements"), ("effets", "Style iPhone - Effets"), ("textes", "Style iPhone - Textes 3D"),
      ("personnage", "Style iPhone - Personnage"), ("soustitres", "Style iPhone - Sous-titres"), ("fonds", "Style iPhone - Fonds"), ("sons", "Style iPhone - Sons")]
 params = "".join(f"<Parameter>{p}</Parameter>" for p in ("--enable-nodejs", "--mixed-context", "--allow-file-access", "--allow-file-access-from-files"))
 open(os.path.join(ext, "CSXS", "manifest.xml"), "w", encoding="utf-8").write(f"""<?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="1.0.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="1.0.0"/>' for i, _ in P)}</ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="2.0.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="2.0.0"/>' for i, _ in P)}</ExtensionList>
 <ExecutionEnvironment><HostList><Host Name="PPRO" Version="[15.4,99.9]"/></HostList><LocaleList><Locale Code="All"/></LocaleList>
 <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList></ExecutionEnvironment>
 <DispatchInfoList>{"".join(f'''
@@ -70,6 +70,13 @@ INSTALLER
 
 L'installation active le mode développeur des panneaux Adobe : ces plugins ne sont pas signés par Adobe.
 Ce mode autorise aussi les autres panneaux non signés : n'installe que ceux en qui tu as confiance.
+
+LE PLUS RAPIDE
+1. Coupe tes plans et pose ta voix.
+2. Onglet Voix : colle ta clé ElevenLabs (une seule fois).
+3. Onglet Sous-titres : choisis ton style.
+4. Onglet Montage auto : Monter ma vidéo.
+La transcription envoie ta voix à ElevenLabs et consomme des crédits. Chaque fichier n'est transcrit qu'une fois.
 
 AVANT DE COMMENCER
 - Enregistre ton projet : les images créées vont dans un dossier Style iPhone à côté. Ne le supprime pas.

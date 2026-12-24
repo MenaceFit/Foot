@@ -140,7 +140,7 @@ SIP.fn = {
             }
         }
         return { w: s.frameSizeHorizontal, h: s.frameSizeVertical, fps: SIP.TPS / Number(s.timebase), now: s.getPlayerPosition().seconds,
-            sel: sel, project: String(app.project.path || ""), docs: Folder.myDocuments.fsName };
+            seq: String(s.sequenceID || s.name), sel: sel, project: String(app.project.path || ""), docs: Folder.myDocuments.fsName };
     },
     // the cut nearest to the playhead on the lowest track that has one
     cut: function (a) {
@@ -235,6 +235,89 @@ SIP.fn = {
         for (i = 0; i < got.length; i++) { SIP.words[String(got[i].name).replace(/\.png$/i, "")] = got[i]; }
         return got.length;
     },
+    // take away the captions we laid before (this sequence only)
+    clearWords: function () {
+        var s = SIP.seq(), n = 0, i, j;
+        for (i = 0; i < s.videoTracks.numTracks; i++) {
+            for (j = s.videoTracks[i].clips.numItems - 1; j >= 0; j--) {
+                if (String(s.videoTracks[i].clips[j].name).indexOf("mot_") === 0) { s.videoTracks[i].clips[j].remove(false, false); n++; }
+            }
+        }
+        return n;
+    },
+    // is one of our clips (name prefix) already there?
+    has: function (a) {
+        var s = SIP.seq(), i, j, c;
+        for (i = 0; i < s.videoTracks.numTracks; i++) {
+            for (j = 0; j < s.videoTracks[i].clips.numItems; j++) {
+                c = s.videoTracks[i].clips[j];
+                if (String(c.name).indexOf(a.prefix) === 0 && c.start.seconds < a.end - 0.001 && c.end.seconds > a.start + 0.001) { return true; }
+            }
+        }
+        return false;
+    },
+    goto: function (a) { SIP.seq().setPlayerPosition(String(Math.round(a.sec * SIP.TPS))); return true; },
+    // shots to dress: clips of the lowest filled video track
+    shots: function () {
+        var s = SIP.seq(), i, j, out = [], c, p;
+        for (i = 0; i < s.videoTracks.numTracks && !out.length; i++) {
+            for (j = 0; j < s.videoTracks[i].clips.numItems; j++) {
+                c = s.videoTracks[i].clips[j]; p = SIP.prop(c, "scale");
+                out.push({ id: c.nodeId, start: c.start.seconds, end: c.end.seconds, track: i, moving: p.isTimeVarying() });
+            }
+        }
+        out.sort(function (a, b) { return a.start - b.start; });
+        return out;
+    },
+    // the voice: selected audio clips, else our loud voice, else the first audio track that is not effects
+    voice: function () {
+        var s = SIP.seq(), pick = [], loud = [], first = null, i, j;
+        for (i = 0; i < s.audioTracks.numTracks; i++) {
+            var row = [];
+            for (j = 0; j < s.audioTracks[i].clips.numItems; j++) {
+                var c = s.audioTracks[i].clips[j], nm = String(c.name), path = "", sp = 1;
+                if (nm.indexOf("son_") === 0 || c.disabled) { continue; }
+                try { path = c.projectItem.getMediaPath(); } catch (e) { path = ""; }
+                try { sp = c.getSpeed() || 1; } catch (e2) { sp = 1; }
+                var o = { id: c.nodeId, name: nm, path: String(path), start: c.start.seconds, end: c.end.seconds, in0: c.inPoint.seconds, speed: sp, track: i };
+                row.push(o);
+                if (c.isSelected()) { pick.push(o); }
+                if (nm.indexOf("voix_") === 0) { loud.push(o); }
+            }
+            if (row.length && !first) { first = row; }
+        }
+        var r = pick.length ? pick : loud.length ? loud : first;
+        if (!r) { throw new Error("Aucune voix trouvée : mets ta voix sur une piste audio, ou sélectionne-la."); }
+        for (i = 0; i < r.length; i++) { if (!r[i].path) { throw new Error("Cette voix est dans une séquence imbriquée : exporte-la en WAV et pose ce fichier."); } }
+        return r;
+    },
+    // lay audio pieces cut like the original ones, then switch the originals off. a: {path, name, parts:[{sec, in0, dur, off}]}
+    audio: function (a) {
+        var s = SIP.seq(), it = SIP.importAll([new File(a.path).fsName], false)[0], lo = 1e9, hi = 0, tr = -1, i, j, k;
+        it.name = a.name;
+        for (i = 0; i < a.parts.length; i++) { lo = Math.min(lo, a.parts[i].sec); hi = Math.max(hi, a.parts[i].sec + a.parts[i].dur); }
+        for (i = 0; i < s.audioTracks.numTracks; i++) { if (!s.audioTracks[i].isLocked() && !SIP.over(s.audioTracks[i], lo, hi)) { tr = i; break; } }
+        if (tr < 0) {
+            tr = s.audioTracks.numTracks;
+            app.enableQE();
+            qe.project.getActiveSequence().addTracks(0, 0, 1, 1, tr);
+            if (s.audioTracks.numTracks <= tr) { throw new Error("Il manque une piste audio libre : ajoute une piste."); }
+        }
+        for (i = 0; i < a.parts.length; i++) {
+            var p = a.parts[i];
+            it.setInPoint(p.in0, 4); it.setOutPoint(p.in0 + p.dur, 4);
+            s.audioTracks[tr].overwriteClip(it, p.sec);
+            var c = SIP.clipAt(s.audioTracks[tr], p.sec);
+            if (!c || Math.abs(c.inPoint.seconds - p.in0) > 0.05) { throw new Error("Premiere n'a pas découpé la voix comme prévu. Annule avec Ctrl+Z."); }
+            SIP.trim(c, p.sec + p.dur);
+        }
+        for (i = 0; i < a.parts.length; i++) {
+            for (j = 0; a.parts[i].off && j < s.audioTracks.numTracks; j++) {
+                for (k = 0; k < s.audioTracks[j].clips.numItems; k++) { if (s.audioTracks[j].clips[k].nodeId === a.parts[i].off) { s.audioTracks[j].clips[k].disabled = true; } }
+            }
+        }
+        return tr;
+    },
     words: function (a) {
         var s = SIP.seq(), t = s.videoTracks[a.track], i;
         for (i = 0; i < a.items.length; i++) {
@@ -245,7 +328,8 @@ SIP.fn = {
             if (!c) { throw new Error("Un sous-titre n'est pas arrivé sur la piste."); }
             SIP.trim(c, w.end);
             if (a.zoom && Math.abs(a.zoom - 1) > 0.001) { SIP.prop(c, "scale").setValue(100 * a.zoom, false); }
-            if (a.pop) { SIP.animate(c, [{ p: "scale", pts: [[0, 0.72], [0.0334, 0.9], [0.1, 1]] }]); }
+            SIP.prop(c, "pos").setValue([0.5, a.y], false);
+            if (a.keys) { SIP.animate(c, a.keys); }
         }
         return a.items.length;
     }

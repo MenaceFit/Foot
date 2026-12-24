@@ -3,10 +3,14 @@
 <style>
 @font-face{font-family:FredokaOne-Regular;src:url(polices/FredokaOne-Regular.ttf)}
 @font-face{font-family:Montserrat-ExtraBold;src:url(polices/Montserrat-ExtraBold.ttf)}
+@font-face{font-family:Montserrat-Black;src:url(polices/Montserrat-Black.ttf)}
+@font-face{font-family:Anton-Regular;src:url(polices/Anton-Regular.ttf)}
+@font-face{font-family:Fredoka-SemiBold;src:url(polices/Fredoka-SemiBold.ttf)}
+
 *{box-sizing:border-box}
 body{margin:0;background:#1e1e1e;color:#e6e6e6;font:13px/1.4 system-ui,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
 nav{display:flex;flex-wrap:wrap;gap:2px;padding:6px 6px 0;background:#151515;position:sticky;top:0;z-index:2}
-nav button{background:none;border:0;border-bottom:3px solid transparent;color:#a9a9a9;padding:7px 8px;font:600 13px inherit;cursor:pointer}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#a9a9a9;padding:5px 7px;font:600 13px inherit;cursor:pointer}
 nav button.on{color:#fff;border-color:#3f7bff}
 body.solo nav{display:none}
 main{padding:10px;display:flex;flex-wrap:wrap;gap:12px}
@@ -24,8 +28,12 @@ label{display:flex;align-items:center;gap:7px;margin:7px 0}
 input[type=text],textarea{width:100%;background:#111;border:1px solid #555;border-radius:6px;color:#fff;padding:8px;font:14px inherit;-webkit-user-select:text;user-select:text}
 textarea{height:80px;resize:vertical}input[type=range]{flex:1;min-width:60px}input[type=file]{max-width:100%;color:#bbb}
 h3{font-size:13px;margin:8px 0 5px;color:#bdbdbd;font-weight:600}p{margin:0 0 8px;color:#adadad}
-#msg{position:sticky;bottom:0;background:#111;border-top:1px solid #333;padding:8px 10px;min-height:36px;color:#fff}
-#msg.bad{background:#7a1717}
+select{flex:1;min-width:0;background:#111;color:#fff;border:1px solid #555;border-radius:6px;padding:7px;font:13px inherit}input[type=password]{width:100%;background:#111;border:1px solid #555;border-radius:6px;color:#fff;padding:8px}
+details{margin:6px 0;border:1px solid #3a3a3a;border-radius:7px;padding:6px 9px}summary{cursor:pointer;font-weight:600;padding:3px 0}
+.sw{display:flex;flex-wrap:wrap;gap:6px}.sw button{width:32px;height:32px;border-radius:7px;border:2px solid #555;cursor:pointer}.sw button.on{border-color:#6d9bff;box-shadow:0 0 0 2px #2360fb}
+#lines{max-height:230px;overflow:auto}#lines div{display:flex;gap:4px;margin:3px 0}#lines button{flex:0 0 48px;padding:2px;min-height:30px}#lines input{padding:5px 7px}
+#stop{float:right;background:#7a1717;border:0;color:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;display:none}
+#bar{position:sticky;bottom:0;background:#111;border-top:1px solid #333;padding:8px 10px;min-height:36px;color:#fff}#msg.bad{color:#ff9d9d}
 </style></head><body>
 <nav id="nav"></nav>
 <main><div id="left"><canvas id="view" width="300" height="533"></canvas></div>
@@ -39,12 +47,26 @@ h3{font-size:13px;margin:8px 0 5px;color:#bdbdbd;font-weight:600}p{margin:0 0 8p
 <label>Zoom photo <input type="range" id="zoom" min="1" max="2.5" step="0.05" value="1"></label><label><input type="checkbox" id="red">Halo rouge (mauvaise nouvelle)</label><label>Durée <input type="range" id="gdur" min="0.5" max="5" step="0.5" value="2"><output id="gdurv"></output></label>
 <button class="go" data-do="guy">Poser le personnage</button>
 <h3>Scène complète</h3><p>Fond, personnage et mot 3D de l'onglet Textes, avec le cover du bas et les sons, en un clic.</p><button class="go" data-do="scene">Poser la scène</button></section>
-<section id="s_soustitres"><p>Un mot à la fois, blanc, contour noir. Dans Premiere : Texte, Transcrire, Créer des sous-titres, puis exporte en fichier SRT.</p><h3>Fichier SRT</h3><input type="file" id="srt" accept=".srt"><h3>Ou colle ton texte</h3><textarea id="txt" aria-label="Texte des sous-titres"></textarea><p>Le texte collé est réparti sur la durée du clip vidéo sélectionné : moins précis que le SRT.</p>
-<label>Hauteur <input type="range" id="suby" min="0.3" max="0.85" step="0.01" value="0.58"></label><label><input type="checkbox" id="lower" checked>Tout en minuscules</label><label><input type="checkbox" id="spop" checked>Petit zoom à chaque mot</label><button class="go" data-do="subs">Créer les sous-titres</button></section>
+<section id="s_soustitres"><h3>1. Les mots</h3><button class="go" data-do="listen">Transcrire ma voix</button><p>Prend la voix sélectionnée, ou la première piste audio. Il faut ta clé ElevenLabs (onglet Voix).</p>
+<details><summary>Sans clé : fichier SRT ou texte</summary><h3>Fichier SRT</h3><input type="file" id="srt" accept=".srt"><h3>Ou texte, réparti sur le clip sélectionné</h3><textarea id="txt" aria-label="Texte des sous-titres"></textarea><button class="b" data-do="fromtext">Utiliser ce texte</button></details>
+<details id="fixbox"><summary>Corriger les fautes</summary><p>Colle ton script : les mots mal entendus prennent la bonne orthographe, sans toucher au calage.</p><textarea id="script" aria-label="Script d'origine"></textarea><button class="b" data-do="fix">Corriger avec mon script</button><h3>Ou phrase par phrase</h3><div id="lines"></div></details>
+<h3>2. Le style</h3><div class="grid" id="st"></div>
+<details><summary>Régler le style</summary><label>Police <select id="c_font"></select></label><label>Taille <input type="range" id="c_size" min="36" max="170" step="2"></label><label>Hauteur <input type="range" id="c_y" min="0.12" max="0.9" step="0.01"></label><label>Contour <input type="range" id="c_stroke" min="0" max="20" step="0.5"></label>
+<label>Mots <select id="c_mode"><option value="1">1 à la fois</option><option value="2">1 ou 2</option><option value="3">jusqu'à 3</option><option value="p">phrases courtes</option></select></label><label>Lettres <select id="c_casse"><option value="min">minuscules</option><option value="maj">MAJUSCULES</option><option value="normal">Normales</option></select></label><label>Entrée <select id="c_anim"></select></label>
+<h3>Couleur du texte</h3><div class="sw" id="c_fill"></div><label>Décalage <input type="range" id="shift" min="-0.4" max="0.4" step="0.02" value="0"><output id="shiftv"></output></label><button class="b" id="c_reset">Style d'origine</button></details>
+<h3>3. Sur la timeline</h3><button class="go" data-do="subs">Poser les sous-titres</button><p id="count">Aucun mot pour l'instant.</p><p>Tu changes de style ou de texte ? Clique à nouveau : les anciens sont remplacés.</p></section>
+<section id="s_auto"><p>Coupe ton montage et pose ta voix, puis laisse faire. Si ta voix n'est pas sur la première piste audio, sélectionne-la avant. Rien n'est effacé : tu peux tout déplacer ou supprimer ensuite.</p>
+<label><input type="checkbox" id="a_loud" checked>Voix forte (on l'entend téléphone au minimum)</label><label><input type="checkbox" id="a_zoom" checked>Zoom lent sur chaque plan</label><label><input type="checkbox" id="a_word" checked>Mots 3D sur les prix et les numéros</label>
+<label><input type="checkbox" id="a_tr" checked>Transitions de la référence</label><label>Une coupe sur <input type="range" id="a_each" min="1" max="6" step="1" value="3"><output id="a_eachv"></output></label><label><input type="checkbox" id="a_subs" checked>Sous-titres, avec le style choisi</label>
+<button class="go" data-do="auto">Monter ma vidéo</button></section>
+<section id="s_voix"><h3>Clé ElevenLabs</h3><input type="password" id="key" autocomplete="off" aria-label="Clé ElevenLabs" placeholder="Colle ta clé ici"><p>Elle reste sur cet ordinateur et ne part que chez ElevenLabs. Transcrire et créer une voix consomment tes crédits.</p>
+<h3>Voix forte</h3><button class="go" data-do="loud">Rendre ma voix forte</button><p>Compression, clarté et volume réglés pour un téléphone au minimum. L'ancienne voix est désactivée, pas effacée.</p>
+<h3>Créer la voix depuis le script</h3><textarea id="tts" aria-label="Script à dire"></textarea><label>Voix <select id="voices"></select></label><button class="b" data-do="voices">Charger mes voix</button><button class="go" data-do="speak">Créer la voix et la poser</button></section>
+<section id="s_bandeau"><input type="text" id="b1" maxlength="34" aria-label="Première ligne" value="PERSONNE NE CONNAÎT"><input type="text" id="b2" maxlength="34" aria-label="Deuxième ligne" value="CE MÉTIER 😳" style="margin-top:5px"><p>Emojis : touche Windows + point, ou Ctrl + Cmd + Espace sur Mac.</p><div class="grid" id="bn"></div><label>Durée <input type="range" id="bandur" min="1" max="15" step="0.5" value="4"><output id="bandurv"></output></label><button class="go" data-do="band">Poser le bandeau</button></section>
 <section id="s_fonds"><div class="grid" id="bg"></div><label>Durée <input type="range" id="bdur" min="1" max="10" step="0.5" value="3"><output id="bdurv"></output></label><button class="go" data-do="bg">Poser le fond</button></section>
 <section id="s_sons"><p>Un clic pose le son à la tête de lecture.</p><div class="grid" id="so"></div></section>
 </main>
 <label style="padding:0 10px" id="autoson"><input type="checkbox" id="snd" checked>Ajouter le son automatiquement</label>
-<div id="msg" role="status">Prêt.</div>
-<script src="lib/t3d.js"></script><script src="lib/presets.js"></script><script src="draw.js"></script><script src="panel.js"></script>
+<div id="bar"><button id="stop">Arrêter</button><div id="msg" role="status">Prêt.</div></div>
+<script src="lib/t3d.js"></script><script src="lib/presets.js"></script><script src="text.js"></script><script src="audio.js"></script><script src="draw.js"></script><script src="panel.js"></script>
 </body></html>

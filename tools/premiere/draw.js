@@ -86,12 +86,51 @@ function mascot(body, photo, zoom, red) {
   y.shadowColor = 'transparent'; y.drawImage(b, PAD, PAD); return o;
 }
 const MASCOT_ZOOM = h => .5 * h / 1108;   // source pixels -> half of the frame height
-// ---- one-word subtitle on a full frame
-function subtitle(c, text, W, H, y = .58) {
-  const u = H / 1920; let z = 72 * u; c.font = `${z}px Montserrat-ExtraBold`; z = Math.min(z, z * W * .88 / c.measureText(text).width); c.font = `${z}px Montserrat-ExtraBold`;
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = '#000';
-  c.save(); c.filter = `blur(${8 * u}px)`; c.globalAlpha = .8; c.lineWidth = 20 * u; c.strokeText(text, W / 2, H * y); c.restore();
-  c.lineWidth = 11 * u; c.strokeText(text, W / 2, H * y + 3 * u); c.strokeText(text, W / 2, H * y); c.fillStyle = '#fff'; c.fillText(text, W / 2, H * y);
+// ---- captions. A style: font, size (px at 1920), casse min|maj|normal, fill, stroke/strokeCol, depth (3D), box, glow, grad, key (one coloured word), y, mode, anim
+const FONTS = { 'Montserrat-ExtraBold': 'Montserrat', 'Montserrat-Black': 'Montserrat gras', 'FredokaOne-Regular': 'Fredoka rond', 'Anton-Regular': 'Anton affiche', 'Fredoka-SemiBold': 'Fredoka fin' };
+const STYLES = {
+  iphone: { nom: 'iPhone', font: 'Montserrat-ExtraBold', size: 72, casse: 'min', fill: '#ffffff', stroke: 5.5, strokeCol: '#000000', ombre: 1, y: .58, mode: '1', anim: 'pop' },
+  simple: { nom: 'Blanc simple', font: 'Montserrat-ExtraBold', size: 66, casse: 'maj', fill: '#ffffff', stroke: 0, strokeCol: '#000000', ombre: 1, depth: 5, y: .5, mode: '2', anim: 'aucune' },
+  metiers: { nom: 'Métiers rares', font: 'Montserrat-ExtraBold', size: 84, casse: 'maj', fill: '#ffffff', stroke: 10, strokeCol: '#000000', ombre: 1, key: 1, y: .78, mode: '2', anim: 'pop' },
+  carton: { nom: 'Carton blanc', font: 'Montserrat-ExtraBold', size: 58, casse: 'normal', fill: '#0b0b0b', stroke: 0, strokeCol: '#000000', box: '#ffffff', y: .72, mode: 'p', anim: 'pop' },
+  noir: { nom: 'Carton noir', font: 'Montserrat-ExtraBold', size: 56, casse: 'normal', fill: '#ffffff', stroke: 0, strokeCol: '#000000', box: 'rgba(0,0,0,.72)', y: .72, mode: 'p', anim: 'fondu' },
+  affiche: { nom: 'Affiche', font: 'Anton-Regular', size: 128, casse: 'maj', fill: '#ffffff', stroke: 7, strokeCol: '#000000', ombre: 1, y: .66, mode: '2', anim: 'rebond' },
+  bulle: { nom: 'Rond cartoon', font: 'FredokaOne-Regular', size: 92, casse: 'normal', fill: '#ffffff', stroke: 15, strokeCol: '#17319c', ombre: 1, y: .62, mode: '2', anim: 'rebond' },
+  neon: { nom: 'Néon bleu', font: 'FredokaOne-Regular', size: 86, casse: 'maj', fill: '#f2fbff', stroke: 0, strokeCol: '#000000', glow: '#1f8bff', y: .6, mode: '2', anim: 'pop' },
+  or: { nom: 'Or', font: 'Montserrat-Black', size: 82, casse: 'maj', fill: '#ffffff', grad: ['#fff3b8', '#ffc93c', '#c98200'], stroke: 7, strokeCol: '#2a1700', ombre: 1, y: .62, mode: '2', anim: 'pop' },
+  film: { nom: 'Film discret', font: 'Fredoka-SemiBold', size: 54, casse: 'normal', fill: '#ffffff', stroke: 0, strokeCol: '#000000', ombre: 2, y: .82, mode: 'p', anim: 'fondu' },
+};
+const KEYCOL = ['#ffd400', '#39e75f', '#ff3ea5', '#2fd9ff'];
+const ANIM = {   // [label, keyframes(H)] ; same units as MOVE
+  aucune: ['Aucune', null], pop: ['Pop', () => [{ p: 'scale', pts: [[0, .72], [.0334, .9], [.1, 1]] }]], rebond: ['Rebond', () => [{ p: 'scale', pts: [[0, .6], [.07, 1.12], [.13, .97], [.18, 1]] }]],
+  fondu: ['Fondu', () => [{ p: 'opacity', pts: [[0, 0], [.12, 1]] }]], monte: ['Montée', () => [{ p: 'opacity', pts: [[0, 0], [.1, 1]] }, { p: 'pos', pts: [[0, [0, .018]], [.05, [0, .005]], [.12, [0, 0]]] }]],
+};
+const casse = (t, c) => c == 'maj' ? t.toUpperCase() : c == 'min' ? t.toLowerCase() : t;
+const round = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+// one caption on its own small canvas, centred on the place it must take. n = its number (colour of the strong word)
+function caption(text, S, W, H, n = 0) {
+  const u = H / 1920, ws = text.split(' '), k = S.key ? Txt.keyWord(ws) : -1, m = tmp('m', 8, 8), max = W * .88 - (S.box ? 70 * u : 0); let z = S.size * u, lines = [ws.map((_, i) => i)]; const T = ws.map(w => casse(w, S.casse));
+  const setF = () => { m.font = `${z}px ${S.font}`; }, wd = l => m.measureText(l.map(i => T[i]).join(' ')).width; setF();
+  if (wd(lines[0]) > max && ws.length > 2) { let best = null; for (let i = 1; i < ws.length; i++) { const a = lines[0].slice(0, i), b = lines[0].slice(i), q = Math.max(wd(a), wd(b)); if (!best || q < best.q) best = { q, l: [a, b] }; } lines = best.l; }
+  const big = Math.max(...lines.map(wd)); if (big > max) { z *= max / big; setF(); }
+  const sp = m.measureText(' ').width, lh = z * 1.16, tw = Math.max(...lines.map(wd)), P = Math.ceil((S.glow ? 90 : S.box ? 60 : 44) * u + S.stroke * u * 2), cw = Math.ceil(tw + 2 * P), ch = Math.ceil(lh * lines.length + 2 * P), o = mk(cw, ch), c = o.getContext('2d');
+  c.font = `${z}px ${S.font}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const pos = []; lines.forEach((l, li) => { let x = (cw - wd(l)) / 2; const y = P + lh * (li + .5) + z * .03; for (const i of l) { pos.push([T[i], x, y, i]); x += m.measureText(T[i]).width + sp; } });
+  const all = f => pos.forEach(p => f(p[0], p[1], p[2], p[3]));
+  if (S.box) { c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 14 * u; c.shadowOffsetY = 5 * u; c.fillStyle = S.box; round(c, P - 34 * u, P - 16 * u, tw + 68 * u, lh * lines.length + 32 * u, 26 * u); c.fill(); c.restore(); }
+  if (S.ombre) { c.save(); c.shadowColor = `rgba(0,0,0,${S.ombre > 1 ? .95 : .6})`; c.shadowBlur = (S.ombre > 1 ? 16 : 14) * u; c.shadowOffsetX = 3 * u; c.shadowOffsetY = 6 * u; c.lineWidth = Math.max(3 * u, S.stroke * 2 * u); c.strokeStyle = S.strokeCol; for (let i = 0; i < S.ombre; i++) { if (S.stroke) all((t, x, y) => c.strokeText(t, x, y)); else all((t, x, y) => c.fillText(t, x, y)); } c.restore(); }
+  if (S.glow) { c.save(); c.shadowColor = S.glow; for (const b of [60, 30, 12]) { c.shadowBlur = b * u; c.fillStyle = S.glow; all((t, x, y) => c.fillText(t, x, y)); } c.restore(); }
+  if (S.depth) { const D = S.depth; c.lineWidth = 4 * u; c.strokeStyle = 'rgb(24,25,29)'; for (let d = 0; d <= D; d++) all((t, x, y) => c.strokeText(t, x + d * .6 * u, y + d * u)); for (let d = D; d > 0; d--) { const g = 118 - 11 * d; c.fillStyle = `rgb(${g},${g + 1},${g + 5})`; all((t, x, y) => c.fillText(t, x + d * .6 * u, y + d * u)); } }
+  if (S.stroke) { c.lineWidth = S.stroke * 2 * u; c.strokeStyle = S.strokeCol; all((t, x, y) => c.strokeText(t, x, y)); }
+  all((t, x, y, i) => { if (S.grad) { const g = c.createLinearGradient(0, y - z * .42, 0, y + z * .42); S.grad.forEach((q, j) => g.addColorStop(j / (S.grad.length - 1), q)); c.fillStyle = g; } else c.fillStyle = S.fill; if (i == k) c.fillStyle = KEYCOL[n % 4]; c.fillText(t, x, y); }); return o;
+}
+// ---- hook banner: rounded box, one or two lines, the emojis of the computer
+const BAN = { blanc: ['#ffffff', '#000000'], noir: ['#101010', '#ffffff'], rouge: ['#e8161e', '#ffffff'], jaune: ['#ffd400', '#000000'] };
+function banner(lines, col, W, H) {
+  const u = H / 1920, m = tmp('m', 8, 8), F = '"Montserrat-ExtraBold","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; let z = 64 * u; m.font = `${z}px ${F}`; const w0 = Math.max(...lines.map(l => m.measureText(l).width)); if (w0 > W * .86) { z *= W * .86 / w0; m.font = `${z}px ${F}`; }
+  const tw = Math.max(...lines.map(l => m.measureText(l).width)), lh = z * 1.22, P = 26 * u, o = mk(Math.ceil(tw + 60 * u + 2 * P), Math.ceil(lh * lines.length + 32 * u + 2 * P)), c = o.getContext('2d');
+  c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 13 * u; c.shadowOffsetY = 4 * u; c.fillStyle = BAN[col][0]; round(c, P, P, tw + 60 * u, lh * lines.length + 32 * u, 26 * u); c.fill(); c.restore();
+  c.font = `${z}px ${F}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = BAN[col][1]; lines.forEach((l, i) => c.fillText(l, o.width / 2, P + 16 * u + lh * (i + .5) + z * .03)); return o;
 }
 // ---- keyframes for the selected clip: (duration, W/H) -> [{p, pts}] ; scale and opacity are factors, position in frame fractions
 const each = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [t, f(t, i / n)]; });
@@ -110,5 +149,5 @@ const MOVE = {
   balance: ['Balancement', null, D => [{ p: 'rot', pts: each(0, D, Math.max(4, Math.round(D * 6)), t => 2.5 * Math.sin(t * 4)) }]],
   sortie: ['Sortie pop', 'pop', D => { const q = Math.min(.2, D / 2); return [{ p: 'scale', pts: [[0, 1], ...each(D - q, D - .001, 5, (t, k) => 1 - .98 * k ** 3)] }]; }],
 };
-return { mk, img, clamp, out3, TR, SHOT, OV, MOVE, grow, word, drawWord, mascot, MASCOT_ZOOM, subtitle };
+return { mk, img, clamp, out3, TR, SHOT, OV, MOVE, grow, word, drawWord, mascot, MASCOT_ZOOM, STYLES, FONTS, ANIM, BAN, caption, banner };
 })();
