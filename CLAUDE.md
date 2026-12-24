@@ -84,4 +84,7 @@
   tout le clip, début, fin, caché puis révélé, coup rapide, passage. Un effet déjà présent est réglé, pas doublé ; un script ne peut pas le supprimer, seulement le mettre à zéro.
   Retour du créateur : en 3.3, impossible d'adapter la puissance du flou et des pixels (cause supposée : le curseur ne touchait pas un effet déjà posé). Version 3.4 : le curseur Force modifie l'effet
   déjà posé sans toucher à ses temps (`SIP.fn.power`), et onglet **Miroir** (sélection ou toute la vidéo ; deux retournements s'annulent pour remettre à l'endroit).
+  Version 3.5 : le créateur est sur **Premiere 26 ou plus** (déduit de « Invalid parameter » dans son vrai Premiere, pas encore confirmé), où « Flou gaussien » et « Mosaïque » sont de nouveaux
+  effets aux réglages différents ; les anciens s'appellent « (hérité) » / « (Legacy) » et ce sont eux qu'on pose (`SIP.FX`, `SIP.classic`). Le panneau s'ouvre et ses boutons répondent chez lui.
+  « Tester mon Premiere » liste les effets et réglages du clip sélectionné. Faux Premiere 26 pour les tests : `v26()` dans `mock.js`.
 - Scripts parfums : ton oral et simple, comme un pote qui parle. Pas une vanne par phrase, pas de listes d'ingrédients trop longues, pas de tournures écrites.

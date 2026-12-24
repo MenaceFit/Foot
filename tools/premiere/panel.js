@@ -24,7 +24,7 @@ const IO = window.IO || (() => { const fs = require('fs'), path = require('path'
   read: async f => new Uint8Array(fs.readFileSync(f)), copy: async (a, b) => fs.writeFileSync(b, fs.readFileSync(a)), dirname: f => path.dirname(f),
   http: (method, url, headers, body) => new Promise((ok, no) => { const q = require('https').request(url, { method, headers: Object.assign({}, headers, body ? { 'Content-Length': body.length } : {}) }, r => { const p = []; r.on('data', d => p.push(d)); r.on('end', () => ok({ status: r.statusCode, body: new Uint8Array(Buffer.concat(p)) })); r.on('error', no); }); q.on('error', () => no(Error('Pas de connexion à ElevenLabs. Vérifie internet.'))); q.setTimeout(300000, () => q.destroy(Error('trop long'))); q.end(body ? Buffer.from(body) : undefined); }) }; })();
 const lit = o => JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4));
-const raw = s => new Promise(ok => cep.evalScript(s, ok)), VERSION = '3.4.0';
+const raw = s => new Promise(ok => cep.evalScript(s, ok)), VERSION = '3.5.0';
 // Premiere sometimes skips the script named in the manifest: load it ourselves, and say what is wrong when it refuses
 let booted = null; const boot = () => booted = booted || (async () => {
   const has = async () => await raw('typeof SIP=="object"?String(SIP.version):""') == VERSION; if (await has()) return; if (await raw('1+1') != '2') throw Error('Le moteur de script de Premiere ne répond pas. Ferme tout Premiere, rouvre-le, ouvre ton projet, puis réessaie.');
@@ -210,6 +210,7 @@ async function auto(I) {
 }
 
 // what the buttons act on: the selected clips (at the playhead when it is inside, else at their start), or the playhead
+const stuck = n => n ? ` Il reste un ancien effet bloqué : clique sur ta vidéo, ouvre « Options d'effet », clique sur « ${n} » (celui sans « hérité ») et appuie sur Suppr. À faire une seule fois.` : '';
 const shots = I => I.sel.filter(c => !/^(mot_|texte_|trans_|effet_|fiche_|bandeau|perso)/.test(c.name));
 const at = (I, c) => I.now >= c.start - .001 && I.now < c.end - .001 ? I.now : c.start, sec = x => x.toFixed(1).replace('.', ',') + ' s', short = n => '« ' + (n.length > 26 ? n.slice(0, 25) + '…' : n) + ' »';
 const on = (fn, each) => async I => { const T = shots(I); if (!T.length) return fn(I); const L = each ? T : T.slice(0, 1); let m; for (const c of L) { halt(); m = await fn(Object.assign({}, I, { now: at(I, c), track: c.track })); } return L.length > 1 ? `Posé sur ${L.length} clips.` : m.replace(/\.$/, ` sur ${short(L[0].name)}, à ${sec(at(I, L[0]))}.`); };
@@ -227,12 +228,12 @@ const DO = {
   unflip: I => DO.flip(I, true), flipAll: I => DO.flip(I, false, true), unflipAll: I => DO.flip(I, true, true),
   async power(I) {
     let L = I.sel, n = 0; if (!L.length) L = (await host('shots')).filter(c => I.now >= c.start - .001 && I.now < c.end - .001); const s = +$('fl_power').value, w = pick.fk == 'blur' ? 'Flou' : 'Pixels';
-    for (const c of L) if (await host('power', { id: c.id, kind: pick.fk, v: Draw.amount(pick.fk, 1, s) }) != null) n++; return n ? `${w} réglé${w == 'Flou' ? '' : 's'} à ${Math.round(s * 100)} % sur ${many(n, 'clip')}.` : `Pas encore de ${w.toLowerCase()} sur ce clip : clique sur « Poser sur ma vidéo ».`; },
+    for (const c of L) if (await host('power', { id: c.id, kind: pick.fk, v: Draw.amount(pick.fk, 1, s) }) != null) n++; return n ? `${w} réglé${w == 'Flou' ? '' : 's'} à ${Math.round(s * 100)} % sur ${many(n, 'clip')}.` : `Clique d'abord sur « Poser sur ma vidéo » pour ce clip.`; },
   async veil(I) {
-    const V = Draw.VEIL[pick.fv], T = +$('fl_len').value; let L = I.sel, n = 0; if (!L.length) L = (await host('shots')).filter(c => I.now >= c.start - .001 && I.now < c.end - .001); if (!L.length) throw Error('Clique sur ta vidéo dans la timeline, ou place la tête de lecture dessus.');
-    for (const c of L) { const D = c.end - c.start, r = I.now - c.start; if (V[1] && (r >= D || r < 0) && !(pick.fv == 'passage' && r < 0)) continue; const pts = Draw.veil(pick.fk, pick.fv, +$('fl_power').value, D, r, Math.min(T, D)); if (!pts) continue; await host('filter', { id: c.id, track: c.track, kind: pick.fk, pts }); n++; }
-    if (!n) throw Error('Place la tête de lecture dans le clip sélectionné.'); if (pick.fv == 'coup') await sound(I, pick.fk == 'blur' ? 'whoosh' : 'bascule', I.now); if (pick.fv == 'revele') await sound(I, 'pop', I.now); return `${pick.fk == 'blur' ? 'Flou' : 'Pixels'} sur ${many(n, 'clip')}.`; },
-  async unveil(I) { let L = I.sel, n = 0; if (!L.length) L = (await host('shots')).filter(c => I.now >= c.start - .001 && I.now < c.end - .001); for (const c of L) n += await host('unfilter', { id: c.id }); if (!n) throw Error('Pas de flou ni de pixels sur ce clip.'); return 'Image nette. L\'effet reste dans la liste, réglé à zéro.'; },
+    let left = ''; const V = Draw.VEIL[pick.fv], T = +$('fl_len').value; let L = I.sel, n = 0; if (!L.length) L = (await host('shots')).filter(c => I.now >= c.start - .001 && I.now < c.end - .001); if (!L.length) throw Error('Clique sur ta vidéo dans la timeline, ou place la tête de lecture dessus.');
+    for (const c of L) { const D = c.end - c.start, r = I.now - c.start; if (V[1] && (r >= D || r < 0) && !(pick.fv == 'passage' && r < 0)) continue; const pts = Draw.veil(pick.fk, pick.fv, +$('fl_power').value, D, r, Math.min(T, D)); if (!pts) continue; left = await host('filter', { id: c.id, track: c.track, kind: pick.fk, pts }) || left; n++; }
+    if (!n) throw Error('Place la tête de lecture dans le clip sélectionné.'); if (pick.fv == 'coup') await sound(I, pick.fk == 'blur' ? 'whoosh' : 'bascule', I.now); if (pick.fv == 'revele') await sound(I, 'pop', I.now); return `${pick.fk == 'blur' ? 'Flou' : 'Pixels'} sur ${many(n, 'clip')}.` + stuck(left); },
+  async unveil(I) { let L = I.sel, n = 0, left = ''; if (!L.length) L = (await host('shots')).filter(c => I.now >= c.start - .001 && I.now < c.end - .001); for (const c of L) { const r = await host('unfilter', { id: c.id }); n += r.n; left = r.left || left; } if (left) return stuck(left).trim(); if (!n) throw Error('Pas de flou ni de pixels sur ce clip.'); return 'Image nette. L\'effet reste dans la liste, réglé à zéro.'; },
   async clear(I) { if (!I.sel.length) throw Error('Sélectionne au moins un clip.'); for (const s of I.sel) await host('clear', { id: s.id }); return 'Animation enlevée.'; },
   async effect(I) {
     const [k, id] = pick.ef.split(':');

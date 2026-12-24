@@ -40,8 +40,8 @@ P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"),
      ("personnage", "Style iPhone - Personnage"), ("soustitres", "Style iPhone - Sous-titres"), ("fonds", "Style iPhone - Fonds"), ("sons", "Style iPhone - SFX")]
 params = "".join(f"<Parameter>{p}</Parameter>" for p in ("--enable-nodejs", "--mixed-context", "--allow-file-access", "--allow-file-access-from-files"))
 open(os.path.join(ext, "CSXS", "manifest.xml"), "w", encoding="utf-8").write(f"""<?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.4.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.4.0"/>' for i, _ in P)}</ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.5.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.5.0"/>' for i, _ in P)}</ExtensionList>
 <ExecutionEnvironment><HostList><Host Name="PPRO" Version="[15.4,99.9]"/></HostList><LocaleList><Locale Code="All"/></LocaleList>
 <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList></ExecutionEnvironment>
 <DispatchInfoList>{"".join(f'''

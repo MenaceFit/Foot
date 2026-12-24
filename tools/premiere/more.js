@@ -78,7 +78,7 @@ const VEIL = {
   tout: ['Tout le clip', 0, () => [[0, 1]]], debut: ['Devient net au début', 0, (D, r, T) => [[0, 1], [T, 0]]], fin: ['Se cache à la fin', 0, (D, r, T) => [[D - T, 0], [D, 1]]],
   revele: ['Caché, puis révélé', 1, (D, r, T) => [[0, 1], [r, 1], [r + T, 0]]], coup: ['Coup rapide', 1, (D, r, T) => [[r, 0], [r + T * .35, 1], [r + T, 0]]], passage: ['Cacher un passage', 1, (D, r, T) => [[r - .034, 0], [r, 1], [r + T, 1], [r + T + .034, 0]]],
 };
-const amount = (kind, L, s) => kind == 'blur' ? L * .15 * Math.pow(s, 1.6) : L <= 0 ? 4000 : Math.exp(Math.log(900) + (Math.log(240 * Math.pow(.025, s)) - Math.log(900)) * L);   // s = strength 0..1
+const amount = (kind, L, s) => kind == 'blur' ? L * .1 * s * s : L <= 0 ? 4000 : Math.exp(Math.log(900) + (Math.log(240 * Math.pow(.025, s)) - Math.log(900)) * L);   // s = strength 0..1
 // keys kept inside the clip ; the mosaic gets steps in between, its block count is not linear for the eye
 function veil(kind, id, s, D, r, T) {
   const P = VEIL[id][2](D, r, T), f = t => lerp(P, t), ts = [0, ...P.map(p => p[0]).filter(t => t > 0 && t < D), D]; if (ts.every(t => f(t) <= 0)) return null; if (ts.every(t => f(t) == f(0))) return [[0, amount(kind, f(0), s)]];
