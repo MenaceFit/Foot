@@ -53,6 +53,20 @@ function keywords(words, every = 5) {
     if (UNIT[nx]) { out.push({ s: words[i].s, text: n + ' ' + UNIT[nx], pal: 'vert', son: 'cash', p: 2 }); i += k; } else if (NOUN.test(nx) && v > 1) { out.push({ s: words[i].s, text: n + ' ' + nx.toUpperCase(), pal: 'orange', son: 'impact', p: 1 }); i += k; } else i += k - 1; }
   const keep = []; for (const x of out.slice().sort((a, b) => b.p - a.p || a.s - b.s)) if (keep.every(y => Math.abs(y.s - x.s) >= every)) keep.push(x); return keep.sort((a, b) => a.s - b.s);
 }
-return { tokens, align, spread, parseSrt, chunks, clean, keyWord, num, keywords, bare };
+// where to change shot: near every `target` seconds, on the start of a phrase when there is one close by
+function cuts(words, target, from, end) {
+  const C = words.map((w, i) => ({ t: w.s, good: i && (/[.,?!:;…]$/.test(words[i - 1].w) || w.s - words[i - 1].e > .2) })).slice(1), out = [from]; let t = from;
+  while (end - t > target * 1.5) { let b = null; for (const c of C) if (c.t > t + target * .55 && c.t < t + target * 1.5 && end - c.t > target * .5) { const q = Math.abs(c.t - t - target) - (c.good ? target * .45 : 0); if (!b || q < b.q) b = { q, t: c.t }; } t = b ? b.t : t + target; out.push(t); } out.push(end); return out;
+}
+// which rush for each cut. how: 'suite' follows the rushes in order, 'mix' alternates. shift moves the moments picked on a new try.
+function plan(rushes, bounds, how, shift = 0) {
+  const R = rushes.filter(r => r.dur >= .4).map(r => { const m = !r.still && r.dur > 4 ? .3 : 0; return Object.assign({}, r, { a: r.in0 + m, len: r.dur - 2 * m, n: 0 }); }); if (!R.length) return { items: [], again: false };
+  const N = bounds.length - 1, tot = R.reduce((s, r) => s + r.len, 0), order = []; if (how == 'suite') { let i = 0, acc = R[0].len; for (let k = 0; k < N; k++) { while (i < R.length - 1 && (N >= R.length ? (k + .5) / N * tot > acc : k > i)) acc += R[++i].len; order.push(i); } if (N >= R.length) R.forEach((_, i) => { if (!order.includes(i)) { const c = order.map((o, k) => [o, k]).filter(([o]) => order.filter(q => q == o).length > 1); if (c.length) order[c.reduce((p, q) => Math.abs(q[0] - i) < Math.abs(p[0] - i) ? q : p)[1]] = i; } }), order.sort((a, b) => a - b); } else for (let k = 0; k < N; k++) order.push(k % R.length);
+  const uses = R.map((_, i) => order.filter(o => o == i).length), items = []; let again = false;
+  for (let k = 0; k < N; k++) { let t = bounds[k]; const e = bounds[k + 1]; for (let g = 0; e - t > .02 && g < 50; g++) { const r = R[(order[k] + g) % R.length], d = Math.min(e - t, r.still ? 1e9 : r.len), u = Math.max(1, uses[R.indexOf(r)]), room = r.len - d, slot = u > 1 ? room / (u - 1) : 0; if (slot && slot < d - .01) again = true; const off = r.still ? 0 : u > 1 ? Math.min(room, slot * (r.n % u)) + (slot > d ? (slot - d) * ((shift * .37) % 1) * (r.n % u < u - 1 ? 1 : 0) : 0) : room * ((shift * .37) % 1); r.n++; items.push({ id: r.id, still: r.still, in0: r.a + Math.min(room, off), dur: d, sec: t }); t += d; } } return { items, again };
+}
+const hms = t => { const m = Math.round(t * 1000), p = (n, k) => ('00' + n).slice(-k); return `${p(Math.floor(m / 36e5), 2)}:${p(Math.floor(m / 6e4) % 60, 2)}:${p(Math.floor(m / 1000) % 60, 2)},${p(m % 1000, 3)}`; };
+const srt = (words, mode) => '\uFEFF' + chunks(words, mode).map((c, i) => `${i + 1}\r\n${hms(c.s)} --> ${hms(c.e)}\r\n${c.text}\r\n`).join('\r\n');
+return { cuts, plan, srt, tokens, align, spread, parseSrt, chunks, clean, keyWord, num, keywords, bare };
 })();
 if (typeof module === 'object') module.exports = Txt;

@@ -132,6 +132,31 @@ function banner(lines, col, W, H) {
   c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 13 * u; c.shadowOffsetY = 4 * u; c.fillStyle = BAN[col][0]; round(c, P, P, tw + 60 * u, lh * lines.length + 32 * u, 26 * u); c.fill(); c.restore();
   c.font = `${z}px ${F}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = BAN[col][1]; lines.forEach((l, i) => c.fillText(l, o.width / 2, P + 16 * u + lh * (i + .5) + z * .03)); return o;
 }
+// ---- effects with a target: the circle goes round the point, the tip of the arrow touches it
+const AIM = new Set(['cercle', 'fleche', 'croix', 'coche']);
+function aim(c, id, t, W, H, D, x = .5, y = .5, z = 1) { c.save(); if (AIM.has(id)) { c.translate(x * W, y * H); if (id == 'fleche') { c.scale(x < .4 ? -z : z, z); c.translate(-99 * H / 1920, -68 * H / 1920); } else c.scale(z, z); c.translate(-W / 2, -H / 2); } OV[id][3](c, t, W, H, D); c.restore(); }
+// ---- cards. Each returns a canvas to centre at the given height
+const XB = '"Montserrat-ExtraBold","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif', fit = (c, t, max, z, f = XB) => { do c.font = `${z}px ${f}`; while (c.measureText(t).width > max && (z -= 1) > 8); return z; };
+const plate = (w, h, u, r, col) => { const P = 50 * u, o = mk(Math.ceil(w + 2 * P), Math.ceil(h + 2 * P)), c = o.getContext('2d'); c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 34 * u; c.shadowOffsetY = 12 * u; c.fillStyle = col; round(c, P, P, w, h, r * u); c.fill(); c.restore(); c.translate(P, P); c.textAlign = 'center'; c.textBaseline = 'middle'; return [o, c]; };
+const BLUE = '#2360fb', GOLD = ['#fff0a8', '#ffc62e', '#b87700'], gold = (c, y, z) => { const g = c.createLinearGradient(0, y - z * .45, 0, y + z * .45); GOLD.forEach((k, i) => g.addColorStop(i / 2, k)); return g; };
+const CARD = {
+  produit: ['Fiche produit', .43, 'pop', (d, W, H) => {
+    const u = H / 1920, w = 760 * u, ph = d.img ? 620 * u : 0, h = ph + (d.price ? 300 : 180) * u, [o, c] = plate(w, h, u, 46, '#ffffff');
+    if (d.img) { const m = 40 * u, k = Math.min((w - 2 * m) / d.img.width, (ph - m) / d.img.height); c.save(); round(c, m, m, w - 2 * m, ph - m, 26 * u); c.clip(); c.drawImage(d.img, w / 2 - d.img.width * k / 2, m + (ph - m - d.img.height * k) / 2, d.img.width * k, d.img.height * k); c.restore(); }
+    c.fillStyle = '#0b0b0b'; fit(c, d.name, w - 80 * u, 68 * u); c.fillText(d.name, w / 2, ph + 92 * u);
+    if (d.price) { fit(c, d.price, w - 160 * u, 64 * u); const pw = c.measureText(d.price).width + 76 * u; c.fillStyle = '#12b84a'; round(c, w / 2 - pw / 2, ph + 158 * u, pw, 96 * u, 48 * u); c.fill(); c.fillStyle = '#fff'; c.fillText(d.price, w / 2, ph + 208 * u); }
+    if (d.rank) { c.font = `${76 * u}px ${XB}`; c.fillStyle = BLUE; c.beginPath(); c.arc(36 * u, 36 * u, 74 * u, 0, 7); c.fill(); c.lineWidth = 9 * u; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = '#fff'; c.fillText(d.rank, 36 * u, 39 * u); } return o; }],
+  stat: ['Chiffre or', .3, 'ding', (d, W, H) => {
+    const u = H / 1920, m = tmp('m', 8, 8), z = fit(m, d.value, W * .8, 230 * u, '"Montserrat-Black",sans-serif'), vw = m.measureText(d.value).width, l = d.label.toUpperCase(), y = fit(m, l, W * .8, 62 * u), w = Math.max(vw, m.measureText(l).width) + 60 * u, h = z * 1.05 + (l ? y * 1.5 : 0), o = mk(Math.ceil(w + 60 * u), Math.ceil(h + 60 * u)), c = o.getContext('2d');
+    c.translate(o.width / 2, 30 * u); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 20 * u; c.shadowOffsetY = 8 * u; const put = (t, Y, Z, f, fill) => { c.font = `${Z}px ${f}`; c.lineWidth = Math.max(8 * u, Z * .1); c.strokeStyle = '#140d00'; c.strokeText(t, 0, Y); const s = c.shadowColor; c.shadowColor = 'transparent'; c.fillStyle = fill; c.fillText(t, 0, Y); c.shadowColor = s; };
+    put(d.value, z * .54, z, '"Montserrat-Black",sans-serif', gold(c, z * .52, z)); if (l) put(l, z * 1.05 + y * .7, y, XB, '#fff'); return o; }],
+  top: ['Classement', .32, 'pop', (d, W, H) => {
+    const u = H / 1920, n = d.rows.length, w = 820 * u, rh = 122 * u, hd = d.title ? 126 * u : 26 * u, h = hd + n * rh + 18 * u, [o, c] = plate(w, h, u, 40, 'rgba(12,14,24,.93)');
+    if (d.title) { fit(c, d.title, w - 80 * u, 60 * u); c.fillStyle = '#fff'; c.fillText(d.title, w / 2, 70 * u); }
+    d.rows.forEach((t, i) => { const on = i >= n - d.shown, y = hd + rh * (i + .5), now = i == n - d.shown; c.fillStyle = now ? BLUE : 'rgba(255,255,255,.09)'; round(c, 28 * u, y - rh * .44, w - 56 * u, rh * .88, 26 * u); c.fill(); c.font = `${58 * u}px ${XB}`; c.fillStyle = on ? gold(c, y, 58 * u) : '#9aa0b4'; c.fillText(i + 1, 92 * u, y + 3 * u); c.textAlign = 'left'; const s = on ? t : '? ? ?'; fit(c, s, w - 210 * u, 54 * u); c.fillStyle = on ? '#fff' : '#9aa0b4'; c.fillText(s, 158 * u, y + 3 * u); c.textAlign = 'center'; }); return o; }],
+  etiquette: ['Étiquette', .065, '', (d, W, H) => { const u = H / 1920, m = tmp('m', 8, 8), z = fit(m, d.tag, W * .7, 34 * u), w = m.measureText(d.tag).width + 48 * u, h = z * 1.9, [o, c] = plate(w, h, u, 14, 'rgba(0,0,0,.72)'); c.font = `${z}px ${XB}`; c.fillStyle = '#fff'; c.fillText(d.tag, w / 2, h / 2 + z * .04); return o; }],
+};
+const RISE = [{ p: 'pos', pts: [[0, [0, .5]], [.1, [0, .16]], [.2, [0, .03]], [.32, [0, 0]]] }];
 // ---- keyframes for the selected clip: (duration, W/H) -> [{p, pts}] ; scale and opacity are factors, position in frame fractions
 const each = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [t, f(t, i / n)]; });
 const grow = d => each(0, d, 6, (t, k) => .25 + .75 * out3(k));
@@ -149,5 +174,5 @@ const MOVE = {
   balance: ['Balancement', null, D => [{ p: 'rot', pts: each(0, D, Math.max(4, Math.round(D * 6)), t => 2.5 * Math.sin(t * 4)) }]],
   sortie: ['Sortie pop', 'pop', D => { const q = Math.min(.2, D / 2); return [{ p: 'scale', pts: [[0, 1], ...each(D - q, D - .001, 5, (t, k) => 1 - .98 * k ** 3)] }]; }],
 };
-return { mk, img, clamp, out3, TR, SHOT, OV, MOVE, grow, word, drawWord, mascot, MASCOT_ZOOM, STYLES, FONTS, ANIM, BAN, caption, banner };
+return { mk, img, clamp, out3, TR, SHOT, OV, MOVE, grow, word, drawWord, mascot, MASCOT_ZOOM, STYLES, FONTS, ANIM, BAN, caption, banner, aim, AIM, CARD, RISE };
 })();

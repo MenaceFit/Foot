@@ -130,7 +130,150 @@ SIP.animate = function (clip, keys) {
     }
 };
 
+SIP.OURS = /^(mot_|texte_|trans_|effet_|fiche_|bandeau|perso)/;   // things laid over the shots
+// native picture size of a project item, null when Premiere does not say
+SIP.dims = function (it) {
+    try { var m = String(it.getProjectMetadata()).match(/VideoInfo>\s*(\d+)\s*x\s*(\d+)/); return m ? [Number(m[1]), Number(m[2])] : null; } catch (e) { return null; }
+};
+SIP.fill = function (clip, it) {
+    var s = SIP.seq(), d = SIP.dims(it), p = SIP.prop(clip, "scale");
+    if (!d || p.isTimeVarying()) { return false; }
+    p.setValue(100 * Math.max(s.frameSizeHorizontal / d[0], s.frameSizeVertical / d[1]), true);
+    delete SIP.base[clip.nodeId];
+    return true;
+};
+SIP.isFlip = function (n) { return /horizontal/i.test(n) && /flip|retourn|miroir|sym|spiegel|voltea|capovol|invert/i.test(n); };
+SIP.flipped = function (clip) {
+    for (var i = 0; i < clip.components.numItems; i++) { if (SIP.isFlip(clip.components[i].matchName + " " + clip.components[i].displayName)) { return true; } }
+    return false;
+};
+// the Horizontal Flip effect has another name in each language: try them, then search the list
+SIP.flipNames = function () {
+    var out = ["AE.ADBE Horizontal Flip", "Horizontal Flip", "Retournement horizontal", "Miroir horizontal"], l = [], i;
+    try { l = qe.project.getVideoEffectList(); } catch (e) { l = []; }
+    for (i = 0; l && i < l.length; i++) { if (SIP.isFlip(String(l[i]))) { out.unshift(String(l[i])); } }
+    return out;
+};
+SIP.qeClip = function (track, sec) {
+    var t = qe.project.getActiveSequence().getVideoTrackAt(track), i, c;
+    for (i = 0; i < t.numItems; i++) { c = t.getItemAt(i); if (c && String(c.type) !== "Empty" && Math.abs(c.start.secs - sec) < 0.02) { return c; } }
+    return null;
+};
+SIP.eachVideo = function (f) {
+    var s = SIP.seq(), i, j;
+    for (i = 0; i < s.videoTracks.numTracks; i++) { for (j = 0; j < s.videoTracks[i].clips.numItems; j++) { f(s.videoTracks[i].clips[j], i); } }
+};
+SIP.audioCount = function () { var s = SIP.seq(), n = 0, i; for (i = 0; i < s.audioTracks.numTracks; i++) { n += s.audioTracks[i].clips.numItems; } return n; };
+
 SIP.fn = {
+    // rushes selected in the Project panel (bins are opened), else the bin called Rushes
+    rushes: function () {
+        var out = [], seen = {}, v, i, j, r = app.project.rootItem;
+        SIP.rush = {};
+        function add(it) {
+            var k, path = "";
+            if (!it) { return; }
+            if (it.type === ProjectItemType.BIN) { if (it.name !== "Style iPhone") { for (k = 0; k < it.children.numItems; k++) { add(it.children[k]); } } return; }
+            try { if (it.isSequence()) { return; } path = String(it.getMediaPath()); } catch (e) { return; }
+            var still = /\.(jpe?g|png|webp|tiff?|bmp|heic|psd)$/i.test(path);
+            if (seen[it.nodeId] || (!still && !/\.(mp4|mov|m4v|mkv|avi|webm|mxf|mts|m2ts|mpe?g|wmv)$/i.test(path))) { return; }
+            seen[it.nodeId] = 1; SIP.rush[it.nodeId] = it;
+            var a = 0, b = 5;
+            if (!still) { a = it.getInPoint(1).seconds; b = it.getOutPoint(1).seconds; }
+            out.push({ id: it.nodeId, name: it.name, in0: a, dur: b - a, still: still });
+        }
+        try { v = app.getProjectViewIDs(); for (i = 0; v && i < v.length; i++) { var l = app.getProjectViewSelection(v[i]); for (j = 0; l && j < l.length; j++) { add(l[j]); } } } catch (e) { v = null; }
+        if (!out.length) { for (i = 0; i < r.children.numItems; i++) { if (/^rush(es)?$/i.test(r.children[i].name)) { add(r.children[i]); } } }
+        return out;
+    },
+    // ready V1 for new shots: only our own shots and captions may go
+    planClear: function () {
+        var t = SIP.seq().videoTracks[0], i;
+        if (t.isLocked()) { throw new Error("La piste V1 est verrouillée."); }
+        for (i = 0; i < t.clips.numItems; i++) { if (!/^(plan_|mot_)/.test(t.clips[i].name)) { throw new Error("La piste V1 contient déjà ton montage : je n'y touche pas. Fais-le dans une séquence où V1 est vide."); } }
+        for (i = t.clips.numItems - 1; i >= 0; i--) { t.clips[i].remove(false, false); }
+        // transitions are pictures of the old cuts: they go too, with their sound
+        var s = SIP.seq(), j, k, at = [], c;
+        for (i = 1; i < s.videoTracks.numTracks; i++) {
+            for (j = s.videoTracks[i].clips.numItems - 1; j >= 0; j--) { c = s.videoTracks[i].clips[j]; if (String(c.name).indexOf("trans_") === 0) { at.push(c.start.seconds); c.remove(false, false); } }
+        }
+        for (i = 0; at.length && i < s.audioTracks.numTracks; i++) {
+            for (j = s.audioTracks[i].clips.numItems - 1; j >= 0; j--) {
+                c = s.audioTracks[i].clips[j];
+                for (k = 0; k < at.length; k++) { if (String(c.name).indexOf("son_") === 0 && Math.abs(c.start.seconds - at[k]) < 0.02) { c.remove(false, false); break; } }
+            }
+        }
+        return true;
+    },
+    // a: {items:[{id, in0, dur, sec, still}]}. Shots without their sound, so the voice track is never touched.
+    plans: function (a) {
+        var s = SIP.seq(), t = s.videoTracks[0], b = SIP.bin(), bin = null, i, n = SIP.audioCount(), miss = 0;
+        for (i = 0; i < b.children.numItems; i++) { if (b.children[i].name === "Plans") { bin = b.children[i]; } }
+        if (!bin) { bin = b.createBin("Plans"); }
+        for (i = 0; i < a.items.length; i++) {
+            var x = a.items[i], src = SIP.rush[x.id], /** @type {any} */ any = src, it = src;
+            if (!src) { throw new Error("Rush introuvable : sélectionne-les à nouveau."); }
+            if (x.still) { src.setInPoint(0, 4); src.setOutPoint(x.dur, 4); } else {
+                it = any.createSubClip("plan_" + src.name, SIP.time(x.in0).ticks, SIP.time(x.in0 + x.dur + a.frame).ticks, 0, 1, 0);
+                if (!it) { throw new Error("Premiere n'a pas pu découper " + src.name + "."); }
+                try { it.moveBin(bin); } catch (e) { it = it; }
+            }
+            t.overwriteClip(it, x.sec);
+            var c = SIP.clipAt(t, x.sec);
+            if (!c) { throw new Error("Un plan n'est pas arrivé sur V1."); }
+            if (SIP.audioCount() !== n) { throw new Error("Premiere a posé aussi le son du plan. Annule avec Ctrl+Z et préviens-moi."); }
+            c.name = "plan_" + src.name;
+            SIP.trim(c, x.sec + x.dur);
+            if (!SIP.fill(c, src)) { miss++; }
+        }
+        return miss;
+    },
+    // mirror clips. a: {ids}
+    mirror: function (a) {
+        var n = 0, had = 0, want = {}, todo = [], i, j;
+        app.enableQE();
+        for (i = 0; i < a.ids.length; i++) { want[a.ids[i]] = 1; }
+        SIP.eachVideo(function (c, tr) { if (want[c.nodeId]) { if (SIP.flipped(c)) { had++; } else { todo.push([c, tr]); } } });
+        for (i = 0; i < todo.length; i++) {
+            var c = todo[i][0], q = SIP.qeClip(todo[i][1], c.start.seconds), before = c.components.numItems, names = SIP.flip ? [SIP.flip] : SIP.flipNames();
+            if (!q) { throw new Error("Clip introuvable pour le miroir : " + c.name); }
+            for (j = 0; j < names.length && c.components.numItems === before; j++) {
+                try { var fx = qe.project.getVideoEffectByName(names[j]); if (fx && (fx.name === undefined || String(fx.name) !== "")) { q.addVideoEffect(fx); } } catch (e) { continue; }
+                if (c.components.numItems > before) { SIP.flip = names[j]; }
+            }
+            if (c.components.numItems === before) { SIP.flip = null; throw new Error("Ton Premiere ne me laisse pas poser l'effet miroir. Fais-le à la main : Effets, Transformation, retournement horizontal."); }
+            n++;
+        }
+        return { done: n, had: had };
+    },
+    fill: function (a) {
+        var n = 0, no = 0, i, c;
+        for (i = 0; i < a.ids.length; i++) { c = SIP.byId(a.ids[i]); if (c.projectItem && SIP.fill(c, c.projectItem)) { n++; } else { no++; } }
+        return { done: n, no: no };
+    },
+    // everything on the timeline, for the check before export
+    audit: function () {
+        var s = SIP.seq(), v = [], a = [], i, j, c;
+        SIP.eachVideo(function (c, tr) { if (!c.disabled) { v.push({ name: String(c.name), start: c.start.seconds, end: c.end.seconds, track: tr, ours: SIP.OURS.test(c.name), flip: SIP.flipped(c) }); } });
+        for (i = 0; i < s.audioTracks.numTracks; i++) {
+            for (j = 0; j < s.audioTracks[i].clips.numItems; j++) { c = s.audioTracks[i].clips[j]; if (!c.disabled && !s.audioTracks[i].isMuted()) { a.push({ name: String(c.name), start: c.start.seconds, end: c.end.seconds, track: i }); } }
+        }
+        return { v: v, a: a };
+    },
+    // what this Premiere allows, without changing anything
+    diag: function () {
+        var out = [["Version", true, String(app.version)]], s = app.project.activeSequence, l, i, f = [], /** @type {any} */ m;
+        try { app.enableQE(); out.push(["Outils avancés (QE)", !!qe.project.getActiveSequence(), ""]); } catch (e) { out.push(["Outils avancés (QE)", false, String(e.message)]); }
+        try { l = qe.project.getVideoEffectList(); for (i = 0; l && i < l.length; i++) { if (/horizontal/i.test(String(l[i]))) { f.push(String(l[i])); } } for (i = 0, m = false; i < f.length; i++) { if (SIP.isFlip(f[i])) { m = true; } } out.push(["Effet miroir", m, f.join(", ") || "introuvable dans " + (l ? l.length : 0) + " effets"]); } catch (e2) { out.push(["Effet miroir", false, String(e2.message)]); }
+        try { out.push(["Sélection du panneau Projet", app.getProjectViewIDs().length > 0, ""]); } catch (e3) { out.push(["Sélection du panneau Projet", false, String(e3.message)]); }
+        if (s && s.videoTracks[0].clips.numItems) {
+            var c = s.videoTracks[0].clips[0], d = SIP.dims(c.projectItem); m = [];
+            for (i = 0; i < c.components.numItems; i++) { m.push(c.components[i].matchName); }
+            out.push(["Taille des vidéos", !!d, d ? d.join(" x ") : "non donnée"]);
+            out.push(["Réglage Trajectoire", m.join(" ").indexOf("AE.ADBE Motion") >= 0, m.join(", ")]);
+        }
+        return out;
+    },
     info: function () {
         var s = SIP.seq(), sel = [], i, j;
         for (i = 0; i < s.videoTracks.numTracks; i++) {
@@ -262,7 +405,9 @@ SIP.fn = {
         var s = SIP.seq(), i, j, out = [], c, p;
         for (i = 0; i < s.videoTracks.numTracks && !out.length; i++) {
             for (j = 0; j < s.videoTracks[i].clips.numItems; j++) {
-                c = s.videoTracks[i].clips[j]; p = SIP.prop(c, "scale");
+                c = s.videoTracks[i].clips[j];
+                if (SIP.OURS.test(c.name)) { continue; }
+                p = SIP.prop(c, "scale");
                 out.push({ id: c.nodeId, start: c.start.seconds, end: c.end.seconds, track: i, moving: p.isTimeVarying() });
             }
         }
@@ -311,9 +456,11 @@ SIP.fn = {
             if (!c || Math.abs(c.inPoint.seconds - p.in0) > 0.05) { throw new Error("Premiere n'a pas découpé la voix comme prévu. Annule avec Ctrl+Z."); }
             SIP.trim(c, p.sec + p.dur);
         }
-        for (i = 0; i < a.parts.length; i++) {
-            for (j = 0; a.parts[i].off && j < s.audioTracks.numTracks; j++) {
-                for (k = 0; k < s.audioTracks[j].clips.numItems; k++) { if (s.audioTracks[j].clips[k].nodeId === a.parts[i].off) { s.audioTracks[j].clips[k].disabled = true; } }
+        var off = a.off || [];
+        for (i = 0; i < a.parts.length; i++) { if (a.parts[i].off) { off.push(a.parts[i].off); } }
+        for (i = 0; i < off.length; i++) {
+            for (j = 0; j < s.audioTracks.numTracks; j++) {
+                for (k = 0; k < s.audioTracks[j].clips.numItems; k++) { if (s.audioTracks[j].clips[k].nodeId === off[i]) { s.audioTracks[j].clips[k].disabled = true; } }
             }
         }
         return tr;

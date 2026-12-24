@@ -70,4 +70,7 @@
   (`draw.js`), posés sur la timeline par `host.jsx` (ES3, noms internes et non affichés, pour marcher en français). `python3 tools/premiere/build.py SORTIE`.
   Version 2 : sous-titres en un clic (`text.js` : transcription ElevenLabs avec la clé du créateur, correction par le script, 10 styles dont ceux des
   chaînes, « Poser » remplace les anciens), voix forte (`audio.js`), bandeau, voix depuis le script et **Montage auto** (relançable sans doublons).
+  Version 3 : onglet **Plans** (rushes sélectionnés dans le panneau Projet, coupés sur les phrases de la voix, plein écran, miroir, sans leur son), blancs
+  de la voix enlevés avec les mots recalés, **Fiches** (produit, chiffre or, classement à révéler, étiquette IA), cercle et flèche visés en cliquant sur
+  l'image, styles de sous-titres du créateur, **Contrôle** (vérification avant export, SRT, « Tester mon Premiere » : demander ce résultat en cas de bug).
   Testé avec un faux Premiere seulement : noter ici ce que le créateur constate dans le vrai logiciel. Le zip reste hors git.
