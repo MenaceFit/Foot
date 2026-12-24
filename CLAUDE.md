@@ -87,4 +87,8 @@
   Version 3.5 : le créateur est sur **Premiere 26 ou plus** (déduit de « Invalid parameter » dans son vrai Premiere, pas encore confirmé), où « Flou gaussien » et « Mosaïque » sont de nouveaux
   effets aux réglages différents ; les anciens s'appellent « (hérité) » / « (Legacy) » et ce sont eux qu'on pose (`SIP.FX`, `SIP.classic`). Le panneau s'ouvre et ses boutons répondent chez lui.
   « Tester mon Premiere » liste les effets et réglages du clip sélectionné. Faux Premiere 26 pour les tests : `v26()` dans `mock.js`.
+  Version 3.6 : `gl.js` (WebGL 2) = 17 transitions et 10 effets « sur l'image » avec vrai flou de mouvement, posés **à cheval sur la coupe**, vidéo relue image par image (`film` dans `panel.js`,
+  case « La vidéo continue de bouger »), durée réglable, son calé sur la coupe (6e valeur de `sfx.json` = instant le plus fort). Pas de stroboscope (épilepsie), pas d'éclats.
+  Miroir refait : le cadrage suit (`SIP.across` : position, rotation, ancrage, images clés), toutes les pistes, un 2e clic remet à l'endroit, les transitions déjà posées suivent.
+  SFX : le créateur trouvait les 8 sons extraits de la vidéo iPhone mauvais (mono, étouffés) : remplacés par 28 sons propres en stéréo (ElevenLabs + synthèse), rangés par usage, et « Créer un son » dans le panneau.
 - Scripts parfums : ton oral et simple, comme un pote qui parle. Pas une vanne par phrase, pas de listes d'ingrédients trop longues, pas de tournures écrites.

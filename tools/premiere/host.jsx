@@ -1,6 +1,6 @@
 // Premiere side (ExtendScript, ES3). Called by panel.js through SIP.run(name, args).
 var SIP = {};
-SIP.version = "3.5.0";
+SIP.version = "3.6.0";
 SIP.base = {};          // nodeId -> static motion values before we animated the clip
 SIP.TPS = 254016000000; // ticks per second
 
@@ -162,8 +162,61 @@ SIP.flipNames = function () {
 };
 SIP.qeClip = function (track, sec) {
     var t = qe.project.getActiveSequence().getVideoTrackAt(track), i, c;
-    for (i = 0; i < t.numItems; i++) { c = t.getItemAt(i); if (c && String(c.type) !== "Empty" && Math.abs(c.start.secs - sec) < 0.02) { return c; } }
+    for (i = 0; i < t.numItems; i++) { c = t.getItemAt(i); if (c && String(c.type) === "Clip" && Math.abs(c.start.secs - sec) < 0.02) { return c; } }
+    return null;                        // a transition can start at the same place: never take it for the clip
+};
+SIP.flips = function (clip) {
+    var out = [], i;
+    for (i = 0; i < clip.components.numItems; i++) { if (SIP.isFlip(clip.components[i].matchName + " " + clip.components[i].displayName)) { out.push(i); } }
+    return out;
+};
+// flip the picture of one clip: take a flip away when Premiere allows it, else add one
+SIP.turn = function (c, tr) {
+    var l = SIP.flips(c), was = l.length, names, q, fx, j;
+    if (was && SIP.drop(c, l[was - 1])) { return true; }
+    q = SIP.qeClip(tr, c.start.seconds);
+    if (!q) { return false; }
+    names = SIP.flip ? [SIP.flip] : SIP.flipNames();
+    for (j = -1; j < names.length && SIP.flips(c).length === was; j++) {
+        try {
+            fx = j < 0 ? qe.project.getVideoEffectByName("AE.ADBE Horizontal Flip", true) : qe.project.getVideoEffectByName(names[j]);
+            if (fx && (fx.name === undefined || (String(fx.name) !== "" && (j >= 0 || SIP.isFlip(String(fx.name)))))) { q.addVideoEffect(fx); }
+        } catch (e) { continue; }
+        if (j >= 0 && SIP.flips(c).length > was) { SIP.flip = names[j]; }
+    }
+    return SIP.flips(c).length > was;
+};
+SIP.motion = function (clip, i) {
+    for (var k = 0; k < clip.components.numItems; k++) { if (clip.components[k].matchName === "AE.ADBE Motion") { return clip.components[k].properties[i] || null; } }
     return null;
+};
+// the effect flips the file, not the framing: a shot moved to the left to keep a face in view must move to the right.
+// Positions go from 0 to 1. A small picture laid in a corner stays in its corner.
+SIP.across = function (clip) {
+    var s = SIP.seq(), d = (clip.projectItem && SIP.dims(clip.projectItem)) || null, pos = SIP.motion(clip, 0), sc = SIP.motion(clip, 1), z, i, k, p, v, b, l;
+    if (!pos || !sc) { return false; }
+    z = sc.isTimeVarying() ? sc.getValueAtKey(sc.getKeys()[0]) : sc.getValue();
+    if (d ? d[0] * z / 100 < s.frameSizeHorizontal * 0.9 : z < 95) { return false; }
+    function side(x) { return Math.abs(x) > 4 ? s.frameSizeHorizontal - x : 1 - x; }
+    for (i = 0; i < 6; i += 1) {
+        if (i !== 0 && i !== 4 && i !== 5) { continue; }
+        p = SIP.motion(clip, i);
+        if (!p) { continue; }
+        k = p.isTimeVarying() ? p.getKeys() : null; l = k ? k.length : 1;
+        for (b = 0; b < l; b++) {
+            v = k ? p.getValueAtKey(k[b]) : p.getValue();
+            if (i === 4) { if (!v) { continue; } v = -v; } else if (i === 5 && Math.abs(v[0]) > 4) { continue; } else { if (Math.abs(v[0] - 0.5) < 0.0001) { continue; } v = [side(v[0]), v[1]]; }
+            if (k) { p.setValueAtKey(k[b], v, b === l - 1); } else { p.setValue(v, true); }
+        }
+    }
+    b = SIP.base[clip.nodeId];
+    if (b) { b.pos = [side(b.pos[0]), b.pos[1]]; b.rot = -b.rot; }
+    return true;
+};
+SIP.path = function (c) { try { return String(c.projectItem.getMediaPath() || ""); } catch (e) { return ""; } };
+SIP.isVideo = function (c) {            // titles have no file: they are never flipped
+    if (/\.(mp4|mov|m4v|avi|mkv|webm|mxf|mts|m2ts|mpg|mpeg|wmv|3gp|r3d|braw)$/i.test(SIP.path(c) || String(c.name))) { return true; }
+    try { return !!c.projectItem.isSequence(); } catch (e) { return false; }
 };
 // Premiere's classic blur and mosaic, whose settings we know. Premiere 26 gave their plain names to new effects with
 // other settings and renamed the classic ones "(Legacy)" / "(h\u00e9rit\u00e9)": there, never add the plain name.
@@ -272,23 +325,38 @@ SIP.fn = {
         }
         return miss;
     },
-    // mirror clips. a: {ids}
+    // mirror clips. a: {ids, all, images, off, toggle, frames: names of our clips made from a capture of the video}
+    // ids: these clips ; all: every video of the timeline, on every track. -> {done, had, off, bad: names, stale}
     mirror: function (a) {
-        var n = 0, had = 0, want = {}, todo = [], i, j;
+        var want = {}, list = [], laid = [], todo = [], bad = [], ok = [], had = 0, stale = 0, off = !!a.off, i, j, c, hit, all;
         app.enableQE();
-        for (i = 0; i < a.ids.length; i++) { want[a.ids[i]] = 1; }
-        SIP.eachVideo(function (c, tr) { if (want[c.nodeId]) { if (SIP.flipped(c) !== !!a.off) { had++; } else { todo.push([c, tr]); } } });
+        for (i = 0; a.ids && i < a.ids.length; i++) { want[a.ids[i]] = 1; }
+        SIP.eachVideo(function (v, tr) {
+            if (SIP.OURS.test(v.name)) { if (/^trans_/.test(v.name) || (a.frames && a.frames.length && new RegExp("^effet_(" + a.frames.join("|") + ")(_|\\.|$)").test(v.name))) { laid.push([v, tr]); } return; }
+            if (a.all ? SIP.isVideo(v) || (a.images && /\.(jpe?g|png|webp|tiff?|bmp|heic)$/i.test(SIP.path(v))) : want[v.nodeId]) { list.push([v, tr]); }
+        });
+        if (a.toggle && list.length) { off = true; for (i = 0; i < list.length; i++) { if (!SIP.flipped(list[i][0])) { off = false; } } }
+        for (i = 0; i < list.length; i++) { if (SIP.flipped(list[i][0]) !== off) { had++; } else { todo.push(list[i]); } }
         for (i = 0; i < todo.length; i++) {
-            var c = todo[i][0], q = SIP.qeClip(todo[i][1], c.start.seconds), before = c.components.numItems, names = SIP.flip ? [SIP.flip] : SIP.flipNames();
-            if (!q) { throw new Error("Clip introuvable pour le miroir : " + c.name); }
-            for (j = 0; j < names.length && c.components.numItems === before; j++) {
-                try { var fx = qe.project.getVideoEffectByName(names[j]); if (fx && (fx.name === undefined || String(fx.name) !== "")) { q.addVideoEffect(fx); } } catch (e) { continue; }
-                if (c.components.numItems > before) { SIP.flip = names[j]; }
-            }
-            if (c.components.numItems === before) { SIP.flip = null; throw new Error("Ton Premiere ne me laisse pas poser l'effet miroir. Fais-le à la main : Effets, Transformation, retournement horizontal."); }
-            n++;
+            c = todo[i][0];
+            if (SIP.turn(c, todo[i][1])) { SIP.across(c); ok.push(todo[i]); } else { SIP.flip = null; bad.push(String(c.name)); }
         }
-        return { done: n, had: had };
+        if (todo.length && !ok.length) { throw new Error("Ton Premiere ne me laisse pas poser l'effet miroir (" + bad[0] + "). Fais-le à la main : Effets, Transformation, « " + SIP.flipNames()[0] + " »."); }
+        for (i = 0; i < laid.length; i++) {     // our transitions are pictures of the video: they must follow, when all they show was flipped
+            c = laid[i][0]; hit = 0; all = 0;
+            SIP.eachVideo(function (v, tr) {
+                if (tr >= laid[i][1] || SIP.OURS.test(v.name) || !SIP.isVideo(v) || v.start.seconds > c.end.seconds - 0.01 || v.end.seconds < c.start.seconds + 0.01) { return; }
+                all++; for (j = 0; j < ok.length; j++) { if (ok[j][0].nodeId === v.nodeId) { hit++; } }
+            });
+            if (hit && (hit < all || !SIP.turn(c, laid[i][1]))) { stale++; }
+        }
+        return { done: ok.length, had: had, off: off, bad: bad, stale: stale, seen: list.length };
+    },
+    // the shot that ends where this one starts
+    before: function (a) {
+        var t = SIP.seq().videoTracks[a.track], i, c;
+        for (i = 0; i < t.clips.numItems; i++) { c = t.clips[i]; if (Math.abs(c.end.seconds - a.start) < 0.05) { return { start: c.start.seconds, end: c.end.seconds }; } }
+        return null;
     },
     // blur or mosaic on a clip. a: {id, track, kind, pts: [[seconds from clip start, amount]]} ; amount = part of the height (blur) or blocks in the height (mosaic)
     filter: function (a) {
@@ -370,7 +438,7 @@ SIP.fn = {
     diag: function () {
         var out = [["Version", true, String(app.version)]], s = app.project.activeSequence, l, i, f = [], /** @type {any} */ m;
         try { app.enableQE(); out.push(["Outils avancés (QE)", !!qe.project.getActiveSequence(), ""]); } catch (e) { out.push(["Outils avancés (QE)", false, String(e.message)]); }
-        try { l = qe.project.getVideoEffectList(); for (i = 0; l && i < l.length; i++) { if (/horizontal/i.test(String(l[i]))) { f.push(String(l[i])); } } for (i = 0, m = false; i < f.length; i++) { if (SIP.isFlip(f[i])) { m = true; } } out.push(["Effet miroir", m, f.join(", ") || "introuvable dans " + (l ? l.length : 0) + " effets"]); } catch (e2) { out.push(["Effet miroir", false, String(e2.message)]); }
+        try { l = qe.project.getVideoEffectList(); for (i = 0; l && i < l.length; i++) { if (/horizontal/i.test(String(l[i]))) { f.push(String(l[i])); } } for (i = 0, m = false; i < f.length; i++) { if (SIP.isFlip(f[i])) { m = true; } } out.push(["Effet miroir", m, f.join(", ") || "introuvable dans " + (l ? l.length : 0) + " effets"]); SIP.eachVideo(function (c, tr) { var q; if (c.isSelected()) { q = SIP.qeClip(tr, c.start.seconds); out.push(["Miroir du clip", !!q, (SIP.flipped(c) ? "en miroir" : "à l'endroit") + ", retournements : " + SIP.flips(c).length + ", position : " + String(SIP.motion(c, 0) && SIP.motion(c, 0).getValue())]); } }); } catch (e2) { out.push(["Effet miroir", false, String(e2.message)]); }
         try { m = [SIP.fxNames(SIP.FX.blur), SIP.fxNames(SIP.FX.pixel)]; out.push(["Effet flou", m[0].length > 2, m[0][0]]); out.push(["Effet pixels", m[1].length > 2, m[1][0]]); } catch (e4) { out.push(["Effets flou et pixels", false, String(e4.message)]); }
         SIP.eachVideo(function (c) { var z; if (c.isSelected()) { for (z = 0; z < c.components.numItems; z++) { if (!/^AE\.ADBE (Motion|Opacity)$/.test(c.components[z].matchName)) { out.push(["Effet du clip", true, SIP.props(c.components[z])]); } } } });
         try { out.push(["Sélection du panneau Projet", app.getProjectViewIDs().length > 0, ""]); } catch (e3) { out.push(["Sélection du panneau Projet", false, String(e3.message)]); }
@@ -387,7 +455,7 @@ SIP.fn = {
         for (i = 0; i < s.videoTracks.numTracks; i++) {
             for (j = 0; j < s.videoTracks[i].clips.numItems; j++) {
                 var c = s.videoTracks[i].clips[j];
-                if (c.isSelected()) { sel.push({ id: c.nodeId, start: c.start.seconds, end: c.end.seconds, track: i, name: c.name }); }
+                if (c.isSelected()) { sel.push({ id: c.nodeId, start: c.start.seconds, end: c.end.seconds, track: i, name: c.name, flip: SIP.flipped(c) }); }
             }
         }
         return { w: s.frameSizeHorizontal, h: s.frameSizeVertical, fps: SIP.TPS / Number(s.timebase), now: s.getPlayerPosition().seconds,
@@ -399,7 +467,7 @@ SIP.fn = {
         for (i = 0; i < s.videoTracks.numTracks; i++) {
             for (j = 0; j < s.videoTracks[i].clips.numItems; j++) {
                 var c = s.videoTracks[i].clips[j], d = Math.abs(c.start.seconds - a.now);
-                if (c.start.seconds > 0.001 && String(c.name).indexOf("mot_") !== 0 && (!best || d < best.d - 0.001)) {
+                if (c.start.seconds > 0.001 && !SIP.OURS.test(c.name) && (!best || d < best.d - 0.001)) {
                     best = { d: d, id: c.nodeId, start: c.start.seconds, end: c.end.seconds, track: i };
                 }
             }
