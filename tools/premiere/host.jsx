@@ -1,6 +1,6 @@
 // Premiere side (ExtendScript, ES3). Called by panel.js through SIP.run(name, args).
 var SIP = {};
-SIP.version = "3.2.0";
+SIP.version = "3.3.0";
 SIP.base = {};          // nodeId -> static motion values before we animated the clip
 SIP.TPS = 254016000000; // ticks per second
 
@@ -160,6 +160,21 @@ SIP.qeClip = function (track, sec) {
     for (i = 0; i < t.numItems; i++) { c = t.getItemAt(i); if (c && String(c.type) !== "Empty" && Math.abs(c.start.secs - sec) < 0.02) { return c; } }
     return null;
 };
+// Premiere's own blur and mosaic. Their names change with the language, their match names do not.
+SIP.FX = {
+    blur: { is: /gauss|gau\u00df/i, not: /legacy|h\u00e9rit|ancien/i, names: ["Gaussian Blur", "Flou gaussien", "Flou Gaussien"], label: "Flou gaussien", off: 0 },
+    pixel: { is: /^(AE\.ADBE )?mosa/i, not: /legacy|h\u00e9rit|ancien/i, names: ["Mosaic", "Mosa\u00efque"], label: "Mosa\u00efque", off: 4000 }
+};
+SIP.fxNames = function (k) {
+    var out = [], l = [], i, n;
+    try { l = qe.project.getVideoEffectList(); } catch (e) { l = []; }
+    for (i = 0; l && i < l.length; i++) { n = String(l[i]); if (k.is.test(n) && !k.not.test(n)) { out.push(n); } }
+    return out.concat(k.names);
+};
+SIP.fxOf = function (clip, k) {
+    for (var i = 0; i < clip.components.numItems; i++) { var c = clip.components[i]; if (k.is.test(String(c.matchName)) || k.is.test(String(c.displayName))) { return c; } }
+    return null;
+};
 SIP.eachVideo = function (f) {
     var s = SIP.seq(), i, j;
     for (i = 0; i < s.videoTracks.numTracks; i++) { for (j = 0; j < s.videoTracks[i].clips.numItems; j++) { f(s.videoTracks[i].clips[j], i); } }
@@ -247,6 +262,43 @@ SIP.fn = {
         }
         return { done: n, had: had };
     },
+    // blur or mosaic on a clip. a: {id, track, kind, pts: [[seconds from clip start, amount]]} ; amount = part of the height (blur) or blocks in the height (mosaic)
+    filter: function (a) {
+        var k = SIP.FX[a.kind], c = SIP.byId(a.id), fx = SIP.fxOf(c, k), names, q, e, i, j, before, s = SIP.seq(), d, sp = 1, in0 = c.inPoint.seconds, vals, p, t;
+        if (!fx) {
+            app.enableQE();
+            q = SIP.qeClip(a.track, c.start.seconds); names = SIP.fxNames(k); before = c.components.numItems;
+            if (!q) { throw new Error("Clip introuvable : sélectionne-le à nouveau."); }
+            for (i = 0; i < names.length && c.components.numItems === before; i++) {
+                try { e = qe.project.getVideoEffectByName(names[i]); if (e && (e.name === undefined || String(e.name) !== "")) { q.addVideoEffect(e); } } catch (e1) { continue; }
+            }
+            fx = SIP.fxOf(c, k);
+            if (!fx) { throw new Error("Ton Premiere ne me laisse pas poser l'effet. Glisse « " + k.label + " » sur ton clip depuis le panneau Effets, puis recommence : je le réglerai."); }
+        }
+        d = (c.projectItem && SIP.dims(c.projectItem)) || [s.frameSizeHorizontal, s.frameSizeVertical];
+        try { sp = c.getSpeed() || 1; } catch (e2) { sp = 1; }
+        vals = function (v) { return a.kind === "blur" ? [v * d[1]] : [Math.max(1, Math.min(4000, Math.round(v * d[0] / d[1]))), Math.max(1, Math.min(4000, Math.round(v)))]; };
+        for (i = 0; i < (a.kind === "blur" ? 1 : 2); i++) {
+            p = fx.properties[i];
+            if (p.isTimeVarying()) { p.setTimeVarying(false); }
+            if (a.pts.length === 1) { p.setValue(vals(a.pts[0][1])[i], true); continue; }
+            p.setTimeVarying(true);
+            for (j = 0; j < a.pts.length; j++) { t = SIP.time(in0 + a.pts[j][0] * sp); p.addKey(t); p.setValueAtKey(t, vals(a.pts[j][1])[i], j === a.pts.length - 1); }
+        }
+        if (a.kind === "blur") { try { fx.properties[2].setValue(true, true); } catch (e3) { d = null; } }   // no dark edges
+        return true;
+    },
+    // back to a clean picture. The effect stays in the list, set to nothing: scripts cannot delete it
+    unfilter: function (a) {
+        var c = SIP.byId(a.id), n = 0, i, z, k, fx, p, kinds = ["blur", "pixel"];
+        for (z = 0; z < 2; z++) {
+            k = SIP.FX[kinds[z]]; fx = SIP.fxOf(c, k);
+            if (!fx) { continue; }
+            for (i = 0; i < z + 1; i++) { p = fx.properties[i]; if (p.isTimeVarying()) { p.setTimeVarying(false); } p.setValue(k.off, true); }
+            n++;
+        }
+        return n;
+    },
     fill: function (a) {
         var n = 0, no = 0, i, c;
         for (i = 0; i < a.ids.length; i++) { c = SIP.byId(a.ids[i]); if (c.projectItem && SIP.fill(c, c.projectItem)) { n++; } else { no++; } }
@@ -266,6 +318,7 @@ SIP.fn = {
         var out = [["Version", true, String(app.version)]], s = app.project.activeSequence, l, i, f = [], /** @type {any} */ m;
         try { app.enableQE(); out.push(["Outils avancés (QE)", !!qe.project.getActiveSequence(), ""]); } catch (e) { out.push(["Outils avancés (QE)", false, String(e.message)]); }
         try { l = qe.project.getVideoEffectList(); for (i = 0; l && i < l.length; i++) { if (/horizontal/i.test(String(l[i]))) { f.push(String(l[i])); } } for (i = 0, m = false; i < f.length; i++) { if (SIP.isFlip(f[i])) { m = true; } } out.push(["Effet miroir", m, f.join(", ") || "introuvable dans " + (l ? l.length : 0) + " effets"]); } catch (e2) { out.push(["Effet miroir", false, String(e2.message)]); }
+        try { m = [SIP.fxNames(SIP.FX.blur), SIP.fxNames(SIP.FX.pixel)]; out.push(["Effet flou", m[0].length > 3, m[0][0]]); out.push(["Effet pixels", m[1].length > 2, m[1][0]]); } catch (e4) { out.push(["Effets flou et pixels", false, String(e4.message)]); }
         try { out.push(["Sélection du panneau Projet", app.getProjectViewIDs().length > 0, ""]); } catch (e3) { out.push(["Sélection du panneau Projet", false, String(e3.message)]); }
         if (s && s.videoTracks[0].clips.numItems) {
             var c = s.videoTracks[0].clips[0], d = SIP.dims(c.projectItem); m = [];

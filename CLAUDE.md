@@ -80,3 +80,6 @@
   Mesures de la référence (30 i/s) : l'objet s'ouvre depuis une tranche (largeur 6 % à 100 % en 5 images), le suivant s'ouvre par-dessus 8 images plus tard, l'ancien
   disparaît au bout de 3 images ; arrivée à 124 % puis pose en 0,8 s. Autres enchaînements : glitch en bandes (3 images de sortie, 4 d'entrée), chute depuis le haut.
   Banque privée de sons et d'images dans `out/banque/` (hors git), prise en compte par `build.py` ; sans elle, le panneau retombe sur les sons de base.
+  Version 3.3 : onglet **Flou et pixels**, vrais effets de Premiere (Flou gaussien, Mosaïque) posés par QE et réglés par images clés (`SIP.fn.filter`, `Draw.VEIL`) :
+  tout le clip, début, fin, caché puis révélé, coup rapide, passage. Un effet déjà présent est réglé, pas doublé ; un script ne peut pas le supprimer, seulement le mettre à zéro.
+- Scripts parfums : ton oral et simple, comme un pote qui parle. Pas une vanne par phrase, pas de listes d'ingrédients trop longues, pas de tournures écrites.

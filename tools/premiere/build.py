@@ -36,12 +36,12 @@ for i in B["sfx"]:
 for i in B["assets"]:
     shutil.copy(os.path.join(bank, "assets", i + ".png"), os.path.join(ext, "banque"))
 open(os.path.join(ext, "lib", "bank.js"), "w", encoding="utf-8").write("const BANK=" + json.dumps({**B, "dir": "banque/"}, ensure_ascii=False) + ";\n")
-P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"), ("plans", "Style iPhone - Plans"), ("voix", "Style iPhone - Voix"), ("fiches", "Style iPhone - Fiches"), ("controle", "Style iPhone - Contrôle"), ("bandeau", "Style iPhone - Bandeau"), ("chaine", "Style iPhone - Enchaînement"), ("transitions", "Style iPhone - Transitions"), ("mouvements", "Style iPhone - Mouvements"), ("effets", "Style iPhone - Effets"), ("assets", "Style iPhone - Assets"), ("textes", "Style iPhone - Textes 3D"),
+P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"), ("plans", "Style iPhone - Plans"), ("voix", "Style iPhone - Voix"), ("fiches", "Style iPhone - Fiches"), ("controle", "Style iPhone - Contrôle"), ("bandeau", "Style iPhone - Bandeau"), ("chaine", "Style iPhone - Enchaînement"), ("transitions", "Style iPhone - Transitions"), ("mouvements", "Style iPhone - Mouvements"), ("effets", "Style iPhone - Effets"), ("flou", "Style iPhone - Flou et pixels"), ("assets", "Style iPhone - Assets"), ("textes", "Style iPhone - Textes 3D"),
      ("personnage", "Style iPhone - Personnage"), ("soustitres", "Style iPhone - Sous-titres"), ("fonds", "Style iPhone - Fonds"), ("sons", "Style iPhone - SFX")]
 params = "".join(f"<Parameter>{p}</Parameter>" for p in ("--enable-nodejs", "--mixed-context", "--allow-file-access", "--allow-file-access-from-files"))
 open(os.path.join(ext, "CSXS", "manifest.xml"), "w", encoding="utf-8").write(f"""<?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.2.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.2.0"/>' for i, _ in P)}</ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.3.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.3.0"/>' for i, _ in P)}</ExtensionList>
 <ExecutionEnvironment><HostList><Host Name="PPRO" Version="[15.4,99.9]"/></HostList><LocaleList><Locale Code="All"/></LocaleList>
 <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList></ExecutionEnvironment>
 <DispatchInfoList>{"".join(f'''
@@ -101,6 +101,7 @@ UTILISER
 - Enchaînement : ajoute tes PNG détourés dans l'ordre, choisis la façon, Poser. C'est l'effet des iPhone qui s'ouvrent l'un sur l'autre.
 - Assets : flèches, rayons, icônes. Pour des rayons derrière un objet, clique d'abord sur l'objet dans la timeline.
 - SFX : clique pour écouter, Poser. Tes sons et images ajoutés sont gardés dans Documents, Style iPhone, Ma banque.
+- Flou et pixels : clique sur ta vidéo, choisis Flou ou Pixels, puis quand (tout le clip, caché puis révélé, coup rapide...).
 - Mouvements : zooms, secousses et entrées, avec de vraies images clés que tu peux modifier.
 - Annuler : Ctrl+Z (Cmd+Z), plusieurs fois, car chaque pose compte pour plusieurs actions.
 
