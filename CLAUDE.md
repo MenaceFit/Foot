@@ -64,3 +64,5 @@
   @sealcoatingman (17 M, sous-titres), @seal.central.sealcoating (11 M), @sealcoatingislife (30 M, vrai 9:16, mais filigrane : ne pas l'effacer).
   Bitume chaud : @caliboi559mn (127 M). Sols en résine : @bigpoxy.floors (63 M), @interiorsinmotion (19 M). Chine : @zhong_qing (90 M, lavage) et
   @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.
+- **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
+  `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.

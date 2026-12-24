@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Générateur style iPhone</title>
+<meta name="claude:search" content="Générateur d'éléments de montage vertical 9:16 : on tape un mot en 3D lumineux, on met sa photo de profil sur le personnage en costume cravate, on ajoute un sous-titre et un fond dégradé animé. Exporte en vidéo MP4 ou en image PNG transparente pour CapCut. Page bleue avec un aperçu de téléphone et des réglages.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:FredokaOne-Regular;src:url(data:font/ttf;base64,@@FREDOKA@@)}
+@font-face{font-family:Montserrat-ExtraBold;src:url(data:font/ttf;base64,@@MONTSERRAT@@)}
+:root{color-scheme:light;--ink:#0a1440;--blue:#2360fb;--lime:#a4f53c;--line:#c9d3f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blue);color:var(--ink);font:500 16px/1.45 system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+h1{grid-column:1/-1;margin:0;color:#fff;font:400 clamp(30px,5vw,44px)/1.05 FredokaOne-Regular,sans-serif}
+#stage{position:sticky;top:16px}
+canvas#view{display:block;width:100%;aspect-ratio:9/16;border-radius:26px;border:6px solid var(--ink);background:repeating-conic-gradient(#fff 0 25%,#dfe5f7 0 50%) 0 0/28px 28px}
+form{background:#fff;border-radius:22px;padding:20px;display:grid;gap:20px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend{padding:0;margin-bottom:8px;font-weight:750;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.on{display:flex;gap:10px;align-items:center;font-weight:750;font-size:18px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+input[type=text]{width:100%;height:50px;font:inherit;font-size:18px;padding:0 14px;border:2px solid var(--line);border-radius:12px;color:inherit;background:#fff}
+input[type=range]{flex:1 1 140px;height:44px;accent-color:var(--blue)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick span,button,.file{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font:650 16px system-ui,sans-serif;cursor:pointer}
+.pick input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
+.dot::before{content:"";width:14px;height:14px;border-radius:9px;margin-right:8px;background:var(--c)}
+:focus-visible,.pick input:focus-visible+span,.file:focus-within{outline:3px solid #ff8a1f;outline-offset:2px}
+.go button{flex:1 1 210px;justify-content:center;min-height:54px;background:var(--lime);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+p{margin:0}.hint{font-size:14px;color:#44507f}
+#msg{min-height:24px;font-weight:650}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}#stage{position:static;width:min(62vw,270px);margin:auto}}
+</style></head><body><main>
+<h1>Tes textes et ton personnage</h1>
+<div id="stage"><canvas id="view" width="540" height="960" aria-label="Aperçu animé"></canvas></div>
+<form id="f">
+<fieldset><label class="on"><input type="checkbox" id="wordOn" checked>Mot en 3D</label>
+<input type="text" id="word" maxlength="18" aria-label="Mot en 3D" value="NUMÉRO 1">
+<div class="row pick" id="pals" role="radiogroup" aria-label="Couleur du mot"></div>
+<div class="row pick" role="radiogroup" aria-label="Position du mot"><label><input type="radio" name="pos" id="posTop" value="top" checked><span>En haut</span></label><label><input type="radio" name="pos" id="posMid" value="mid"><span>Au milieu</span></label></div></fieldset>
+<fieldset><label class="on"><input type="checkbox" id="guyOn" checked>Personnage en costume</label>
+<div class="row"><label class="file">Changer la photo<input type="file" id="photo" accept="image/*"></label><button type="button" id="reset">Remettre le gant</button></div>
+<div class="row"><label for="zoom">Zoom photo</label><input type="range" id="zoom" min="1" max="2.5" step="0.05" value="1"></div>
+<div class="row"><label class="on" style="font-size:16px;font-weight:600"><input type="checkbox" id="red">Halo rouge (mauvaise nouvelle)</label></div></fieldset>
+<fieldset><label class="on"><input type="checkbox" id="subOn">Sous-titre</label>
+<input type="text" id="sub" maxlength="24" aria-label="Sous-titre" value="frérot"></fieldset>
+<fieldset><legend>Fond</legend><div class="row pick" role="radiogroup" aria-label="Fond">
+<label><input type="radio" name="bg" id="bgBlue" value="blue" checked><span>Bleu</span></label><label><input type="radio" name="bg" id="bgGreen" value="green"><span>Vert</span></label><label><input type="radio" name="bg" id="bgKey" value="key"><span>À incruster</span></label></div>
+<p class="hint">« À incruster » donne un fond uni à enlever dans CapCut avec Incrustation chroma. Le halo et l'ombre sont retirés pour un détourage propre.</p></fieldset>
+<fieldset><div class="row"><label for="dur">Durée</label><input type="range" id="dur" min="1.5" max="5" step="0.5" value="2.5"><output id="durv" for="dur">2,5 s</output></div></fieldset>
+<div class="row go"><button type="button" id="mp4">Télécharger la vidéo MP4</button><button type="button" id="png">Télécharger le PNG transparent</button></div>
+<p id="msg" role="status"></p>
+</form></main>
+<script>@@T3D@@</script>
+<script>@@MUXER@@</script>
+<script>{
+const W=1080,H=1920,FPS=30,$=i=>document.getElementById(i),P=@@PRESETS@@;
+const PALS=[['violet','Violet','#e58cff'],['bleu','Bleu','#3f8cff'],['vert','Vert','#86e32b'],['orange','Orange','#ff9a1f'],['rouge','Rouge','#ff3b3b']];
+$('pals').innerHTML=PALS.map(([k,n,c],i)=>`<label><input type="radio" name="pal" id="pal_${k}" value="${k}"${i?'':' checked'}><span class="dot" style="--c:${c}">${n}</span></label>`).join('');
+const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const clamp=x=>Math.min(1,Math.max(0,x)),out3=x=>1-(1-clamp(x))**3,io=x=>{x=clamp(x);return x<.5?4*x**3:1-(2-2*x)**3/2};
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const HEAD=[396,223,176];let body,glove,photo=null,wordPic=null,guyPic=null,subPic=null,busy=false,t0=performance.now();
+
+// --- background: 4 soft blobs drifting, loops every 5 s
+const BG={blue:['#2360FB',['61,227,248','90,44,249','71,209,250','28,70,248']],green:['#8CF520',['82,248,115','240,221,100','144,241,3','105,242,111']]};
+const PH=[[.6,2.1,1,2],[3.4,.4,2,1],[5.1,4.2,1,1],[1.9,5.6,2,2]],lo=mk(108,192);
+function gradient(c,name,t){const x=lo.getContext('2d'),[base,bl]=BG[name],w0=2*Math.PI/5;x.fillStyle=base;x.fillRect(0,0,108,192);
+ bl.forEach((col,i)=>{const [a,b,m,n]=PH[i],cx=108*(.5+.42*Math.sin(t*w0*m+a)),cy=192*(.5+.4*Math.cos(t*w0*n+b)),s=108*(.3+.06*i),g=x.createRadialGradient(cx,cy,0,cx,cy,s*3);
+  for(let k=0;k<=8;k++){const r=k/8*3;g.addColorStop(k/8,`rgba(${col},${k==8?0:.85*Math.exp(-r*r/2)})`)}x.fillStyle=g;x.fillRect(0,0,108,192)});
+ c.imageSmoothingQuality='high';c.drawImage(lo,0,0,W,H)}
+const keyCol=()=>$('wordOn').checked&&val('pal')=='vert'?'#ff00ff':'#00ff00';
+
+// --- 3D word: one still from the engine, then the measured motion
+async function makeWord(clean){const text=$('word').value.trim();if(!text||!$('wordOn').checked)return null;
+ const p=P.palettes[val('pal')],job={...P.base,...p,text,width:Math.max(1100,175*text.length+380),duration:1/30,subframes:1,tracks:[],overrides:{...p.overrides}};
+ if(clean)Object.assign(job.overrides,{'style.glow.opacity':0,'style.shadow.opacity':0});
+ const i=await img((await T3D.render(job))[0]),c=mk(i.width,i.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);
+ const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=0;for(let y=0;y<c.height;y+=3)for(let k=0;k<c.width;k++)if(d[(y*c.width+k)*4+3]>230){if(k<a)a=k;if(k>b)b=k}
+ return{c,w:Math.max(1,b-a)}}
+const K={x:[[0,.3,out3],[.18,1.12,x=>x],[.33,1.14,io],[.55,1]],y:[[0,.04,out3],[.18,1.12,x=>x],[.33,1.14,io],[.55,1]],r:[[0,9,out3],[.18,-4,x=>x],[.33,-3.5,io],[.55,0]]};
+const at=(k,t)=>{for(let i=0;i<k.length-1;i++)if(t<k[i+1][0]){const u=(t-k[i][0])/(k[i+1][0]-k[i][0]);return k[i][1]+(k[i+1][1]-k[i][1])*k[i][2](Math.max(0,u))}return k.at(-1)[1]};
+const tmp=mk(W,H);
+function word(c,o,t){if(t<0||!o)return;const top=val('pos')=='top',s=W*(top?.6:.73)/o.w,cy=H*(top?.155:.47);
+ const one=(x,tt,a)=>{const g=1+.08*Math.max(0,tt-.55);x.save();x.globalAlpha=a*clamp(tt/.04+.02);x.translate(W/2,cy);x.rotate(at(K.r,tt)*Math.PI/180);x.scale(s*g*at(K.x,tt),s*g*at(K.y,tt));x.drawImage(o.c,-o.c.width/2,-o.c.height/2);x.restore()};
+ if(t>=.5)return one(c,t,1);const x=tmp.getContext('2d');x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';for(let j=0;j<4;j++)one(x,t+j/4*.5/FPS,.25);x.globalCompositeOperation='source-over';c.drawImage(tmp,0,0)}
+
+// --- mascot: suit + round photo, dark drop shadow or red halo
+const PAD=120;
+function makeGuy(clean){if(!$('guyOn').checked)return null;const b=mk(body.width,body.height),x=b.getContext('2d');x.drawImage(body,0,0);
+ if(photo){const [cx,cy,r]=HEAD,z=+$('zoom').value,m=Math.min(photo.width,photo.height)/z;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(cx-r,cy-r,2*r,2*r);x.drawImage(photo,(photo.width-m)/2,(photo.height-m)/2,m,m,cx-r,cy-r,2*r,2*r);x.restore()}
+ const o=mk(b.width+2*PAD,b.height+2*PAD),y=o.getContext('2d');
+ if(!clean){y.shadowColor='rgba(6,6,24,.62)';y.shadowBlur=22;y.shadowOffsetX=20;y.shadowOffsetY=16;y.drawImage(b,PAD,PAD);
+  if($('red').checked){y.shadowColor='rgb(255,70,20)';y.shadowOffsetX=y.shadowOffsetY=0;for(const q of[80,55,30]){y.shadowBlur=q;y.drawImage(b,PAD,PAD)}}
+  y.shadowColor='transparent'}
+ y.drawImage(b,PAD,PAD);return o}
+function guy(c,o,t){if(!o)return;const s=H*.5/body.height*(.25+.75*out3(t/.25));c.save();c.globalAlpha=clamp(t/.25*5);c.translate(W/2,H*.525+5*Math.sin(t*2.2));c.scale(s,s);c.drawImage(o,-o.width/2,-o.height/2);c.restore()}
+
+// --- one-word subtitle
+function makeSub(clean){const text=$('sub').value.trim();if(!text||!$('subOn').checked)return null;const c=mk(W,220),x=c.getContext('2d');let z=72;x.font=`${z}px Montserrat-ExtraBold`;z=Math.min(z,z*960/x.measureText(text).width);x.font=`${z}px Montserrat-ExtraBold`;
+ x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#000';
+ if(!clean){x.save();x.filter='blur(8px)';x.globalAlpha=.8;x.lineWidth=20;x.strokeText(text,W/2,110);x.restore()}
+ x.lineWidth=11;x.strokeText(text,W/2,113);x.strokeText(text,W/2,110);x.fillStyle='#fff';x.fillText(text,W/2,110);return c}
+function sub(c,o,t){if(!o||t<0)return;const s=.72+.28*out3(t/.1);c.save();c.globalAlpha=clamp(t/.1*2.5+.1);c.translate(W/2,H*.58);c.scale(s,s);c.drawImage(o,-W/2,-110);c.restore()}
+
+function frame(c,t,bg,L){c.clearRect(0,0,W,H);if(bg=='key'){c.fillStyle=keyCol();c.fillRect(0,0,W,H)}else if(bg)gradient(c,bg,t);
+ const d=L.guy?.2:0;guy(c,L.guy,t);word(c,L.word,t-d);sub(c,L.sub,t-d)}
+let gen=0;async function build(){const g=++gen,clean=val('bg')=='key';const w=await makeWord(clean);if(g!=gen)return;wordPic=w;guyPic=makeGuy(clean);subPic=makeSub(clean);t0=performance.now();save()}
+const layers=()=>({word:wordPic,guy:guyPic,sub:subPic});
+const still=matchMedia('(prefers-reduced-motion:reduce)'),full=mk(W,H),fc=full.getContext('2d'),vc=$('view').getContext('2d');
+let shown=0;function loop(n){requestAnimationFrame(loop);if(busy||n-shown<30)return;shown=n;const D=+$('dur').value,t=still.matches?1:((n-t0)/1000)%(D+.4);frame(fc,Math.min(Math.max(0,t),D),val('bg'),layers());vc.drawImage(full,0,0,540,960)}
+
+// --- export
+const slug=()=>(($('wordOn').checked&&$('word').value)||($('guyOn').checked&&'personnage')||'element').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/€/g,'euros').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'element';
+const inClaude=!!window.claude?.use,dlp=inClaude?claude.use('downloads').catch(()=>null):null;
+const ERR={declined:'Téléchargement annulé.',rate_limited:'Une demande est déjà ouverte. Attends un peu puis réessaie.',host_unavailable:'L\'application ne peut pas enregistrer ce fichier. Ouvre la page dans un navigateur.'};
+async function give(name,data){if(inClaude){const dl=await dlp;if(!dl)throw Error('Le téléchargement n\'est pas disponible ici. Ouvre la page dans un navigateur, connecté à ton compte.');await dl.save({filename:name,data});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const say=m=>$('msg').textContent=m;
+async function run(fn){if(busy)return;busy=true;$('mp4').disabled=$('png').disabled=true;try{await fn()}catch(e){say(ERR[e?.code]||e?.message||'Export impossible sur ce navigateur.')}finally{busy=false;$('mp4').disabled=$('png').disabled=false;t0=performance.now()}}
+async function video(){if(!window.VideoEncoder)throw Error('Ce navigateur ne sait pas créer de MP4. Utilise Chrome, Edge ou un iPhone à jour.');
+ const D=+$('dur').value,N=Math.round(D*FPS);let conf;for(const codec of['avc1.640028','avc1.4d0028','avc1.420028']){const k={codec,width:W,height:H,bitrate:14e6,framerate:FPS};if((await VideoEncoder.isConfigSupported(k)).supported){conf=k;break}}
+ if(!conf)throw Error('Ce navigateur ne sait pas créer de MP4. Utilise Chrome ou Edge.');
+ const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:W,height:H,frameRate:FPS},fastStart:'in-memory'});let bad;
+ const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>bad=e});enc.configure(conf);
+ const c=mk(W,H),x=c.getContext('2d',{alpha:false}),bg=val('bg'),L=layers();
+ for(let i=0;i<N;i++){if(bad)throw bad;frame(x,i/FPS,bg,L);const v=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(v,{keyFrame:i%30==0});v.close();if(i%5==0){say(`Création de la vidéo : ${Math.round(i/N*100)} %`);await new Promise(r=>setTimeout(r))}while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,5))}
+ await enc.flush();mux.finalize();await give(slug()+'.mp4',new Blob([target.buffer],{type:'video/mp4'}));say('Vidéo prête.')}
+async function image(){const L={word:await makeWord(false),guy:makeGuy(false),sub:makeSub(false)};if(!L.word&&!L.guy&&!L.sub)throw Error('Active au moins un élément.');
+ const c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true});frame(x,L.guy?.75:.55,null,L);const d=x.getImageData(0,0,W,H).data;let a=W,b=0,e=H,f=0;for(let y=0;y<H;y++)for(let k=0;k<W;k++)if(d[(y*W+k)*4+3]>3){if(k<a)a=k;if(k>b)b=k;if(y<e)e=y;if(y>f)f=y}
+ const o=mk(b-a+1,f-e+1);o.getContext('2d').drawImage(c,-a,-e);await give(slug()+'.png',await new Promise(r=>o.toBlob(r,'image/png')));say('Image prête.')}
+$('mp4').onclick=()=>run(video);$('png').onclick=()=>run(image);
+
+// --- inputs, remembered on this device
+const IDS=['word','wordOn','guyOn','red','subOn','sub','zoom','dur'];
+function save(){try{localStorage.kit=JSON.stringify({v:IDS.map(i=>[i,$(i).type=='checkbox'?$(i).checked:$(i).value]),r:['pal','pos','bg'].map(n=>[n,val(n)]),p:photo?photo.src:null})}catch{}}
+async function load(){try{const s=JSON.parse(localStorage.kit||'null');if(!s)return;for(const[i,v]of s.v)$(i).type=='checkbox'?$(i).checked=v:$(i).value=v;for(const[n,v]of s.r){const e=[...document.getElementsByName(n)].find(e=>e.value==v);if(e)e.checked=true}if(s.p)photo=await img(s.p)}catch{}}
+const dv=()=>$('durv').textContent=$('dur').value.replace('.',',')+' s';
+let tm;$('f').addEventListener('input',e=>{if(e.target.id=='photo')return;dv();clearTimeout(tm);tm=setTimeout(build,120)});$('f').onsubmit=e=>e.preventDefault();
+$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const u=URL.createObjectURL(f),i=await img(u),m=Math.min(i.width,i.height),c=mk(700,700);c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,700,700);URL.revokeObjectURL(u);photo=await img(c.toDataURL('image/png'));say('')}catch{say('Cette image ne s\'ouvre pas. Essaie en JPG ou PNG.')}e.target.value='';build()};
+$('reset').onclick=()=>{photo=null;build()};
+(async()=>{try{await Promise.all(['200px FredokaOne-Regular','72px Montserrat-ExtraBold'].map(f=>document.fonts.load(f,'É€')));body=await img('data:image/webp;base64,@@BUST@@');await load();dv();await build();requestAnimationFrame(loop);window.ready=true}catch(e){say('Erreur au démarrage : '+e.message)}})();
+}</script></body></html>
