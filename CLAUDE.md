@@ -76,3 +76,7 @@
   Version 3.1 : les boutons agissent sur le clip sélectionné (ligne « Cible » dans le panneau), le panneau charge lui-même `host.jsx` s'il manque.
   Constaté dans le vrai Premiere (Windows) : le panneau s'ouvre, mais « EvalScript error » sur tout en v2/v3. Cause probable : `goto` comme nom de fonction, mot
   réservé pour Adobe, qui rejette alors tout le fichier. Toujours passer `node tools/premiere/check_es3.js host.jsx` (il faut acorn). Le reste n'est testé qu'avec un faux Premiere. Le zip reste hors git.
+  Version 3.2 : onglets **Enchaînement** (`more.js`, l'effet des iPhone de la référence), **SFX** (écoute, volume, import) et **Assets** (flèches, rayons, icônes, import).
+  Mesures de la référence (30 i/s) : l'objet s'ouvre depuis une tranche (largeur 6 % à 100 % en 5 images), le suivant s'ouvre par-dessus 8 images plus tard, l'ancien
+  disparaît au bout de 3 images ; arrivée à 124 % puis pose en 0,8 s. Autres enchaînements : glitch en bandes (3 images de sortie, 4 d'entrée), chute depuis le haut.
+  Banque privée de sons et d'images dans `out/banque/` (hors git), prise en compte par `build.py` ; sans elle, le panneau retombe sur les sons de base.

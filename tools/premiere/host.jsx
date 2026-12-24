@@ -1,6 +1,6 @@
 // Premiere side (ExtendScript, ES3). Called by panel.js through SIP.run(name, args).
 var SIP = {};
-SIP.version = "3.1.0";
+SIP.version = "3.2.0";
 SIP.base = {};          // nodeId -> static motion values before we animated the clip
 SIP.TPS = 254016000000; // ticks per second
 
@@ -305,6 +305,22 @@ SIP.fn = {
         return SIP.freeVideo(a.top ? SIP.topTrack(a.start, a.end) : from, a.start, a.end);
     },
     base: function (a) { return SIP.baseTrack(a.sec); },
+    // a free track just under the object, above its background. a: {id, track, start, end}
+    under: function (a) {
+        var s = SIP.seq(), i, n = s.videoTracks.numTracks, low = -1;
+        for (i = 0; i < a.track; i++) { if (SIP.over(s.videoTracks[i], a.start, a.end)) { low = i; } }
+        for (i = a.track - 1; i > low && i >= 0; i--) { if (!s.videoTracks[i].isLocked()) { return i; } }
+        app.enableQE();
+        qe.project.getActiveSequence().addTracks(1, a.track, 0);
+        if (s.videoTracks.numTracks > n && !SIP.over(s.videoTracks[a.track], a.start, a.end)) { return a.track; }
+        throw new Error("Je n'ai pas pu glisser une piste sous ton objet. Monte ton objet d'une piste, puis recommence.");
+    },
+    // where the pictures of the selected clips are on the disk
+    paths: function (a) {
+        var out = [], i, c;
+        for (i = 0; i < a.ids.length; i++) { c = SIP.byId(a.ids[i]); out.push({ name: String(c.name), path: c.projectItem ? String(c.projectItem.getMediaPath()) : "" }); }
+        return out;
+    },
     // frame capture: hide the tracks from `hide` up, export one frame, then `unshoot` puts everything back
     shoot: function (a) {
         var s = SIP.seq(), i;

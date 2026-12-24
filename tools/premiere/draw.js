@@ -29,7 +29,7 @@ const TR = {
   whip_right: ['Balayage droite', .35, 'whoosh', whip(-1)],
   zoom_thru: ['Zoom traversant', .4, 'whoosh', (c, A, B, k, W, H, f) => smear(c, 10, j => { const q = clamp(k + j * f); q < .5 ? put(c, A, W, H, 1 + 2.2 * (2 * q) ** 3) : put(c, B, W, H, 1 + 1.2 * (2 - 2 * q) ** 3); })],
   spin: ['Rotation', .45, 'whoosh', (c, A, B, k, W, H, f) => { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); smear(c, 12, j => { const e = io(k + j * f * .8), s = Math.sin(Math.PI * e); e < .5 ? put(c, A, W, H, 1 + 1.3 * s, 0, 0, e * 1.6) : put(c, B, W, H, 1 + 1.3 * s, 0, 0, (e - 1) * 1.6); }); }],
-  flash: ['Flash blanc', .3, 'impact', (c, A, B, k, W, H) => { put(c, k < .2 ? A : B, W, H); white(c, k < .2 ? k * 5 : 1 - out3((k - .2) / .8), W, H); }],
+  flash: ['Flash blanc', .3, 'flash_photo', (c, A, B, k, W, H) => { put(c, k < .2 ? A : B, W, H); white(c, k < .2 ? k * 5 : 1 - out3((k - .2) / .8), W, H); }],
   glitch: ['Glitch RGB', .3, 'glitch', (c, A, B, k, W, H, f) => { const n = Math.round(k / f), a = 1 - Math.abs(2 * k - 1) * .75, i = k < .45 ? A : B, x = tmp('gl', W, H); rgb(x, i, W, H, W * .035 * a * (rnd(n) > .5 ? 1 : -1)); c.drawImage(x.canvas, 0, 0); for (let j = 0; j < 7; j++) { const y = Math.floor(rnd(n * 9 + j) * H * .92), h = Math.ceil((.02 + .06 * rnd(n + j * 3)) * H); c.drawImage(x.canvas, 0, y, W, h, (rnd(n * 5 + j) - .5) * W * .35 * a, y, W, h); } }],
   iris: ['Cercle qui s\'ouvre', .45, 'pop', (c, A, B, k, W, H) => { put(c, A, W, H); const r = Math.hypot(W, H) / 2 * out3(k); c.save(); c.beginPath(); c.arc(W / 2, H / 2, r, 0, 7); c.clip(); put(c, B, W, H, 1.12 - .12 * out3(k)); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 16 * H / 1920 * (1 - k); c.beginPath(); c.arc(W / 2, H / 2, r, 0, 7); c.stroke(); }],
   slices: ['Bandes', .5, 'whoosh', (c, A, B, k, W, H) => { put(c, A, W, H); const n = 6, h = H / n; for (let j = 0; j < n; j++) { const e = 1 - out3((k - j * .06) / .7); c.save(); c.beginPath(); c.rect(0, Math.floor(j * h), W, Math.ceil(h) + 1); c.clip(); put(c, B, W, H, 1, (j % 2 ? 1 : -1) * W * e); c.restore(); } }],
@@ -37,19 +37,19 @@ const TR = {
 };
 // effects that redraw the current image: [label, seconds, sound, draw(ctx, A, k, W, H, frame)]
 const SHOT = {
-  punch: ['Zoom punch flouté', .14, 'impact', (c, A, k, W, H) => { const e = Math.sin(Math.PI * clamp(k + .2)); blurred(c, A, W, H, 1 + .08 * e, 9 * e * H / 1920); }],
+  punch: ['Zoom punch flouté', .14, 'zoom_flash', (c, A, k, W, H) => { const e = Math.sin(Math.PI * clamp(k + .2)); blurred(c, A, W, H, 1 + .08 * e, 9 * e * H / 1920); }],
   reveal: ['Révélation pixel', .7, 'glitch', (c, A, k, W, H) => mosaic(c, A, W, H, 1 + 60 * (1 - out3(k)) * H / 1920)],
   impact: ['Impact RGB', .35, 'impact', (c, A, k, W, H, f) => { const e = (1 - k) ** 2, n = Math.round(k / f); rgb(c, A, W, H, W * .02 * e, 1 + .06 * e, (rnd(n) - .5) * W * .05 * e, (rnd(n + 50) - .5) * W * .05 * e); }],
   freeze: ['Arrêt sur image', .9, 'click', (c, A, k, W, H) => { c.save(); c.filter = 'grayscale(1) contrast(1.15)'; put(c, A, W, H, 1.02 + .06 * out3(k)); c.restore(); white(c, .9 * (1 - out3(k * 4)), W, H); }],
 };
 const stroke = (c, col, w, f) => { c.lineCap = c.lineJoin = 'round'; for (const [s, l] of [['rgba(0,0,0,.35)', w * 1.25], [col, w]]) { c.save(); if (s != col) c.translate(w * .15, w * .25); c.strokeStyle = s; c.lineWidth = l; c.beginPath(); f(); c.stroke(); c.restore(); } };
 const mid = (c, W, H, f) => { c.save(); c.translate(W / 2, H / 2); c.scale(H / 1920, H / 1920); f(); c.restore(); };
-const pop = k => k < 1 ? 2.4 - 1.4 * out3(k) : 1, flashc = (col, a) => (c, t, W, H) => { c.fillStyle = `rgba(${col},${a * (1 - out3(t / .3))})`; c.fillRect(0, 0, W, H); };
+const pop = k => k < 1 ? 2.4 - 1.4 * out3(k) : 1, flashc = (col, a) => (c, t, W, H) => { c.fillStyle = `rgba(${col},${a * (1 - out3(t / (a < .8 ? .5 : .3)))})`; c.fillRect(0, 0, W, H); };
 // effects on a transparent image: [label, seconds, sound, draw(ctx, t seconds, W, H, duration)]
 const OV = {
-  flash_vert: ['Flash vert', .3, 'ding', flashc('92,255,92', .45)],
-  flash_blanc: ['Flash blanc', .3, 'pop', flashc('255,255,255', .9)],
-  flash_rouge: ['Flash rouge', .3, 'impact', flashc('255,40,30', .55)],
+  flash_vert: ['Flash vert', .5, 'valide', flashc('92,255,92', .45)],
+  flash_blanc: ['Flash blanc', .3, 'flash_photo', flashc('255,255,255', .9)],
+  flash_rouge: ['Flash rouge', .5, 'alerte', flashc('255,40,30', .55)],
   teinte_rouge: ['Teinte rouge', 1.2, 'impact', (c, t, W, H, D) => { const a = clamp(t / .1) * clamp((D - t) / .2), g = c.createRadialGradient(W / 2, H / 2, H * .15, W / 2, H / 2, H * .62); g.addColorStop(0, `rgba(255,20,10,${.12 * a})`); g.addColorStop(1, `rgba(190,0,0,${.72 * a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }],
   vignette: ['Vignette sombre', 1.5, 'riser', (c, t, W, H, D) => { const a = clamp(t / .25) * clamp((D - t) / .25), g = c.createRadialGradient(W / 2, H / 2, H * .18, W / 2, H / 2, H * .6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${.85 * a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }],
   cercle: ['Cercle rouge', 1.5, 'pop', (c, t, W, H) => mid(c, W, H, () => { c.rotate(-.12); stroke(c, '#ff1f1f', 22, () => c.ellipse(0, 0, 235, 200, 0, -1.9, -1.9 + 6.6 * out3(t / .35) + .001)); })],

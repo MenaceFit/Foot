@@ -7,12 +7,12 @@ from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..", "..")
 out = sys.argv[1]; ext = os.path.join(out, "com.styleiphone")
 shutil.rmtree(ext, ignore_errors=True)
-for d in ("CSXS", "lib", "polices", "sons", "fonds"):
+for d in ("CSXS", "lib", "polices", "sons", "fonds", "banque"):
     os.makedirs(os.path.join(ext, d))
 A = lambda *p: os.path.join(root, "assets", *p)
 esb = os.path.join(root, "tools", "text3d", "node_modules", ".bin", "esbuild")
 T = "--target=chrome88"   # oldest Chromium inside the supported Premiere versions
-for src, dst in ((os.path.join(here, "draw.js"), "draw.js"), (os.path.join(here, "panel.js"), "panel.js"), (os.path.join(here, "text.js"), "text.js"), (os.path.join(here, "audio.js"), "audio.js"), (os.path.join(root, "tools", "text3d", "dist", "t3d.js"), "lib/t3d.js")):
+for src, dst in ((os.path.join(here, "draw.js"), "draw.js"), (os.path.join(here, "more.js"), "more.js"), (os.path.join(here, "panel.js"), "panel.js"), (os.path.join(here, "text.js"), "text.js"), (os.path.join(here, "audio.js"), "audio.js"), (os.path.join(root, "tools", "text3d", "dist", "t3d.js"), "lib/t3d.js")):
     subprocess.run([esb, src, T, "--charset=utf8", "--log-level=warning", "--outfile=" + os.path.join(ext, dst)], check=True)
 shutil.copy(os.path.join(here, "panel.html"), os.path.join(ext, "index.html"))
 js = open(os.path.join(here, "host.jsx"), encoding="utf-8").read()   # ASCII only: Adobe's engine may read the file in the system code page
@@ -28,12 +28,20 @@ for f in ("bg_bleu.mp4", "bg_vert.mp4"):
 DB = dict(whoosh=-10, pop=-8, ding=-9, cash=-8, sparkle=-10, impact=-8, glitch=-12, riser=-12, click=-24)   # levels of the reference mix
 for n, db in DB.items():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", A("sfx", n + ".wav"), "-t", "1.4", "-af", f"volume={db}dB", "-ar", "48000", "-ac", "2", os.path.join(ext, "sons", n + ".wav")], check=True)
-P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"), ("plans", "Style iPhone - Plans"), ("voix", "Style iPhone - Voix"), ("fiches", "Style iPhone - Fiches"), ("controle", "Style iPhone - Contrôle"), ("bandeau", "Style iPhone - Bandeau"), ("transitions", "Style iPhone - Transitions"), ("mouvements", "Style iPhone - Mouvements"), ("effets", "Style iPhone - Effets"), ("textes", "Style iPhone - Textes 3D"),
-     ("personnage", "Style iPhone - Personnage"), ("soustitres", "Style iPhone - Sous-titres"), ("fonds", "Style iPhone - Fonds"), ("sons", "Style iPhone - Sons")]
+# private bank (never in git): BANK/sfx.json {id: [label, seconds, group, ends on playhead]} + sfx/*.wav, assets.json {id: [label, kind]} + assets/*.png
+bank = sys.argv[2] if len(sys.argv) > 2 else os.path.join(root, "out", "banque")
+B = {k: json.load(open(os.path.join(bank, k + ".json"), encoding="utf-8")) if os.path.exists(os.path.join(bank, k + ".json")) else {} for k in ("sfx", "assets")}
+for i in B["sfx"]:
+    shutil.copy(os.path.join(bank, "sfx", i + ".wav"), os.path.join(ext, "sons"))
+for i in B["assets"]:
+    shutil.copy(os.path.join(bank, "assets", i + ".png"), os.path.join(ext, "banque"))
+open(os.path.join(ext, "lib", "bank.js"), "w", encoding="utf-8").write("const BANK=" + json.dumps({**B, "dir": "banque/"}, ensure_ascii=False) + ";\n")
+P = [("studio", "Style iPhone (tout)"), ("auto", "Style iPhone - Montage auto"), ("plans", "Style iPhone - Plans"), ("voix", "Style iPhone - Voix"), ("fiches", "Style iPhone - Fiches"), ("controle", "Style iPhone - Contrôle"), ("bandeau", "Style iPhone - Bandeau"), ("chaine", "Style iPhone - Enchaînement"), ("transitions", "Style iPhone - Transitions"), ("mouvements", "Style iPhone - Mouvements"), ("effets", "Style iPhone - Effets"), ("assets", "Style iPhone - Assets"), ("textes", "Style iPhone - Textes 3D"),
+     ("personnage", "Style iPhone - Personnage"), ("soustitres", "Style iPhone - Sous-titres"), ("fonds", "Style iPhone - Fonds"), ("sons", "Style iPhone - SFX")]
 params = "".join(f"<Parameter>{p}</Parameter>" for p in ("--enable-nodejs", "--mixed-context", "--allow-file-access", "--allow-file-access-from-files"))
 open(os.path.join(ext, "CSXS", "manifest.xml"), "w", encoding="utf-8").write(f"""<?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.1.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.1.0"/>' for i, _ in P)}</ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.styleiphone" ExtensionBundleVersion="3.2.0" ExtensionBundleName="Style iPhone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionList>{"".join(f'<Extension Id="com.styleiphone.{i}" Version="3.2.0"/>' for i, _ in P)}</ExtensionList>
 <ExecutionEnvironment><HostList><Host Name="PPRO" Version="[15.4,99.9]"/></HostList><LocaleList><Locale Code="All"/></LocaleList>
 <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="11.0"/></RequiredRuntimeList></ExecutionEnvironment>
 <DispatchInfoList>{"".join(f'''
@@ -90,6 +98,9 @@ UTILISER
 - Transitions : sélectionne un ou plusieurs clips, choisis, Poser. Elles se posent au début de chaque clip.
 - Effets, mots 3D, fiches : clique sur la vidéo ou l'image dans la timeline, puis Poser. La ligne verte Cible, en bas du panneau, dit où ça ira.
 - Si tu déplaces ensuite un clip, supprime la transition et repose-la : c'est une image du montage à ce moment-là.
+- Enchaînement : ajoute tes PNG détourés dans l'ordre, choisis la façon, Poser. C'est l'effet des iPhone qui s'ouvrent l'un sur l'autre.
+- Assets : flèches, rayons, icônes. Pour des rayons derrière un objet, clique d'abord sur l'objet dans la timeline.
+- SFX : clique pour écouter, Poser. Tes sons et images ajoutés sont gardés dans Documents, Style iPhone, Ma banque.
 - Mouvements : zooms, secousses et entrées, avec de vraies images clés que tu peux modifier.
 - Annuler : Ctrl+Z (Cmd+Z), plusieurs fois, car chaque pose compte pour plusieurs actions.
 

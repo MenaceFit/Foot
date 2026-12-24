@@ -39,5 +39,12 @@ async function process(u8, target = -8, ceil = .87) {
   let g = Math.pow(10, (target - lufs(ch)) / 20), out, l; for (let i = 0; i < 5; i++) { out = limit(ch, g, ceil); l = lufs(out); if (Math.abs(l - target) < .3) break; g *= Math.pow(10, (target - l) * 1.15 / 20); }
   return { bytes: wav(out), lufs: l, dur: r.duration };
 }
-return { process, tighten, lufs };
+// a sound effect ready to drop: silence before it cut (the hit falls on the playhead), 1.4 s at most, same level for all
+async function sfx(u8, end) {
+  let a; try { a = await decode(u8); } catch (e) { throw Error('Ce son ne s\'ouvre pas ici. Essaie en MP3 ou WAV.'); } const X = Array.from({ length: Math.min(2, a.numberOfChannels) }, (_, i) => a.getChannelData(i)), n = a.length; let m = 0, s = 0, e = n - 1; for (const x of X) for (let i = 0; i < n; i++) if (Math.abs(x[i]) > m) m = Math.abs(x[i]);
+  if (m < .001) throw Error('Ce fichier est silencieux.'); const loud = i => X.some(x => Math.abs(x[i]) > m * .03); while (!loud(s)) s++; while (!loud(e)) e--; s = Math.max(0, s - 48); e = Math.min(n, e + 480); if (e - s > 67200) end ? s = e - 67200 : e = s + 67200;
+  const f = Math.min(2400, (e - s) >> 2), g = .224 / m, ch = X.map(x => { const y = x.slice(s, e); for (let i = 0; i < y.length; i++) y[i] *= g * Math.min(1, i / 48) * (end ? 1 : Math.min(1, (y.length - 1 - i) / f)); return y; }); return { bytes: wav(ch), dur: ch[0].length / 48000 };
+}
+const louder = async (u8, db) => { const a = await decode(u8), g = Math.pow(10, db / 20); return wav(Array.from({ length: a.numberOfChannels }, (_, i) => a.getChannelData(i).map(v => Math.max(-.98, Math.min(.98, v * g))))); };
+return { process, tighten, lufs, sfx, louder };
 })();
