@@ -1,6 +1,6 @@
 // Premiere side (ExtendScript, ES3). Called by panel.js through SIP.run(name, args).
 var SIP = {};
-SIP.version = "3.3.0";
+SIP.version = "3.4.0";
 SIP.base = {};          // nodeId -> static motion values before we animated the clip
 SIP.TPS = 254016000000; // ticks per second
 
@@ -145,8 +145,9 @@ SIP.fill = function (clip, it) {
 };
 SIP.isFlip = function (n) { return /horizontal/i.test(n) && /flip|retourn|miroir|sym|spiegel|voltea|capovol|invert/i.test(n); };
 SIP.flipped = function (clip) {
-    for (var i = 0; i < clip.components.numItems; i++) { if (SIP.isFlip(clip.components[i].matchName + " " + clip.components[i].displayName)) { return true; } }
-    return false;
+    var n = 0;                          // two flips cancel out: that is how we turn a clip back
+    for (var i = 0; i < clip.components.numItems; i++) { if (SIP.isFlip(clip.components[i].matchName + " " + clip.components[i].displayName)) { n++; } }
+    return n % 2 === 1;
 };
 // the Horizontal Flip effect has another name in each language: try them, then search the list
 SIP.flipNames = function () {
@@ -249,7 +250,7 @@ SIP.fn = {
         var n = 0, had = 0, want = {}, todo = [], i, j;
         app.enableQE();
         for (i = 0; i < a.ids.length; i++) { want[a.ids[i]] = 1; }
-        SIP.eachVideo(function (c, tr) { if (want[c.nodeId]) { if (SIP.flipped(c)) { had++; } else { todo.push([c, tr]); } } });
+        SIP.eachVideo(function (c, tr) { if (want[c.nodeId]) { if (SIP.flipped(c) !== !!a.off) { had++; } else { todo.push([c, tr]); } } });
         for (i = 0; i < todo.length; i++) {
             var c = todo[i][0], q = SIP.qeClip(todo[i][1], c.start.seconds), before = c.components.numItems, names = SIP.flip ? [SIP.flip] : SIP.flipNames();
             if (!q) { throw new Error("Clip introuvable pour le miroir : " + c.name); }
@@ -287,6 +288,27 @@ SIP.fn = {
         }
         if (a.kind === "blur") { try { fx.properties[2].setValue(true, true); } catch (e3) { d = null; } }   // no dark edges
         return true;
+    },
+    // change the strength of an effect already there, keeping its timing. a: {id, kind, v} -> strength read back, null when there is nothing to change
+    power: function (a) {
+        var k = SIP.FX[a.kind], c = SIP.byId(a.id), fx = SIP.fxOf(c, k), s = SIP.seq(), i, j, p, K, V, ref, top, v, d, q, blur = a.kind === "blur";
+        if (!fx) { return null; }
+        d = (c.projectItem && SIP.dims(c.projectItem)) || [s.frameSizeHorizontal, s.frameSizeVertical];
+        for (i = 0; i < (blur ? 1 : 2); i++) {
+            p = fx.properties[i]; q = blur ? d[1] : (i ? 1 : d[0] / d[1]);
+            v = blur ? a.v * q : Math.max(1, Math.min(4000, Math.round(a.v * q)));
+            if (!p.isTimeVarying()) { if (Number(p.getValue()) === k.off) { return null; } p.setValue(v, true); continue; }
+            K = p.getKeys(); V = []; ref = 900 * q; top = blur ? 0 : 4000;
+            for (j = 0; j < K.length; j++) { V.push(Number(p.getValueAtKey(K[j]))); top = blur ? Math.max(top, V[j]) : Math.min(top, V[j]); }
+            if (blur ? top <= 0 : top >= ref) { return null; }
+            for (j = 0; j < K.length; j++) {
+                if (blur) { V[j] = V[j] / top * v; } else if (V[j] < ref) { V[j] = Math.max(1, Math.round(ref * Math.pow(v / ref, Math.log(V[j] / ref) / Math.log(top / ref)))); }
+                p.setValueAtKey(K[j], V[j], j === K.length - 1);
+            }
+        }
+        p = fx.properties[blur ? 0 : 1];
+        if (!p.isTimeVarying() && Math.abs(Number(p.getValue()) - v) > 1) { throw new Error("Ton Premiere garde l'ancienne valeur (" + p.getValue() + " au lieu de " + Math.round(v) + "). Envoie-moi ce message."); }
+        return Math.round(v);
     },
     // back to a clean picture. The effect stays in the list, set to nothing: scripts cannot delete it
     unfilter: function (a) {

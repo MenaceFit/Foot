@@ -82,4 +82,6 @@
   Banque privée de sons et d'images dans `out/banque/` (hors git), prise en compte par `build.py` ; sans elle, le panneau retombe sur les sons de base.
   Version 3.3 : onglet **Flou et pixels**, vrais effets de Premiere (Flou gaussien, Mosaïque) posés par QE et réglés par images clés (`SIP.fn.filter`, `Draw.VEIL`) :
   tout le clip, début, fin, caché puis révélé, coup rapide, passage. Un effet déjà présent est réglé, pas doublé ; un script ne peut pas le supprimer, seulement le mettre à zéro.
+  Retour du créateur : en 3.3, impossible d'adapter la puissance du flou et des pixels (cause supposée : le curseur ne touchait pas un effet déjà posé). Version 3.4 : le curseur Force modifie l'effet
+  déjà posé sans toucher à ses temps (`SIP.fn.power`), et onglet **Miroir** (sélection ou toute la vidéo ; deux retournements s'annulent pour remettre à l'endroit).
 - Scripts parfums : ton oral et simple, comme un pote qui parle. Pas une vanne par phrase, pas de listes d'ingrédients trop longues, pas de tournures écrites.
