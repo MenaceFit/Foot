@@ -59,6 +59,8 @@
   on doit tout entendre avec le téléphone presque au minimum.
   Image 0 : seau d'enduit versé en gros plan (@thesealcoatinguys 7503217553519496491 à 173,6 s). Varier les chantiers, un plan = ce que dit la phrase.
   Ressort de rétention : un **morceau gris reste au milieu du noir** (carré, triangle) et n'est refermé qu'à la fin, au moment de la chute.
+  Vidéo 3 (Dijon) : la voiture qui roule dans l'enduit frais (@thesealcoatinguys 7609337600742083853, de 0 à 10 s, puis lavage des traces au jet et à la brosse ;
+  recadrer `--crop 400:1048` : un enfant est visible à la fenêtre). Ressort : une injustice filmée à l'image 0, puis celui qui a fait le mal se piège tout seul.
   Sources (accord à demander avant de publier) : **@thesealcoatinguys** (la meilleure, 186 M / 90 M / 49 M, sans logo pendant le travail ; textes
   incrustés au début et à la fin, image utile `--crop 245:1430`), @thedrivewayguypa (40 M, bitume fissuré), @blackmagic.598 (21 M),
   @sealcoatingman (17 M, sous-titres), @seal.central.sealcoating (11 M), @sealcoatingislife (30 M, vrai 9:16, mais filigrane : ne pas l'effacer).
