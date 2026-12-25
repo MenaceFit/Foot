@@ -93,4 +93,6 @@
   case « La vidéo continue de bouger »), durée réglable, son calé sur la coupe (6e valeur de `sfx.json` = instant le plus fort). Pas de stroboscope (épilepsie), pas d'éclats.
   Miroir refait : le cadrage suit (`SIP.across` : position, rotation, ancrage, images clés), toutes les pistes, un 2e clic remet à l'endroit, les transitions déjà posées suivent.
   SFX : le créateur trouvait les 8 sons extraits de la vidéo iPhone mauvais (mono, étouffés) : remplacés par 28 sons propres en stéréo (ElevenLabs + synthèse), rangés par usage, et « Créer un son » dans le panneau.
+  Version 3.7 : onglet **Emojis** (`emoji.js`) = les 44 emojis Apple animés du pack « Émojis Animés » du créateur (ProRes 4444, 550 Mo) convertis en images WebP mises bout à bout
+  (`out/banque/emojis.json` et `emojis/`, 56 Mo, hors git). Un seul (images clés modifiables), pluie, ou qui montent comme en live ; ajout de GIF, WebP et PNG animés. Pas de cœur, feu ni main dans ce pack.
 - Scripts parfums : ton oral et simple, comme un pote qui parle. Pas une vanne par phrase, pas de listes d'ingrédients trop longues, pas de tournures écrites.

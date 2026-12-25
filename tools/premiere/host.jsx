@@ -1,6 +1,6 @@
 // Premiere side (ExtendScript, ES3). Called by panel.js through SIP.run(name, args).
 var SIP = {};
-SIP.version = "3.6.0";
+SIP.version = "3.7.0";
 SIP.base = {};          // nodeId -> static motion values before we animated the clip
 SIP.TPS = 254016000000; // ticks per second
 
