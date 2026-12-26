@@ -63,6 +63,12 @@
   recadrer `--crop 400:1048` : un enfant est visible à la fenêtre). Ressort : une injustice filmée à l'image 0, puis celui qui a fait le mal se piège tout seul.
   Vidéo 4 (Angers) : le client coincé qui sort sa voiture sur une planche et des tapis posés sur l'enduit frais (@thesealcoatinguys 7681064086653750542, en 1080p : format
   `bytevc1_1080p`, image utile `--crop 245:1430`, ou `245:1140` quand un sous-titre est incrusté). Ressort : un compte à rebours (la femme qui accouche) et un seul chantier du début à la fin.
+  Vidéo 5 (Limoges) : 1400 € facturés à sa propre mère, facture encadrée (@thesealcoatinguys 7508528019791727914, dame aux beignets ; `245:1100` pour couper les sous-titres incrustés,
+  billets comptés à 52,5 s de 7508554749185183018). Toujours contrôler le début ET la fin de chaque plan : un mot anglais incrusté peut n'apparaître que sur 3 images.
+  **Méthode du créateur (doc « Claude MasterV3 », déc. 2026)** pour les scripts « repost amélioré », toutes niches : prix choquant dans les 2 premières phrases (argent, famille), environ 200 mots en voix IA
+  (250 en vraie voix), phrases reliées (et, donc, mais), auto-critique avant d'écrire, **jamais deux fois la même structure, le même début ni la même fin**, enjeu implicite (ne jamais dire « reste jusqu'à la fin »),
+  twist émotionnel. Les 4 premiers scripts bitume répètent « personne ne connaît ce métier, 5000 € par mois » et finissent par « Toi, tu… ? » : varier. Demander ensuite les stats TikTok (visionnage moyen de 20 s
+  ou plus, 20 % jusqu'à la fin, 50 % après le hook) et corriger le script suivant. Pas d'histoire inventée sur une célébrité nommée.
   Sources (accord à demander avant de publier) : **@thesealcoatinguys** (la meilleure, 186 M / 90 M / 49 M, sans logo pendant le travail ; textes
   incrustés au début et à la fin, image utile `--crop 245:1430`), @thedrivewayguypa (40 M, bitume fissuré), @blackmagic.598 (21 M),
   @sealcoatingman (17 M, sous-titres), @seal.central.sealcoating (11 M), @sealcoatingislife (30 M, vrai 9:16, mais filigrane : ne pas l'effacer).
