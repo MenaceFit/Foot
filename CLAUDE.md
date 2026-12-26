@@ -72,6 +72,13 @@
   Sources (accord à demander avant de publier) : **@thesealcoatinguys** (la meilleure, 186 M / 90 M / 49 M, sans logo pendant le travail ; textes
   incrustés au début et à la fin, image utile `--crop 245:1430`), @thedrivewayguypa (40 M, bitume fissuré), @blackmagic.598 (21 M),
   @sealcoatingman (17 M, sous-titres), @seal.central.sealcoating (11 M), @sealcoatingislife (30 M, vrai 9:16, mais filigrane : ne pas l'effacer).
+  **Durée (demande du créateur, 26 déc. 2026) : jamais plus de 1 min 02**, pour un meilleur temps de visionnage ; viser 60,5 à 61,5 s (la monétisation TikTok demande plus d'une minute),
+  soit environ 185 à 195 mots. Cette règle remplace les durées de 65 à 70 s notées plus haut, toutes niches.
+  Sources ajoutées le 26 déc. 2026 (`bank_seal/v/`, accord à demander). **Marquage routier** (peinture jaune ou blanche fondue, 1080x1920, sans texte incrusté) : **@karlthelinepainter** (33 M et 31 M, filmé
+  à la 1re personne), **@roadmarking4u** (35 M, bonhomme jaune), @colchesterroadmar (4 M, « SCHOOL », rond « 20 »). Enrobé chaud : @asphaltcareservices (15,7 M, rouleau sur un carré noir),
+  @allamericanasphalt (5 M, vue de drone), @silindirasfalt (24 M, Turquie). Sealcoating : @mika.cleaning (15 M), @driveway.seal (9,6 M) et @blackmagic.598 (texte incrusté, à recadrer).
+  Attention : mots anglais au sol (SLOW, SCHOOL), à l'envers en miroir ; préférer flèches, bonhomme, lignes et passages piétons.
+  Chine : Douyin et Xiaohongshu demandent un compte connecté, Kuaishou bloque ; sur Bilibili, les vidéos de sealcoating à 3 ou 4 M sont des reprises américaines avec logo et sous-titres (ne pas les prendre).
   Bitume chaud : @caliboi559mn (127 M). Sols en résine : @bigpoxy.floors (63 M), @interiorsinmotion (19 M). Chine : @zhong_qing (90 M, lavage) et
   @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
