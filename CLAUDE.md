@@ -83,6 +83,11 @@
   Autres : @baseline_flooring (34 M, lignes de gymnase), @bigboystriping (15 M, nuit), @jakepaintsroads (6 M, texte incrusté), à vérifier : @mrtypan (16 M), @coastpave (9 M).
   Vidéo 6 (Toulouse) : un patron paie 500 € pour effacer une place handicapé, le peintre en fait deux (@karlthelinepainter 7708520510912564502 : dessin usé, sol mouillé, bâtiment à 96 s ; texte incrusté
   de 0 à 3,5 s). Ressort : injustice, argent pris, retournement (« mon chef, c'est mon père »). Voix **Noé** (ElevenLabs `7pDdnNI6PhXmAp0pXFZm`, vitesse 1,1) à la place de Kevin : avis du créateur attendu.
+  **Stats de la vidéo 5** (4 h après publication, voix Kevin, 65,5 s) : 2 154 vues, 26,2 s de visionnage moyen, 26,9 % jusqu'au bout, mais 54 likes, 5 commentaires, **0 partage**.
+  La rétention est bonne, c'est l'envie de partager et de commenter qui manque : viser un sujet qui divise ou qu'on envoie à quelqu'un (parents, école, mairie), avec un vrai choix à la fin.
+  Vidéo 7 (Nantes) : 1500 € d'amende pour avoir peint un passage piéton devant l'école de sa fille (@karlthelinepainter 7663183405663767830 à la 1re personne et 7541287067758644502 en plan large au
+  crépuscule, texte incrusté jusqu'à 5 s ; nuit 7650008312682958102 et @bigboystriping ; @colchesterroadmar ; @remelo53 7706492440420650262, voiture rouge à 35,95 s). Voix Kevin.
+  Peinture blanche à l'image : `SUBS_STRONG = True` dans `edit.py` (contour et ombre plus marqués, sinon les sous-titres blancs se perdent).
   Bitume chaud : @caliboi559mn (127 M). Sols en résine : @bigpoxy.floors (63 M), @interiorsinmotion (19 M). Chine : @zhong_qing (90 M, lavage) et
   @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.

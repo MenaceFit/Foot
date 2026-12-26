@@ -11,7 +11,7 @@ from engine import W, H, paste
 from fx_artisan import XB
 
 
-def simple_caption(text, size=66, depth=5, max_w=860):
+def simple_caption(text, size=66, depth=5, max_w=860, shadow_a=0.55, edge=2):
     text = text.upper().rstrip(".,;:")
     f = ImageFont.truetype(XB, size)
     while f.getlength(text) > max_w:
@@ -22,10 +22,10 @@ def simple_caption(text, size=66, depth=5, max_w=860):
     mask = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(mask)
     for i in range(depth + 1):                                   # the whole volume + hairline edge
-        d.text((pad + i * 0.6, pad + i), text, font=f, fill=255, stroke_width=2)
+        d.text((pad + i * 0.6, pad + i), text, font=f, fill=255, stroke_width=edge)
     shadow = Image.new("L", (w, h), 0)
     shadow.paste(mask, (3, 6))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.55))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(7 if edge < 4 else 10)).point(lambda v: int(v * shadow_a))
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     im.paste((0, 0, 0, 255), (0, 0), shadow)
     im.alpha_composite(Image.composite(Image.new("RGBA", (w, h), (24, 25, 29, 255)), Image.new("RGBA", (w, h), (24, 25, 29, 0)), mask))
@@ -39,9 +39,10 @@ def simple_caption(text, size=66, depth=5, max_w=860):
 
 
 class SimpleSubs:
-    def __init__(self, chunks, y=0.5 * H, size=66):
+    def __init__(self, chunks, y=0.5 * H, size=66, strong=False):
         self.y = y
-        self.items = [(t0, t1, simple_caption(txt, size)) for t0, t1, txt in chunks]
+        k = dict(shadow_a=1.0, edge=4) if strong else {}         # strong: white paint behind the words
+        self.items = [(t0, t1, simple_caption(txt, size, **k)) for t0, t1, txt in chunks]
 
     def draw(self, canvas, t):
         for t0, t1, sp in self.items:

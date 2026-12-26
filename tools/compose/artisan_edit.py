@@ -48,7 +48,7 @@ scenes = [Scene(t0s[i], t0s[i + 1], Clip(J("sh", n + ".mp4"), z0=1.0, z1=ZOOM.ge
 chunks = chunk2(words)
 until = cfg.get("BANNER_UNTIL")
 hook_end = next((w["e"] for w in words if w["w"] == until), 3.0) + 0.4
-overlays = [SimpleSubs(chunks, y=cfg.get("SUBS_Y", 0.5) * 1920) if cfg.get("SUBS") == "simple"
+overlays = [SimpleSubs(chunks, y=cfg.get("SUBS_Y", 0.5) * 1920, strong=cfg.get("SUBS_STRONG", False)) if cfg.get("SUBS") == "simple"
             else ColorSubs(chunks, y=cfg.get("SUBS_Y", 0.78) * 1920)]
 if cfg.get("BANNER"):
     overlays.insert(0, HookBanner(cfg["BANNER"], [J(p) for p in cfg.get("EMOJIS", [])], 0.0, hook_end,
