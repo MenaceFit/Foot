@@ -98,6 +98,18 @@
   puis `tighten_voice.py` et assemblage. Avis du créateur attendu.
   Bitume chaud : @caliboi559mn (127 M). Sols en résine : @bigpoxy.floors (63 M), @interiorsinmotion (19 M). Chine : @zhong_qing (90 M, lavage) et
   @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.
+  **Étude « repost amélioré » en France (27 déc. 2026)**, sur les vraies stats de comptes et une cinquantaine de transcriptions. Comptes qui marchent : @tombcare (médiane 488 k, 23 vidéos à plus d'un million),
+  @osteo_paris (médiane 71 k), @craizyjob (tapis, médiane 40 k), @leschroniquesdupinceau (médiane 7 k, 2 vidéos à plus d'un million), @deven_au_macdo (marquage au sol, médiane 1,4 k, une à 1,9 M),
+  **@sike_custom** (allées et béton : 1,2 M et 333 k), @romainquicoupe (6,6 M). Points communs des vidéos qui percent : une dispute ou un geste généreux avec UNE personne précise, un jugement moral dont on débat
+  (patron, voisin, radin, « j'aurais fait quoi ? »), l'enjeu dès la première phrase, un seul chantier qui avance à l'image. Ce qui retombe : mystère poétique inventé, explication technique, formule recyclée.
+  Norme du format (vraie aussi pour les échecs) : environ 240 mots par minute et une dizaine de coupes par minute. La vidéo 8 avait 45 coupes sur 10 chantiers : à ne plus faire, viser moins de 25 plans.
+  **Correction** : 1 partage pour 3 900 vues n'est PAS le blocage (les vidéos à un million en ont 0,2 à 1 pour 1 000 vues). Le hasard et le volume comptent : le même script de @leschroniquesdupinceau
+  a fait 1,4 M puis 1,5 k. Moins de 5 k vues sur quelques vidéos est normal ; aucun seuil officiel de rétention n'existe.
+  Vidéo 9 (Perpignan) : un livreur en scooter plante 4000 € de béton frais, parce que le narrateur a écrit « Passez par l'allée » ; choix entre se taire et avouer, le livreur est embauché et devient son chef.
+  Images : @jacob.roche5mg 7023665237152795905 et @mr_tik 7227359027489967368 (même scène, ouvrier avec téléphone en main), @klkbuilds, @henson.concrete, @z.essentials, @concretepimp69 (accord à demander).
+  Plaque masquée, visages des ouvriers hors cadre (l'histoire est inventée). 245 mots, 24 plans.
+  **SFX du créateur** (apparition, flash, clic, riser, caisse) : ils sont maintenant voulus, discrets, coupés à 1,4 s, riser calé pour finir sur la révélation. Toujours pas de musique.
+  Voix Kevin de nouveau disponible par le connecteur ElevenLabs (`zVrWtLr70jn6SeaARX0i`, `eleven_v4`, environ 740 crédits par prise) : prendre 2 prises, transcrire, resserrer, puis `atempo` jusqu'à 1,1.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
