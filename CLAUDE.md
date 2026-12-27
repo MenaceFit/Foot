@@ -108,7 +108,7 @@
   Vidéo 9 (Perpignan) : un livreur en scooter plante 4000 € de béton frais, parce que le narrateur a écrit « Passez par l'allée » ; choix entre se taire et avouer, le livreur est embauché et devient son chef.
   Images : @jacob.roche5mg 7023665237152795905 et @mr_tik 7227359027489967368 (même scène, ouvrier avec téléphone en main), @klkbuilds, @henson.concrete, @z.essentials, @concretepimp69 (accord à demander).
   Plaque masquée, visages des ouvriers hors cadre (l'histoire est inventée). 245 mots, 24 plans.
-  **SFX du créateur** (apparition, flash, clic, riser, caisse) : ils sont maintenant voulus, discrets, coupés à 1,4 s, riser calé pour finir sur la révélation. Toujours pas de musique.
+  **SFX (bitume et béton)** : après écoute, le créateur ne garde QUE le son de caisse (« kaching »), sur les sommes d'argent. Ni apparition, ni flash, ni clic, ni riser. Pas de musique.
   Voix Kevin de nouveau disponible par le connecteur ElevenLabs (`zVrWtLr70jn6SeaARX0i`, `eleven_v4`, environ 740 crédits par prise) : prendre 2 prises, transcrire, resserrer, puis `atempo` jusqu'à 1,1.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
