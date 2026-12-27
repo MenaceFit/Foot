@@ -113,9 +113,13 @@
   **Hook doublé à la porte (demande du créateur, modèle : la vidéo à 6,6 M de @romainquicoupe)** : prendre une vraie scène filmée où deux personnes se parlent (artisan qui sonne chez un client) et la redoubler
   en français avec deux voix, dialogue réécrit pour être viral, plan fixe d'une seule prise, puis enchaîner sur les images de bitume. Caler chaque réplique sur les gestes d'origine (qui parle, main levée, poignée de main).
   Sources de scènes à la porte (accord à demander) : **@sbpressurewashing** (7381147196487372063 : porte de 0 à 20,4 s, 1080x1920, sous-titres incrustés coupés par `--crop 626:1294`), @sbmowing.
-  Vidéo 10 (Béziers) : « le dernier qui m'a dit ça est parti avec 8000 euros. – Je sais, c'était mon patron. » Le dialogue tient jusqu'à 17,7 s ; chute dite par le vieux monsieur (« c'est le seul qui est revenu »), retour à la porte.
-  Voix : Kevin + « Voix grand père » (ElevenLabs `t4fHUMAMZxaaV2inHOnb`, `eleven_v4`), répliques générées dans un seul texte par voix puis découpées sur les silences. Maison en briques de @thedrivewayguypa
-  7633270120344833293 (raccord avec la porte), ancien chantier 7657648790614166797 (texte incrusté avant 12 s et vers 102 s). `SUBS_Y = 0.62` pour laisser les visages libres. Bien préciser en description que l'histoire est une fiction.
+  **Dialogue de 5 secondes maximum (correction du créateur, la 1re version à 17,7 s était « bien trop longue »)** : 3 répliques, une info choc par réplique, puis le récit. Réactions courtes et parlées (« Ah non ! »),
+  jamais de réplique d'explication. Pour la qualité : balises de jeu `eleven_v4` (`[angry]`, `[ashamed, quietly]`), plusieurs prises de chaque réplique, une voix d'acteur plutôt qu'une voix de narrateur, répliques qui
+  s'enchaînent sans blanc, champ-contrechamp (un cadrage par réplique), et son « sur place » avec `pedalboard` (coupe-bas 130 Hz, compression, petites réflexions de 11 à 29 ms, réverbe très courte), sans bruit d'ambiance.
+  Vidéo 10 (Béziers), version 2 : « Je vous refais l'allée, gratuitement. – Ah non ! Le dernier, il m'a piqué 8000 balles ! – Je sais. C'était mon patron. » (4,9 s) ; total 60,8 s, 24 plans ; chute dite par le vieux
+  monsieur (« c'est le seul qui est revenu »), retour à la porte. Voix : Kevin + **Olivier** (acteur, ElevenLabs `GFj5Qf6cNQ3Lgp8VKBwc`, avis du créateur attendu ; il remplace « Voix grand père » `t4fHUMAMZxaaV2inHOnb`).
+  Maison en briques de @thedrivewayguypa 7633270120344833293 (raccord avec la porte), ancien chantier 7657648790614166797 (texte incrusté avant 12 s et vers 102 s). `SUBS_Y = 0.62` pour laisser les visages libres.
+  Bien préciser en description que l'histoire est une fiction.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
