@@ -88,6 +88,14 @@
   Vidéo 7 (Nantes) : 1500 € d'amende pour avoir peint un passage piéton devant l'école de sa fille (@karlthelinepainter 7663183405663767830 à la 1re personne et 7541287067758644502 en plan large au
   crépuscule, texte incrusté jusqu'à 5 s ; nuit 7650008312682958102 et @bigboystriping ; @colchesterroadmar ; @remelo53 7706492440420650262, voiture rouge à 35,95 s). Voix Kevin.
   Peinture blanche à l'image : `SUBS_STRONG = True` dans `edit.py` (contour et ombre plus marqués, sinon les sous-titres blancs se perdent).
+  Stats de la vidéo 5 après 15 h : 3 897 vues, 27,4 s de visionnage moyen, 28,4 % jusqu'au bout, 93 likes, 6 commentaires, **1 partage**. Le créateur pense que c'est le côté satisfaisant qui retient :
+  garder du noir qui coule ou se lisse à l'image du début à la fin, et chercher l'histoire qu'on envoie à un pote. Il autorise le vulgaire et le totalement loufoque.
+  Vidéo 8 (près de Clermont) : payé 800 € par la mairie pour effacer un dessin obscène, que le narrateur peint lui-même autour des trous pour faire refaire la rue ; tout le village en veut un.
+  Règles : ne jamais montrer le dessin (peinture ordinaire à l'image), gros mot écrit « b*te » dans les sous-titres, recadrer sous le visage de @marquize.7. Image 0 : flaque noire tirée à la raclette
+  (@thesealcoatinguys 7721502888270499103 à 0,3 s).
+  Sources ajoutées le 27 déc. 2026 (accord à demander) : **@marquize.7** (nids-de-poule, 40 M et 38,6 M, 720x1280, parle français), **@harrypearl1** (27 M, enrobé chaud qui fume, 1080x1920), à vérifier : @pindog21, @atriumcraft.
+  **Voix gratuite** (crédit ElevenLabs vide jusqu'à la mi-janvier 2027) : Qwen3-TTS-12Hz-0.6B-CustomVoice en local, voix « aiden », `language="French"`, nombres écrits en lettres, deux prises par paragraphe,
+  puis `tighten_voice.py` et assemblage. Avis du créateur attendu.
   Bitume chaud : @caliboi559mn (127 M). Sols en résine : @bigpoxy.floors (63 M), @interiorsinmotion (19 M). Chine : @zhong_qing (90 M, lavage) et
   @morandi_jason (8 M, autonivelant) ; Bilibili et Douyin reprennent surtout les vidéos américaines sur ce métier.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
