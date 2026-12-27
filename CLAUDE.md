@@ -118,7 +118,12 @@
   s'enchaînent sans blanc, champ-contrechamp (un cadrage par réplique), et son « sur place » avec `pedalboard` (coupe-bas 130 Hz, compression, petites réflexions de 11 à 29 ms, réverbe très courte), sans bruit d'ambiance.
   Vidéo 10 (Béziers), version 2 : « Je vous refais l'allée, gratuitement. – Ah non ! Le dernier, il m'a piqué 8000 balles ! – Je sais. C'était mon patron. » (4,9 s) ; total 60,8 s, 24 plans ; chute dite par le vieux
   monsieur (« c'est le seul qui est revenu »), retour à la porte. Voix : Kevin + **Olivier** (acteur, ElevenLabs `GFj5Qf6cNQ3Lgp8VKBwc`, avis du créateur attendu ; il remplace « Voix grand père » `t4fHUMAMZxaaV2inHOnb`).
-  Maison en briques de @thedrivewayguypa 7633270120344833293 (raccord avec la porte), ancien chantier 7657648790614166797 (texte incrusté avant 12 s et vers 102 s). `SUBS_Y = 0.62` pour laisser les visages libres.
+  **Version 3 (le créateur a trouvé la voix d'Olivier « pas agréable » et les clips pas assez nets)** : Olivier abandonné (mesure : 10 à 13 dB d'aigus de plus que les autres voix, criard), remplacé par **David**
+  (`fEtpdogpDkBrq53KdupV`, la cinquantaine, grave et chaleureux, avis du créateur attendu ; en réserve : Denis `FG8zfqqRYF7D00PJlTzj`, Alain `c21jLBggoCD9R3AJ2nTU`). Balises douces (`[bitter, natural]`, `[calm, warm]`), jamais `[angry]`.
+  **Ne plus mettre d'effet « sur place » sur les voix** (réflexions, réverbe, compression en plus) : voix propre, et `PRESENCE = 1.5` dans `edit.py` (moins d'aigus dans `loud_voice`).
+  **Netteté des clips** : vérifier la vraie définition avant de choisir (`ffprobe`, format `bytevc1_1080p`) ; jamais de source 720p, pas de recadrage serré (moins de 1000 px de haut) sur la porte, pas d'agrandissement par IA sur
+  un visage (il le déforme). Les plus nets : @thesealcoatinguys 7721135925606157582 (texte avant 5,3 s et après 62 s) et 7721502888270499103 (« AHEAD » de 57,6 à 58,5 s, texte de 63 à 78 s), `245:1430`, presque 2 fois plus de détail que @thedrivewayguypa.
+  Version 2 : maison en briques de @thedrivewayguypa 7633270120344833293 (raccord avec la porte), ancien chantier 7657648790614166797 (texte incrusté avant 12 s et vers 102 s). `SUBS_Y = 0.62` pour laisser les visages libres.
   Bien préciser en description que l'histoire est une fiction.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.

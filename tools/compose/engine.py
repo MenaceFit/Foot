@@ -604,12 +604,12 @@ def mix(out_path, duration, voice=None, music=None, sfx=(), music_db=-17, voice_
     subprocess.run(cmd, check=True)
 
 
-def loud_voice(path, target=-9.0, ceiling=0.89):
+def loud_voice(path, target=-9.0, ceiling=0.89, presence=3.5):
     """Makes a voice mix loud enough for a phone at low volume (in place): rumble cut, presence boost, strong
     compression, then gain to `target` LUFS into an oversampled limiter. TikTok voices sit around -9 to -11 LUFS."""
     import re
     tmp = path + ".loud.wav"
-    tone = ("highpass=f=95,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=0.9:g=3.5,"
+    tone = (f"highpass=f=95,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=0.9:g={presence},"
             "acompressor=threshold=-24dB:ratio=4:attack=4:release=90:makeup=4dB")
     gain = 0.0
     for _ in range(4):

@@ -8,7 +8,7 @@ WORK_DIR (nothing of it is in the repository):
             made with tools/clips/flip_cut.py
   edit.py   LEAD, BANNER (1-2 lines), EMOJIS (png paths), BANNER_UNTIL (word), FIX {raw or @start: shown}, ZOOM {shot: z},
              ZOOM_ALL (1.0 for shots cut with --frame), BANNER_Y, SUBS_Y (0..1),
-             SUBS = "simple" -> small plain white captions in the middle (fx_simple); no BANNER -> no box, LOUD = loudness of the voice (-8 LUFS),
+             SUBS = "simple" -> small plain white captions in the middle (fx_simple); no BANNER -> no box, LOUD = loudness of the voice (-8 LUFS), PRESENCE = dB at 3 kHz (3.5, lower = softer),
              SFX [(wav, time, db[, max_len])] (optional: natural sound of the clips, whooshes, pops),
              CAMERA(t0s) -> fx_osteo.Camera and ARROWS(camera) -> [fx_osteo.Arrow] (optional, osteo look)
 WORKERS=4 renders the video in 4 parallel parts, joined without re-encoding.
@@ -67,7 +67,7 @@ if os.environ.get("STILLS"):
     sys.exit(0)
 audio = os.path.splitext(out)[0] + "_mix.wav"
 mix(audio, END, voice=J("voice_cut.wav"), sfx=[(J(p), *r) for p, *r in cfg.get("SFX", [])])
-print("voice", loud_voice(audio, cfg.get("LOUD", -8.0)), "LUFS")
+print("voice", loud_voice(audio, cfg.get("LOUD", -8.0), presence=cfg.get("PRESENCE", 3.5)), "LUFS")
 n_w = int(os.environ.get("WORKERS", 1))
 if n_w == 1:
     video.render(out, audio)
