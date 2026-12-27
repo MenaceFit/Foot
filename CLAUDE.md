@@ -110,6 +110,12 @@
   Plaque masquée, visages des ouvriers hors cadre (l'histoire est inventée). 245 mots, 24 plans.
   **SFX (bitume et béton)** : après écoute, le créateur ne garde QUE le son de caisse (« kaching »), sur les sommes d'argent. Ni apparition, ni flash, ni clic, ni riser. Pas de musique.
   Voix Kevin de nouveau disponible par le connecteur ElevenLabs (`zVrWtLr70jn6SeaARX0i`, `eleven_v4`, environ 740 crédits par prise) : prendre 2 prises, transcrire, resserrer, puis `atempo` jusqu'à 1,1.
+  **Hook doublé à la porte (demande du créateur, modèle : la vidéo à 6,6 M de @romainquicoupe)** : prendre une vraie scène filmée où deux personnes se parlent (artisan qui sonne chez un client) et la redoubler
+  en français avec deux voix, dialogue réécrit pour être viral, plan fixe d'une seule prise, puis enchaîner sur les images de bitume. Caler chaque réplique sur les gestes d'origine (qui parle, main levée, poignée de main).
+  Sources de scènes à la porte (accord à demander) : **@sbpressurewashing** (7381147196487372063 : porte de 0 à 20,4 s, 1080x1920, sous-titres incrustés coupés par `--crop 626:1294`), @sbmowing.
+  Vidéo 10 (Béziers) : « le dernier qui m'a dit ça est parti avec 8000 euros. – Je sais, c'était mon patron. » Le dialogue tient jusqu'à 17,7 s ; chute dite par le vieux monsieur (« c'est le seul qui est revenu »), retour à la porte.
+  Voix : Kevin + « Voix grand père » (ElevenLabs `t4fHUMAMZxaaV2inHOnb`, `eleven_v4`), répliques générées dans un seul texte par voix puis découpées sur les silences. Maison en briques de @thedrivewayguypa
+  7633270120344833293 (raccord avec la porte), ancien chantier 7657648790614166797 (texte incrusté avant 12 s et vers 102 s). `SUBS_Y = 0.62` pour laisser les visages libres. Bien préciser en description que l'histoire est une fiction.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
