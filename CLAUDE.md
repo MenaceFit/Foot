@@ -125,6 +125,11 @@
   un visage (il le déforme). Les plus nets : @thesealcoatinguys 7721135925606157582 (texte avant 5,3 s et après 62 s) et 7721502888270499103 (« AHEAD » de 57,6 à 58,5 s, texte de 63 à 78 s), `245:1430`, presque 2 fois plus de détail que @thedrivewayguypa.
   Version 2 : maison en briques de @thedrivewayguypa 7633270120344833293 (raccord avec la porte), ancien chantier 7657648790614166797 (texte incrusté avant 12 s et vers 102 s). `SUBS_Y = 0.62` pour laisser les visages libres.
   Bien préciser en description que l'histoire est une fiction.
+  Vidéo 11 (Vierzon), même format, autre scène et autre histoire : « Votre mari a payé pour refaire l'allée. – Mon mari ? Il est mort y a deux ans. – Madame… il m'a appelé hier. » (4,9 s, sans « Bonjour » : on entre direct dans
+  le choc) ; total 61,1 s, 24 plans. Ressort : mystère du mort qui appelle, résolu vers 45 % (le fils porte le même prénom), bout gris laissé au milieu puis refermé par le fils, traces de chaussons, question de pardon.
+  Scène : @sbpressurewashing 7355716481692224814 (dame en robe de chambre, 1080x1920, texte coupé par `605:1315`, porte qui s'ouvre de 0 à 3 s). Bitume : un seul chantier, @thesealcoatinguys 7510700235304488238 (`245:1430`, aucun
+  texte de 8 à 182 s, le plus net de la banque : ombre de l'ouvrier sur l'herbe, bout gris à 78, 93, 104 et 121 s, traces de pas à 115 et 130 s, chaussons au bord à 132 et 140 s ; visage de l'ouvrier à 61 et 148 s, à éviter).
+  Voix de la dame : **Clo** (ElevenLabs `EMuO6fFLrXKOryHzij6K`, grand-mère douce, avis du créateur attendu ; en réserve Loulou `1T2MOlQA0Xp3hNv1dBxp`).
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
