@@ -129,7 +129,14 @@
   le choc) ; total 61,1 s, 24 plans. Ressort : mystère du mort qui appelle, résolu vers 45 % (le fils porte le même prénom), bout gris laissé au milieu puis refermé par le fils, traces de chaussons, question de pardon.
   Scène : @sbpressurewashing 7355716481692224814 (dame en robe de chambre, 1080x1920, texte coupé par `605:1315`, porte qui s'ouvre de 0 à 3 s). Bitume : un seul chantier, @thesealcoatinguys 7510700235304488238 (`245:1430`, aucun
   texte de 8 à 182 s, le plus net de la banque : ombre de l'ouvrier sur l'herbe, bout gris à 78, 93, 104 et 121 s, traces de pas à 115 et 130 s, chaussons au bord à 132 et 140 s ; visage de l'ouvrier à 61 et 148 s, à éviter).
-  Voix de la dame : **Clo** (ElevenLabs `EMuO6fFLrXKOryHzij6K`, grand-mère douce, avis du créateur attendu ; en réserve Loulou `1T2MOlQA0Xp3hNv1dBxp`).
+  Voix de la dame : **Clo** (ElevenLabs `EMuO6fFLrXKOryHzij6K`, grand-mère douce ; en réserve Loulou `1T2MOlQA0Xp3hNv1dBxp`). Avis du créateur sur la vidéo 11 : « Excellent », puis demande de **meilleures voix**.
+  Vidéo 12 (Montauban), même format : « Madame, vous me connaissez pas. – Euh… non. – C'est mon frère qui vous a cambriolée. » (4,7 s) ; total 61,6 s, 24 plans. Ressort : dette morale du frère, la dame savait depuis le début
+  (l'assiette « sans petits pois »), bout gris refermé, puis le fils débarque ; fin sur un choix impossible (« vous le donnez, le nom ? »). La faute retombe toujours sur quelqu'un qu'on ne voit jamais.
+  **Les personnages parlent aussi pendant le récit** (la dame et son fils disent leurs répliques au lieu d'être racontés). Voix (avis attendu) : **Nathan** (`Ayvd8fDj52DfUWXZeAFe`, narrateur, balise `[lively, expressive, telling a crazy
+  story to a friend]`, sinon il est plat), **Loulou** (la dame), Denis (`FG8zfqqRYF7D00PJlTzj`, le fils). Écartés, trop aigus : Hugo `3Tp5mYhT9wrfnry9pzvV`, Lucien `SFB33nwu9KAKT7Dy3QNg`.
+  Mettre deux balises au début d'une prise peut les faire prononcer : contrôler la 1re seconde. Ne pas reprendre la même somme d'argent d'une vidéo à l'autre (3200 € en vidéo 11, 6500 € en vidéo 12).
+  Scène : @sbpressurewashing 7464752255380524318 (dame en polaire, texte coupé par `612:1300` ou `612:1000` avec `--cx .4`, main devant la bouche à 23 s, dame de profil à 25,3 s). Bitume : @thesealcoatinguys 7516647404586765581
+  (`245:1430`, sans texte de 5 à 180 s ; triangle gris refermé de 152,2 à 155,5 s ; collègue de dos à 95 s ; bord net à 45 s).
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
