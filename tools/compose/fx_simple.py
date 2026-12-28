@@ -11,8 +11,8 @@ from engine import W, H, paste
 from fx_artisan import XB
 
 
-def simple_caption(text, size=66, depth=5, max_w=860, shadow_a=0.55, edge=2):
-    text = text.upper().rstrip(".,;:")
+def simple_caption(text, size=66, depth=5, max_w=860, shadow_a=0.55, edge=2, upper=True):
+    text = (text.upper() if upper else text.lower()).rstrip(".,;:")
     f = ImageFont.truetype(XB, size)
     while f.getlength(text) > max_w:
         f = ImageFont.truetype(XB, f.size - 2)
@@ -39,10 +39,10 @@ def simple_caption(text, size=66, depth=5, max_w=860, shadow_a=0.55, edge=2):
 
 
 class SimpleSubs:
-    def __init__(self, chunks, y=0.5 * H, size=66, strong=False):
+    def __init__(self, chunks, y=0.5 * H, size=66, strong=False, upper=True):
         self.y = y
         k = dict(shadow_a=1.0, edge=4) if strong else {}         # strong: white paint behind the words
-        self.items = [(t0, t1, simple_caption(txt, size, **k)) for t0, t1, txt in chunks]
+        self.items = [(t0, t1, simple_caption(txt, size, upper=upper, **k)) for t0, t1, txt in chunks]
 
     def draw(self, canvas, t):
         for t0, t1, sp in self.items:
