@@ -35,6 +35,9 @@ for i,f in enumerate(F):
     m=np.max(M[max(0,i-2):i+3],0).astype(np.float32);f=f.copy()
     if m.any():
         (dx,dy),_=cv2.phaseCorrelate(ref,g(f));p=cv2.warpAffine(P.astype(np.float32),np.float32([[1,0,dx],[0,1,dy]]),(W,Y1-Y0),borderMode=1)
-        m=cv2.GaussianBlur(m,(17,17),0)[...,None];r=f[Y0:Y1].astype(np.float32);f[Y0:Y1]=np.clip(p*m+r*(1-m),0,255)
+        r=f[Y0:Y1].astype(np.float32);q=(1-m)[...,None]    # light of this frame (clouds): local ratio around the text
+        lo=lambda x:cv2.GaussianBlur(cv2.resize(x,None,fx=.125,fy=.125,interpolation=cv2.INTER_AREA),(0,0),9)
+        k=(lo(r*q)+1e-2)/(lo(p*q)+1e-2);p=p*cv2.resize(np.clip(k,.6,1.6),(W,Y1-Y0))
+        m=cv2.GaussianBlur(m,(17,17),0)[...,None];f[Y0:Y1]=np.clip(p*m+r*(1-m),0,255)
     e.stdin.write(f.tobytes())
 e.stdin.close();e.wait()
