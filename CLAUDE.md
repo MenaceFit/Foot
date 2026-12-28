@@ -134,7 +134,7 @@
   (l'assiette « sans petits pois »), bout gris refermé, puis le fils débarque ; fin sur un choix impossible (« vous le donnez, le nom ? »). La faute retombe toujours sur quelqu'un qu'on ne voit jamais.
   **Les personnages parlent aussi pendant le récit** (la dame et son fils disent leurs répliques au lieu d'être racontés). Voix (avis attendu) : **Nathan** (`Ayvd8fDj52DfUWXZeAFe`, narrateur, balise `[lively, expressive, telling a crazy
   story to a friend]`, sinon il est plat), **Loulou** (la dame), Denis (`FG8zfqqRYF7D00PJlTzj`, le fils). Écartés, trop aigus : Hugo `3Tp5mYhT9wrfnry9pzvV`, Lucien `SFB33nwu9KAKT7Dy3QNg`.
-  Mettre deux balises au début d'une prise peut les faire prononcer : contrôler la 1re seconde. Ne pas reprendre la même somme d'argent d'une vidéo à l'autre (3200 € en vidéo 11, 6500 € en vidéo 12).
+  Une prise peut contenir un faux départ (« C'est… non » au lieu de « Euh… non ») : transcrire chaque réplique du hook isolément avant le rendu. Ne pas reprendre la même somme d'argent d'une vidéo à l'autre (3200 € en vidéo 11, 6500 € en vidéo 12).
   Scène : @sbpressurewashing 7464752255380524318 (dame en polaire, texte coupé par `612:1300` ou `612:1000` avec `--cx .4`, main devant la bouche à 23 s, dame de profil à 25,3 s). Bitume : @thesealcoatinguys 7516647404586765581
   (`245:1430`, sans texte de 5 à 180 s ; triangle gris refermé de 152,2 à 155,5 s ; collègue de dos à 95 s ; bord net à 45 s).
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
