@@ -137,6 +137,12 @@
   Une prise peut contenir un faux départ (« C'est… non » au lieu de « Euh… non ») : transcrire chaque réplique du hook isolément avant le rendu. Ne pas reprendre la même somme d'argent d'une vidéo à l'autre (3200 € en vidéo 11, 6500 € en vidéo 12).
   Scène : @sbpressurewashing 7464752255380524318 (dame en polaire, texte coupé par `612:1300` ou `612:1000` avec `--cx .4`, main devant la bouche à 23 s, dame de profil à 25,3 s). Bitume : @thesealcoatinguys 7516647404586765581
   (`245:1430`, sans texte de 5 à 180 s ; triangle gris refermé de 152,2 à 155,5 s ; collègue de dos à 95 s ; bord net à 45 s).
+  **Récompenses supplémentaires TikTok** (pages officielles lues le 28 déc. 2026 ; le créateur ne les a pas eues sur les 3 vidéos avant le hook à la porte, cause exacte inconnue) : elles dépendent de trois critères, contenu bien conçu
+  (1080p, image nette, montage soigné), attrayant (temps de visionnage, accroche dans les 5 premières secondes) et spécialisé (savoir-faire d'un métier, utile au public). Aucun seuil chiffré n'est publié. Plus de 1 min et 1 000 vues admissibles
+  (vues de plus de 5 s). **Risque principal du compte** : TikTok appelle « original » un contenu filmé et produit soi-même, et exclut les vidéos d'autres personnes « sans idées nouvelles et personnelles ». L'accord des sources ne suffit pas.
+  Donc, dans chaque vidéo : **un vrai conseil de métier lié à l'histoire** (exact), et dès que possible des plans filmés par le créateur ou sa propre voix. Diagnostic par vidéo : TikTok Studio, Programme de récompenses, onglet « Récompense supplémentaire ».
+  Vidéo 12, version 2 (61,5 s, 24 plans) : conseil ajouté (« l'hiver, l'eau rentre par le bord, elle gèle, et tout pète ; couche fine, jamais épaisse »), hook gardé (« il est excellent »), porte nettoyée avec `tools/clips/still_cam_enhance.py`
+  (caméra fixe : fusion de vraies images, IA sur le décor seulement, jamais sur les personnes). La même scène existe sur YouTube (`3TRYxH121-Q`, chaîne SB Pressure Washing), bloquée depuis le conteneur : demander le fichier au créateur.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
