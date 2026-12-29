@@ -143,6 +143,11 @@
   Donc, dans chaque vidéo : **un vrai conseil de métier lié à l'histoire** (exact), et dès que possible des plans filmés par le créateur ou sa propre voix. Diagnostic par vidéo : TikTok Studio, Programme de récompenses, onglet « Récompense supplémentaire ».
   Vidéo 12, version 2 (61,5 s, 24 plans) : conseil ajouté (« l'hiver, l'eau rentre par le bord, elle gèle, et tout pète ; couche fine, jamais épaisse »), hook gardé (« il est excellent »), porte nettoyée avec `tools/clips/still_cam_enhance.py`
   (caméra fixe : fusion de vraies images, IA sur le décor seulement, jamais sur les personnes). La même scène existe sur YouTube (`3TRYxH121-Q`, chaîne SB Pressure Washing), bloquée depuis le conteneur : demander le fichier au créateur.
+  Vidéo 13 (Brive), même format : « Monsieur, on me paye 2000 euros pour bousiller votre allée. – Quoi ? Mais qui ça ? – Votre voisin. Il nous regarde, là. » (5 s) ; total 61,5 s, 24 plans. Ressort : complot à deux contre le voisin, bout gris gardé
+  sans dire pourquoi, le voisin est en fait locataire du papy ; fin dite par le papy (« je le garde, ou je le vire ? »). Conseil vrai : une couche trop épaisse craque, deux couches fines sur sol sec tiennent. Voix : Nathan, David (le papy), Denis (le voisin).
+  Porte : @sbpressurewashing 7480765556442909982 (le bras tendu vers le voisin de 2,0 à 4,5 s, porte qui s'ouvre de 0 à 1 s ; sous-titres retirés par `untext_still_cam.py … 0 25.2 290:690`). Bitume : @thesealcoatinguys 7507762806796651818
+  (`245:1430`, sans texte de 17 à 168 s ; bout gris refermé de 117 à 121,5 s ; maison finie à 165,2 s ; visage du collègue à 108 s et numéro de maison à 41 et 50 s, à éviter). Réserve : 7515175343205076270 (vrai carré gris fermé à 68-70 s).
+  Vrai 1080p TikTok : `yt-dlp -f "bv*[format_id^=bytevc1_1080p]"`. Personne à l'écran ne doit passer pour le méchant (pas de visage sur les phrases qui parlent du voisin).
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
