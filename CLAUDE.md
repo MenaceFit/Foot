@@ -154,6 +154,10 @@
   papy seul à 23,3 s, bras tendu à 33,4 s ; texte incrusté avant 5 s). Garder hors cadre l'homme en tee-shirt blanc (créateur connu) : il passerait pour le voisin. Le papy (« Paul ») est un vrai monsieur connu pour une grosse cagnotte : toujours le gentil
   de l'histoire, « fiction » en description, accord écrit, et ne pas le réutiliser à chaque vidéo. Autres pistes : même compte 7683443736830856469 (papy en déambulateur) ; @sbmowing 7650419860450725133 (dame au portail) et 7650914079695015181 (dame âgée),
   proches mais avec gros sous-titres incrustés.
+  Avis du créateur sur l'image du hook avec le papy : « vraiment parfait, la qualité est excellente ». La vidéo 13 (complot contre le voisin) est **déjà postée** (version 1) : ne plus reprendre cette histoire.
+  Vidéo 14 (Cholet), même papy, nouvelle histoire : « Monsieur, y a 12000 euros cachés dans votre allée ! – Hein ? Mais c'est pas à moi, ça ! – Si ! Y a votre prénom dessus. » (5 s) ; total 61 s, 24 plans. Ressort : argent trouvé, tentation (l'artisan est à découvert),
+  frère fâché depuis 30 ans, bande grise laissée pour la voiture puis refermée devant les deux frères, il refuse les 6000 € offerts ; fin : « ma femme me parle plus. J'ai été con, ou pas ? ». Conseil vrai : bien nettoyer les bords, sinon l'enduit colle à la terre et part en plaques.
+  Voix : Nathan et David. Bitume : @thesealcoatinguys 7515175343205076270 (`245:1430`, sans texte de 4 à 104 s ; bande grise de 67 à 71 s ; seau versé à 35 s ; téléphone devant la maison finie à 99 s).
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
