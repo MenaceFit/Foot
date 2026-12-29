@@ -148,6 +148,12 @@
   Porte : @sbpressurewashing 7480765556442909982 (le bras tendu vers le voisin de 2,0 à 4,5 s, porte qui s'ouvre de 0 à 1 s ; sous-titres retirés par `untext_still_cam.py … 0 25.2 290:690`). Bitume : @thesealcoatinguys 7507762806796651818
   (`245:1430`, sans texte de 17 à 168 s ; bout gris refermé de 117 à 121,5 s ; maison finie à 165,2 s ; visage du collègue à 108 s et numéro de maison à 41 et 50 s, à éviter). Réserve : 7515175343205076270 (vrai carré gris fermé à 68-70 s).
   Vrai 1080p TikTok : `yt-dlp -f "bv*[format_id^=bytevc1_1080p]"`. Personne à l'écran ne doit passer pour le méchant (pas de visage sur les phrases qui parlent du voisin).
+  **Hook, nouvelle source (29 déc. 2026)** : le créateur juge l'image de @sbpressurewashing « vraiment très mauvaise » (caméra posée loin : le papy fait 23 % de la hauteur, même en 1080p). Ne plus l'utiliser pour le hook.
+  Règle : une personne doit occuper **au moins la moitié de la hauteur**, visage lisible sur téléphone, sans texte incrusté. À la place : **@nathanslawnsandgardens** (Australie, vraie caméra, plans serrés, accord à demander).
+  Vidéo 13, version 2 : 7716857835824565522 (n2 : artisan et papy seuls de 61,5 à 63,9 s et de 64,3 à 69 s ; papy seul à 157,3 s ; ensemble à 77,7 s ; billets en main à 138,1 s) et 7717978977373031698 (n1 : poignée de main à 21,1 s,
+  papy seul à 23,3 s, bras tendu à 33,4 s ; texte incrusté avant 5 s). Garder hors cadre l'homme en tee-shirt blanc (créateur connu) : il passerait pour le voisin. Le papy (« Paul ») est un vrai monsieur connu pour une grosse cagnotte : toujours le gentil
+  de l'histoire, « fiction » en description, accord écrit, et ne pas le réutiliser à chaque vidéo. Autres pistes : même compte 7683443736830856469 (papy en déambulateur) ; @sbmowing 7650419860450725133 (dame au portail) et 7650914079695015181 (dame âgée),
+  proches mais avec gros sous-titres incrustés.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
