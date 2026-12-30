@@ -184,6 +184,10 @@
   le hook doit **laisser une question ouverte** (la v1 donnait sa propre chute), quelqu'un doit avoir **quelque chose à perdre** au milieu, et le secret se découvre **entre les deux personnages**, jamais expliqué par un tiers. Réponse vers 41 s (« Et celle de mon fils »),
   raison du silence vers 48 s, dernier mot « fils ». C'est le vieux monsieur qui parle en premier (à 14,35 s de la source, il pointe du doigt) : ne plus commencer par « Votre allée, je vous la refais gratuitement », déjà pris par les vidéos 10, 17 et 18.
   Autres portes repérées, même compte : 7381147633240313119 (11,9 M), 7475586235990379807 (5,8 M), 7411346532118596894, 7352017496708500782.
+  **Natation (à l'étude, 30 déc. 2026)** : plan normal d'une nageuse adulte en maillot, même de dos, accepté ; pas de cadrage ni de pose centrés sur les fesses ou la poitrine, pas de doubles sens. Sources en 1080p (médiane sur 40 vidéos, accord à demander) :
+  **@nathalyshanel** (coach, Panama ou région à vérifier : médiane 2,1 M, 13 M, 9,4 M, 9,3 M ; vraies scènes au bord du bassin, idéales pour le hook doublé, mais clips de 6 à 8 s et texte espagnol incrusté en haut ; des élèves dans l'eau, écarter tout mineur),
+  **@celiayourswimcoach** (Française, ex-nageuse nationale : 2 M, médiane 22 k, vues de dessus, coches incrustées), **@confidentswimming** (homme, sous l'eau : 13,5 M / 11,4 M / 11,2 M, médiane 1,4 M sur 13 vidéos, texte incrusté),
+  @natalieunderwater (apnée, 2,9 M), @leylahighdiver24 (plongeon 20 m, 11 M), @coachmarksantiago (26,9 M, survie). Hook proposé : 7716960191262100743 (la coach au bord, « j'suis trop vieux pour apprendre »).
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
