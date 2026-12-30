@@ -227,6 +227,8 @@
   le colorant qui tache l'eau n'existe pas. La fin revient sur l'image du début (boucle). Ne jamais laisser croire que la personne filmée l'a fait. Image 0 : @instantswim 7670498579932368150 (elle se frotte les yeux de 7,3 à 8 s, `705:1215`) ; autres : 7668970653533637911 (`560:1360`), 7706476284443970838 (bonnet, `690:1230`, de 2,8 à 6 s),
   7667990670941949186 (`620:1300`, avant 3,4 s), 7694956204220517654 (eau vide, `1040:880`, avant 2,7 s).
   Une prise par voix a suffi (environ 1 600 crédits pour les deux vidéos). Crédit ElevenLabs presque vide jusqu'à la mi-janvier 2027.
+  **Cadrage piscine (demande du créateur, 31 déc. 2026)** : garder les **images d'origine telles quelles**, plein cadre, sans zoom ni recadrage serré ; nageuse adulte en maillot, corps entier, de face, de profil ou de dos, c'est accepté. Prendre donc en priorité des clips sans texte incrusté (sinon retirer le texte ou changer de clip).
+  Limite gardée par Claude : le plan du hook se choisit pour ce qui s'y passe (plongeon, départ, sortie de l'eau, réaction, exploit) et pour la phrase dite, pas pour montrer les fesses ou la poitrine ; écarter les plans filmés pour ça à la source, même sans zoom ajouté.
   Flèche rouge courbe du créateur : `out/banque/fleche_rouge.png` (hors git), à utiliser avec parcimonie.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
