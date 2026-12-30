@@ -188,6 +188,10 @@
   **@nathalyshanel** (coach, Panama ou région à vérifier : médiane 2,1 M, 13 M, 9,4 M, 9,3 M ; vraies scènes au bord du bassin, idéales pour le hook doublé, mais clips de 6 à 8 s et texte espagnol incrusté en haut ; des élèves dans l'eau, écarter tout mineur),
   **@celiayourswimcoach** (Française, ex-nageuse nationale : 2 M, médiane 22 k, vues de dessus, coches incrustées), **@confidentswimming** (homme, sous l'eau : 13,5 M / 11,4 M / 11,2 M, médiane 1,4 M sur 13 vidéos, texte incrusté),
   @natalieunderwater (apnée, 2,9 M), @leylahighdiver24 (plongeon 20 m, 11 M), @coachmarksantiago (26,9 M, survie). Hook proposé : 7716960191262100743 (la coach au bord, « j'suis trop vieux pour apprendre »).
+  Le créateur a validé @nathalyshanel (7718420669012462866 et 7620606061942263061, « parfaites »). **Vidéo natation 1** : leçon traduite, pas d'histoire inventée ni de vie prêtée à la coach (vraie personne). « Si t'es mort au bout de 25 mètres, c'est pas ton cardio » ; souffler dans l'eau,
+  puis flèche, rattrapé, poings fermés ; fin à envoyer au pote qui dit « moi, je coule ». 61,1 s, 39 plans, voix **Agathe** (`SptHT9PQ49isQvxFm28t`, avis attendu), sous-titres Niche 2, voix seule. Compléments : 7625755803898760469 (bulles au bord de 16,5 à 18 s, palmes à 6,4 et 28 s), 7623909645907741972, 7648781481254374677.
+  Textes espagnols en haut : recadrer `310:1610` (p), `375:1545` (e), `450:1470` (b après 14 s) ; en bas de b après 21 s : `0:1270`. Écarter les plans filmés en visant les fesses (e à 3,5, 5,5, 10 et 27 s ; b à 1,5 et 3,5 s). Détecter les coupes de la source (`select='gt(scene,0.18)'`) et démarrer chaque plan
+  0,05 s après, sinon flash de l'image d'avant. Ralentis : `minterpolate` avant l'encodage.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
