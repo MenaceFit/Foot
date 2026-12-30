@@ -175,7 +175,12 @@
   un quinzième nom (le sien), fin « Il en reste treize. Demain, je viens avec toi. » (suite possible). Conseil vrai : au porte-à-porte, aucun paiement avant sept jours (Code de la consommation, L221-10). Voix : Kevin, David.
   Porte : @sbpressurewashing 7491173547293871391 (vrai 1080p, 5,9 M ; texte coupé par `600:1100`, `--cx .53` ; plan serré de 9,8 à 13,4 s ; bras tendu à 19 s ; il tend un papier à 28,5 s ; porte qui s'ouvre de 0 à 2,5 s).
   Bitume : @thesealcoatinguys 7572576946765172023 (`245:1430`, texte avant 7 s ; numéro de maison vers 46, 50 et 68 s ; visages à 115, 140 et 176 s ; bout gris refermé de 160 à 162 s) et 7501503211711384874 (seau versé à 81 s, étalé à 109 s, ombre à 120 s, camion à 160 s ; texte avant 47 s).
-  Autres portes repérées, même compte : 7381147633240313119 (11,9 M), 7475586235990379807 (5,8 M), 7398023243287858462, 7411346532118596894, 7352017496708500782.
+  Vidéo 18 (Roanne), même recette : « Votre allée, je vous la refais gratuitement. – Toi, je t'ai viré y a quinze ans ! – Ouais. Et maintenant, le patron, c'est moi. » (5 s) ; total 61 s, 32 plans. Ressort : l'ancien apprenti vient prendre sa revanche,
+  le patron l'avait viré exprès pour le sauver et avait payé son permis camion (2600 €) ; phrase dure du début (« T'es pas fait pour ça ») retournée dans la dernière (« t'étais fait pour ça »). Conseil vrai : partir du garage et descendre vers la rue. Voix : Kevin, David.
+  Porte : @sbpressurewashing 7398023243287858462 (vrai 1080p, 3,2 M, très net ; `655:1060` coupe le texte ; geste vers le sol à 5 s, il pointe du doigt de 14,25 à 15,5 s ; jardin de 16,5 à 22,6 s, objet tendu à 18,5 s, poignée de main à 22,2 s ; devant la maison de 246,7 à 255 s, `700:1000`).
+  Bitume : @thesealcoatinguys 7513764559555923243 (`250:1420`, une seule maison ; texte avant 5 s, de 63 à 65 s, à 127 s et de 143,5 à 146 s ; plaque lisible vers 110,5 s ; visage du collègue de 54 à 60 s ; bout gris refermé à 96 s ; coulée à 104 s ; maison finie à 149 s, logo à 153 s).
+  En réserve : 7569375594245360951 (pelouses vertes, sans texte de 72 à 164 s).
+  Autres portes repérées, même compte : 7381147633240313119 (11,9 M), 7475586235990379807 (5,8 M), 7411346532118596894, 7352017496708500782.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
