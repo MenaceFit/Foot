@@ -196,6 +196,7 @@
   fin « tu sais faire la planche ? ». Chiffres vérifiés : 409 morts du 1er juin au 30 septembre 2025 (Santé publique France), ne pas savoir nager en cause dans environ 10 % des décès ; conseils RNLI « Float to Live ». Plans en plus (accord à demander) : @nathalyshanel 7654664793516821780 (dos, textes en haut
   avant 3 s et en bas : `150:1290` ou `0:1440`) et 7647231442178592020 (planche, sans texte après 25,3 s), @coachmarksantiago 7473059202022395153 (vraie planche en mer, sans texte après 11,7 s, flashs roses à 5, 17 et 35 s) et 7577700551467486481 (sans texte de 18,05 à 19,05 s),
   @confidentswimming 7627937255000198422 (silhouettes à 50 et 53,3 s). Une phrase courte mal articulée (« nage pas ») : refaire seulement cette phrase et la transcrire. Vérifier que le sous-titre ne couvre pas un visage qui flotte bas dans l'image.
+  Découpe de la voix au seuil de -42 dB : elle mange les consonnes finales (« panique », « repars ») ; prolonger chaque fin tant que le son dépasse -56 dB, sans changer le calage.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
 - **Plugins Premiere Pro** (`tools/premiere/`, le créateur monte lui-même sur Premiere) : panneaux CEP, transitions de la référence et effets dessinés en PNG
