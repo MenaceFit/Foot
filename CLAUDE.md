@@ -180,6 +180,9 @@
   Porte : @sbpressurewashing 7398023243287858462 (vrai 1080p, 3,2 M, très net ; `655:1060` coupe le texte ; geste vers le sol à 5 s, il pointe du doigt de 14,25 à 15,5 s ; jardin de 16,5 à 22,6 s, objet tendu à 18,5 s, poignée de main à 22,2 s ; devant la maison de 246,7 à 255 s, `700:1000`).
   Bitume : @thesealcoatinguys 7513764559555923243 (`250:1420`, une seule maison ; texte avant 5 s, de 63 à 65 s, à 127 s et de 143,5 à 146 s ; plaque lisible vers 110,5 s ; visage du collègue de 54 à 60 s ; bout gris refermé à 96 s ; coulée à 104 s ; maison finie à 149 s, logo à 153 s).
   En réserve : 7569375594245360951 (pelouses vertes, sans texte de 72 à 164 s).
+  Vidéo 18, version 2 (le créateur sentait que la version 1 n'allait pas percer) : « Toi ?! Je t'ai viré pour vol ! – Je viens refaire votre allée. Gratuitement. – Et pourquoi ?! – Le voleur, je sais qui c'est. » (5 s) ; total 60,6 s, 33 plans. Défauts corrigés, à vérifier sur chaque script :
+  le hook doit **laisser une question ouverte** (la v1 donnait sa propre chute), quelqu'un doit avoir **quelque chose à perdre** au milieu, et le secret se découvre **entre les deux personnages**, jamais expliqué par un tiers. Réponse vers 41 s (« Et celle de mon fils »),
+  raison du silence vers 48 s, dernier mot « fils ». C'est le vieux monsieur qui parle en premier (à 14,35 s de la source, il pointe du doigt) : ne plus commencer par « Votre allée, je vous la refais gratuitement », déjà pris par les vidéos 10, 17 et 18.
   Autres portes repérées, même compte : 7381147633240313119 (11,9 M), 7475586235990379807 (5,8 M), 7411346532118596894, 7352017496708500782.
 - **Générateur style iPhone** (`tools/kit/`, page autonome) : mot 3D, personnage en costume avec la photo au choix, sous-titre, fond ; export MP4 et PNG.
   `python3 tools/kit/build.py SORTIE.html mp4-muxer.js`. La page construite et les kits restent hors git.
