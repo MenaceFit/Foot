@@ -1,7 +1,9 @@
 """Efface une legende incrustee sur un plan qui bouge : vrais pixels repris sur les images voisines recalees, sinon inpainting.
 
 A lancer dans un dossier de montage (shots.py avec S0 et END_RAW, src/full.mp4). Legendes sous accord seulement, jamais un logo ni un filigrane.
-Usage : python3 untext_moving_cam.py [noms de plans]  (regler Y0, Y1, X0, X1 sur la zone du texte)"""
+Usage : python3 untext_moving_cam.py [noms de plans]  (regler Y0, Y1, X0, X1 sur la zone du texte)
+LAMA=/chemin/lama_fp32.onnx (huggingface Carve/LaMa-ONNX) : reconstruction par IA, bien plus propre quand une main passe sous le texte (environ 2 s par image).
+Jamais sur un visage."""
 import os,cv2,sys,subprocess,numpy as np
 from multiprocessing import Pool
 sys.path.insert(0,os.getcwd())
@@ -32,6 +34,17 @@ def mask(b):
             y+=1
         o[Y0-B0:Y1-B0,X0:X1]=m;o=cv2.dilate(o,K(27))
     return o
+LAMA=os.environ.get('LAMA');NT=int(os.environ.get('NT',1))
+_S=None
+def lama(f,hole):
+    global _S
+    if _S is None:
+        import onnxruntime as ort;o=ort.SessionOptions();o.intra_op_num_threads=NT;_S=ort.InferenceSession(LAMA,o,providers=['CPUExecutionProvider'])
+    ys,xs=np.where(hole);q=max(512,min(1080,xs.max()-xs.min()+160));cx=(xs.min()+xs.max())//2;cy=B0+(ys.min()+ys.max())//2
+    x=int(np.clip(cx-q//2,0,W-q));y=int(np.clip(cy-q//2,0,H-q));M=np.zeros((H,W),np.uint8);M[B0:B1]=hole
+    im=cv2.resize(f[y:y+q,x:x+q],(512,512),interpolation=cv2.INTER_AREA);mk=(cv2.resize(M[y:y+q,x:x+q]*255,(512,512),interpolation=cv2.INTER_LINEAR)>20)
+    r=_S.run(None,{'image':(im[...,::-1].transpose(2,0,1)[None]/255).astype(np.float32),'mask':mk[None,None].astype(np.float32)})[0][0].transpose(1,2,0)[...,::-1]
+    z=f.copy();z[y:y+q,x:x+q]=cv2.resize(np.clip(r,0,255).astype(np.uint8),(q,q),interpolation=cv2.INTER_CUBIC);return z[B0:B1].astype(np.float32)
 def job(i):
     cv2.setNumThreads(1);n,a,t=Z.S0[i];d=(Z.S0[i+1][2] if i+1<len(Z.S0) else Z.END_RAW)-t+.4;src='src/oreille.mp4' if n[:3]=='ore' else 'src/full.mp4'
     N=round(d*30);p=min(int(a*30),75);A=a-p/30
@@ -57,7 +70,7 @@ def job(i):
         # recale l'indice si le decodage differe d'une image
         if M[k].any():
             c+=1;h=M[k].copy();out=f[B0:B1].astype(np.float32);hole=h>0;tot+=hole.sum();tries=0
-            C=sorted([j for j in range(len(F)) if sc[j]==sc[k] and j!=k],key=lambda j:abs(j-k-last*.0))
+            C=[] if LAMA else sorted([j for j in range(len(F)) if sc[j]==sc[k] and j!=k],key=lambda j:abs(j-k-last*.0))
             for j in C[::1]:
                 if tries>=5 or hole.sum()<150:break
                 cov=(hole&(MJ[j]==0)).sum()/hole.sum()
@@ -77,7 +90,8 @@ def job(i):
                 df=out[ring]-v[ring]
                 if abs(df-df.mean(0)).mean()>13:continue
                 v+=np.clip(df.mean(0),-12,12);use=hole&(mv==0);out[use]=v[use];hole&=~use;real+=use.sum()
-            if hole.any():
+            if hole.any() and LAMA:f[B0:B1]=np.clip(out,0,255).astype(np.uint8);out[hole]=lama(f,hole)[hole]
+            elif hole.any():
                 u=np.clip(out,0,255).astype(np.uint8);sm=cv2.resize(u,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
                 x=cv2.resize(cv2.inpaint(sm,cv2.resize(hole.astype(np.uint8),(sm.shape[1],sm.shape[0]),interpolation=cv2.INTER_NEAREST),5,cv2.INPAINT_TELEA),(W,B1-B0),interpolation=cv2.INTER_CUBIC);out[hole]=x[hole]
             al=np.clip(cv2.GaussianBlur(h.astype(np.float32),(0,0),2)*1.4,0,1)[...,None]
