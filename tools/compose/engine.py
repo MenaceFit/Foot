@@ -181,10 +181,20 @@ class Clip:
 
     def _read(self, idx):
         if idx not in self.cache:
-            cap = cv2.VideoCapture(self.path)
-            cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+            # keep the reader open and read on: reopening + seeking decodes from the keyframe for every frame
+            cap, pos = getattr(self, "_cap", None), getattr(self, "_pos", -1)
+            if cap is None or not pos <= idx <= pos + 12:
+                if cap is not None:
+                    cap.release()
+                cap, pos = cv2.VideoCapture(self.path), idx
+                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+            while pos < idx and cap.grab():
+                pos += 1
             ok, fr = cap.read()
-            cap.release()
+            self._cap, self._pos = cap, idx + 1
+            if idx + 1 >= self.n:
+                cap.release()
+                self._cap = None
             if not ok:
                 fr = np.zeros((H, W, 3), np.uint8)
             self.cache = {idx: cv2.cvtColor(fr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0}
